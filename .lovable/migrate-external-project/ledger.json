@@ -9,16 +9,16 @@
  {
   "capability": "schema",
   "source": "db/duo-supabase.sql, 13 tables on the owner's existing Supabase project",
-  "outcome": "pending owner choice: keep existing Supabase (in use) or move to Lovable Cloud",
-  "status": "pending",
-  "next_action": "owner answers the backend question"
+  "outcome": "keep the owner's Supabase (owner confirmed)",
+  "status": "accepted",
+  "next_action": "owner runs db/duo-supabase.sql in their Supabase SQL editor if not already applied"
  },
  {
   "capability": "records",
   "source": "existing Supabase, no export attached; chat messages are temporary",
-  "outcome": "stay where they are while the existing Supabase is kept",
-  "status": "pending",
-  "next_action": "only needed if owner chooses Lovable Cloud"
+  "outcome": "keep the owner's Supabase (owner confirmed)",
+  "status": "accepted",
+  "next_action": "records stay in the owner's Supabase; nothing to import"
  },
  {
   "capability": "auth identities",
@@ -79,9 +79,9 @@
  {
   "capability": "cutover",
   "source": "Supabase project referenced in src/lib/duo-supabase.ts",
-  "outcome": "no cutover while the existing Supabase is kept",
-  "status": "pending",
-  "next_action": "owner answers the backend question"
+  "outcome": "keep the owner's Supabase (owner confirmed)",
+  "status": "accepted",
+  "next_action": "owner runs db/duo-supabase.sql in their Supabase SQL editor if not already applied"
  },
  {
   "capability": "verification",
