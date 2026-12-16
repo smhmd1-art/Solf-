@@ -29,12 +29,10 @@ type OwnerStatus = "idle" | "checking" | "denied" | "verified" | "unavailable";
 type SuggestStatus = "idle" | "sending" | "sent" | "failed";
 type CoarseLocation = { latitude: number; longitude: number } | null;
 const WAVE_OPTIONS = [
-  { id: "purple", label: "بنفسجي" },
+  { id: "green", label: "أخضر" },
   { id: "blue", label: "أزرق ليلي" },
-  { id: "rose", label: "وردي غامق" },
-  { id: "yellow", label: "أصفر" },
-  { id: "sky", label: "سماوي" },
-  { id: "burgundy", label: "برغندي" },
+  { id: "purple", label: "بنفسجي" },
+  { id: "orange", label: "برتقالي" },
 ] as const;
 const WAVE_STORAGE_KEY = "duo_wave";
 type Wave = (typeof WAVE_OPTIONS)[number]["id"];
@@ -83,6 +81,7 @@ function Index() {
   const [suggestion, setSuggestion] = useState("");
   const [suggestStatus, setSuggestStatus] = useState<SuggestStatus>("idle");
   const [deckOpen, setDeckOpen] = useState(false);
+  const [colorsOpen, setColorsOpen] = useState(false);
   const deckRef = useRef<HTMLButtonElement>(null);
   const deckDrag = useRef<{ y: number; start: number; progress: number; moved: boolean } | null>(null);
   const deckMoved = useRef(false);
@@ -98,7 +97,10 @@ function Index() {
     setReady(true);
   }, []);
 
+  // The colour button is one stack: the first tap spreads the four colours, picking one gathers them again.
   function chooseWave(next: Wave) {
+    if (!colorsOpen) { setColorsOpen(true); return; }
+    setColorsOpen(false);
     setWave(next);
     try { window.localStorage.setItem(WAVE_STORAGE_KEY, next); } catch { /* private mode: the choice lasts for this visit only */ }
   }
@@ -325,24 +327,24 @@ function Index() {
     <div className={`duo-app ${dark ? "dark" : ""}`} dir="rtl" data-ready={ready} data-wave={wave}>
       <div className="ambient ambient-one" aria-hidden="true" /><div className="ambient ambient-two" aria-hidden="true" /><div className="ambient ambient-three" aria-hidden="true" />
       {settings.announcement && <div className="duo-banner" role="status"><Megaphone size={15} aria-hidden="true" /><span>{settings.announcement}</span></div>}
-      <header className="duo-header">
+      {view !== "chat" && view !== "searching" && <header className="duo-header">
         <button className="header-wordmark" aria-label="دُو" onClick={tapLogo}><span className="wordmark-text">دُو</span><span className="brand-dot" /></button>
         <div className="header-controls menu-pill">
-          <div className="wave-switcher" role="group" aria-label="لون موجة الخلفية">
-            {WAVE_OPTIONS.map((option) => <button key={option.id} type="button" className={`wave-dot wave-${option.id} ${wave === option.id ? "active" : ""}`} aria-label={option.label} aria-pressed={wave === option.id} title={option.label} onClick={() => chooseWave(option.id)} />)}
+          <div className={`color-stack ${colorsOpen ? "is-open" : ""}`} role="group" aria-label="لون موجة الخلفية">
+            {WAVE_OPTIONS.map((option, index) => <button key={option.id} type="button" className={`color-dot color-${option.id} ${wave === option.id ? "active" : ""}`} style={{ "--i": index, "--behind": WAVE_OPTIONS.filter((item) => item.id !== wave).findIndex((item) => item.id === option.id) + 1 } as React.CSSProperties} aria-label={option.label} aria-pressed={wave === option.id} title={option.label} onClick={() => chooseWave(option.id)} />)}
           </div>
           <button className="theme-toggle" onClick={() => setDark(!dark)} aria-label={dark ? "الوضع الفاتح" : "الوضع الداكن"}>{dark ? <Sun size={16} /> : <Moon size={16} />}</button>
         </div>
-      </header>
+      </header>}
 
-      {view === "chat" && chat ? <main className="chat-main"><DuoChatRoom initialChat={chat} userId={userId} onNext={beginChat} onExit={leaveChat} /></main> : <main className="landing" onPointerDown={deckDown} onPointerMove={deckMove} onPointerUp={deckUp} onPointerCancel={deckUp} onWheel={(event) => { if (view === "landing" && Math.abs(event.deltaY) > 4) setDeckOpen(event.deltaY > 0); }}>
+      {view === "chat" && chat ? <main className="chat-main"><DuoChatRoom key={chat.id} initialChat={chat} userId={userId} onNext={beginChat} onExit={leaveChat} /></main> : <main className={`landing ${view === "searching" ? "no-header" : ""}`} onPointerDown={deckDown} onPointerMove={deckMove} onPointerUp={deckUp} onPointerCancel={deckUp} onWheel={(event) => { if (view === "landing" && Math.abs(event.deltaY) > 4) setDeckOpen(event.deltaY > 0); }}>
         <div className="orbit orbit-one" aria-hidden="true" /><div className="orbit orbit-two" aria-hidden="true" /><div className="orbit-point point-one" aria-hidden="true" /><div className="orbit-point point-two" aria-hidden="true" />
         <section className={`landing-card ${view !== "landing" ? "status-card" : ""}`} aria-label="ابدأ مع دُو">
           <div className="brand-area"><div className="chat-mark" aria-hidden="true"><span /><span /></div><h1><button onClick={tapLogo} aria-label="شعار دُو">دُو</button></h1></div>
           <div className="presence-pill" role="status"><span className={`presence-dot ${presence === "online" ? "is-live" : ""}`} /><span>{presence === "online" ? "متصل الآن" : presence === "offline" ? "الخدمة غير متاحة" : "بانتظار الاتصال"}</span>{presence === "online" && <><span className="presence-divider">•</span><span className="presence-secondary">{chattingCount} يدردشون حالياً</span></>}</div>
           {onlineCount > 0 && <span className="sr-only">{onlineCount} متصلون</span>}
 
-          {view === "searching" && <div className="search-state"><LoaderCircle className="spin" size={33} /><h2>ندور لك أحد صاحي الحين...</h2><p>ابقَ هنا، ستبدأ المحادثة فور توفر شخص.</p><button className="secondary-button" onClick={() => void cancelSearch()}>إلغاء البحث</button></div>}
+          {view === "searching" && <div className="search-state"><LoaderCircle className="spin animate-spin" size={33} /><h2>ندور لك أحد صاحي الحين...</h2><p>ابقَ هنا، ستبدأ المحادثة فور توفر شخص.</p><button className="secondary-button" onClick={() => void cancelSearch()}>إلغاء البحث</button></div>}
           {view === "blocked" && <div className="search-state"><span className="state-symbol"><Globe size={22} /></span><h2>دُو.. قريباً في دولتك</h2><p>متاح حالياً في دول الخليج فقط.</p><button className="secondary-button" onClick={() => setView("landing")}>العودة</button></div>}
           {view === "maintenance" && <div className="search-state"><span className="state-symbol"><Wrench size={22} /></span><h2>دُو في صيانة قصيرة</h2><p>نرجع لك قريباً. المحادثات متوقفة مؤقتاً.</p></div>}
           {view === "error" && <div className="search-state"><span className="state-symbol"><CloudOff size={22} /></span><h2>تعذر الاتصال بالخدمة</h2><p>لم تدخل قائمة الانتظار. تحقق من اتصالك وحاول مجدداً.</p><button className="start-button" onClick={() => void beginChat()}>حاول مرة أخرى</button><button className="secondary-button" onClick={() => setView("landing")}>العودة</button></div>}

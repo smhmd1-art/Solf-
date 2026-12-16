@@ -39,6 +39,9 @@ use the editor.
 - No createServerFn for Duo: the owner hosts outside Lovable, where server functions failed, so the browser calls Supabase RPCs directly.
 - Matching, envelopes and owner actions are SECURITY DEFINER functions that enforce the rules themselves: the country gate reads the cf-ipcountry request header in the database (unknown country is allowed), owner tools need an owner session (passcode hash in duo_private.config).
 - Chat messages are temporary: a database trigger deletes them when a chat ends, so the UI must not refetch messages for an ended chat.
-- Typing and reaction updates travel as broadcast events on the chat's realtime channel; reactions are also stored in duo_reactions.
+- Typing, reaction and game-answer updates travel as broadcast events on the chat's realtime channel; saving a reaction to duo_reactions is best effort, because the table only accepts some emoji and the owner wants no table changes.
+- Games use no tables: invite, accept and decline are chat messages with a marker (src/lib/duo-games.ts), and the accept message carries the question picks and seed so both phones build the same rounds; duo_games is no longer written.
+- DuoChatRoom is keyed by chat id so every new chat remounts it and drops its channel and timers; a missing peer ends the chat only after the away grace period, so pagehide ends it only when the page is not kept in the back-forward cache.
+- Sounds are generated in src/lib/duo-sound.ts with Web Audio (no audio files) and obey the mute flag in localStorage.
 - Theme tokens that change with wave or dark mode are registered with @property in src/styles.css so they can transition; a new wave needs rules for .duo-app and .duo-dialog, light and dark.
 - On phones .duo-app height follows --app-height, set from window.visualViewport in src/routes/index.tsx, because iPhone Safari does not resize the page for the keyboard.

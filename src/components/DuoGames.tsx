@@ -1,151 +1,181 @@
-import { useState } from "react";
-import { Dices, Flame, RotateCcw } from "lucide-react";
-import {
-  GAME_NAMES,
-  initialGameState,
-  rockPaperScissorsWinner,
-  scoreGuess,
-  ticTacToeWinner,
-  type DuoChat,
-  type DuoGame,
-  type DuoGameState,
-  type GameType,
-} from "@/lib/duo";
+import { useEffect, useRef, useState } from "react";
+import { Flame, Grid3x3, Hand, Hash, HeartHandshake, Languages, MapPin, MessageCircleQuestion, RotateCcw, Shuffle, X, type LucideIcon } from "lucide-react";
+import { ticTacToeWinner } from "@/lib/duo";
+import { GAMES, roundPoints, type GameId, type GameInfo, type Round } from "@/lib/duo-games";
 
-const GAME_TYPES: GameType[] = ["rps", "tictactoe", "guess", "would", "truth"];
-const WOULD_PROMPTS = [
-  "لو خيروك: قهوة مختصة ولا شاهي كرك؟",
-  "لو خيروك: بحر ولا بر؟",
-  "لو خيروك: سفر مع الأهل ولا مع الأصدقاء؟",
-  "لو خيروك: فطور فول وتميس ولا شكشوكة؟",
-  "لو خيروك: موسم الرياض ولا واجهة الدوحة؟",
-  "لو خيروك: تعيش بلا إنترنت أسبوع ولا بلا قهوة شهر؟",
-  "لو خيروك: مطر ولا جو بارد؟",
-  "لو خيروك: كبسة ولا مندي؟",
-  "لو خيروك: تمشي على الكورنيش ولا تتسوق؟",
-  "لو خيروك: أفلام كوميدية ولا وثائقية؟",
-  "لو خيروك: رحلة صباحية ولا سهرة ليلية؟",
-  "لو خيروك: تطبخ لضيوفك ولا تطلب لهم؟",
-];
-const TRUTH_PROMPTS = [
-  "ما أكثر أكلة خليجية تحبها؟",
-  "ما مدينة تتمنى تزورها قريباً؟",
-  "ما موقف بسيط أسعدك هذا الأسبوع؟",
-  "ما هواية تود تتعلمها؟",
-  "ما آخر فيلم أو مسلسل استمتعت به؟",
-  "هل تفضل القهوة ولا الشاي؟ ولماذا؟",
-  "ما أفضل نصيحة سمعتها؟",
-  "ما مكان تحب تمشي فيه؟",
-  "ما صفة تقدّرها في أصدقائك؟",
-  "ما مهارة صغيرة تفتخر فيها؟",
-  "ما أكثر تطبيق تستخدمه؟",
-  "ما أجمل ذكرى سفر لديك؟",
-];
-const DARE_PROMPTS = [
-  "اكتب جملة إيجابية للطرف الآخر.",
-  "صف يومك بثلاثة إيموجي فقط.",
-  "اختر أغنية تناسب هذا الحديث دون ذكر اسمها، فقط وصفها.",
-  "اكتب عنواناً فكاهياً لفيلم عن يومك.",
-  "اقترح تحدياً صحياً بسيطاً لليوم.",
-  "صف مدينتك بثلاث كلمات لطيفة.",
-  "اكتب رداً كاملاً دون استخدام حرف الألف.",
-  "اقترح وجبة عشاء خفيفة للطرف الآخر.",
-  "اختر شعاراً مرحاً لفريق من شخصين.",
-  "اكتب قائمة بثلاثة أشياء تستحق الشكر.",
-  "ابتكر اسم مقهى من كلمتين.",
-  "صف الطقس المثالي بأسلوب مذيع أخبار مرح.",
-];
+const ICONS: Record<GameId, LucideIcon> = { cities: MapPin, dialects: Languages, compat: HeartHandshake, word: MessageCircleQuestion, rps: Hand, xo: Grid3x3, would: Shuffle, number: Hash, truth: Flame };
 
-export function DuoGames({ chat, userId, game, wins, onUpdate }: {
-  chat: DuoChat;
-  userId: string;
-  game: DuoGame | null;
-  wins: number;
-  onUpdate: (type: GameType, state: DuoGameState) => Promise<void>;
-}) {
-  const [guess, setGuess] = useState("");
-  const [busy, setBusy] = useState(false);
-  const type = game?.game_type ?? "rps";
-  const state = game?.state ?? initialGameState("rps");
-
-  async function update(nextType: GameType, nextState: DuoGameState) {
-    setBusy(true);
-    try { await onUpdate(nextType, nextState); } finally { setBusy(false); }
-  }
-
-  async function chooseGame(nextType: GameType) {
-    await update(nextType, initialGameState(nextType));
-  }
-
-  async function chooseRps(choice: string) {
-    const choices = { ...(state.choices ?? {}), [userId]: choice };
-    const opponentId = chat.user_one === userId ? chat.user_two : chat.user_one;
-    const opponentChoice = choices[opponentId];
-    let winner: string | null = null;
-    if (opponentChoice) {
-      const result = rockPaperScissorsWinner(choice, opponentChoice);
-      winner = result === 0 ? "draw" : result === 1 ? userId : opponentId;
-    }
-    await update("rps", { choices, winner });
-  }
-
-  async function playSquare(index: number) {
-    const board = [...(state.board ?? Array<string | null>(9).fill(null))];
-    const mark = chat.user_one === userId ? "X" : "O";
-    if (state.turn !== mark || board[index] || state.winner) return;
-    board[index] = mark;
-    const winningMark = ticTacToeWinner(board);
-    const winner = winningMark ? (winningMark === "X" ? chat.user_one : chat.user_two) : board.every(Boolean) ? "draw" : null;
-    await update("tictactoe", { board, turn: mark === "X" ? "O" : "X", winner });
-  }
-
-  async function submitGuess(event: React.FormEvent) {
-    event.preventDefault();
-    if (!/^\d{3}$/.test(guess) || !state.secret || state.winner) return;
-    const score = scoreGuess(state.secret, guess);
-    const guesses = [...(state.guesses ?? []), { userId, value: guess, ...score }];
-    await update("guess", { secret: state.secret, guesses, winner: score.exact === 3 ? userId : null });
-    setGuess("");
-  }
-
-  const choices = state.choices ?? {};
-  const opponentId = chat.user_one === userId ? chat.user_two : chat.user_one;
-  const bothChose = Boolean(choices[userId] && choices[opponentId]);
-  const mark = chat.user_one === userId ? "X" : "O";
-  const promptIndex = (state.promptIndex ?? 0) % 12;
-
-  return <div className="games-content">
-    <div className="games-toolbar">
-      <span className="win-streak"><Flame size={16} /> {wins} انتصارات</span>
-      <button disabled={busy} onClick={() => void chooseGame(GAME_TYPES[Math.floor(Math.random() * GAME_TYPES.length)] ?? "rps")}><Dices size={16} /> لعبة عشوائية</button>
-    </div>
-    <div className="game-tabs" aria-label="اختر لعبة">
-      {GAME_TYPES.map((gameType) => <button key={gameType} className={type === gameType ? "active" : ""} disabled={busy} onClick={() => void chooseGame(gameType)}>{GAME_NAMES[gameType]}</button>)}
-    </div>
-
-    {type === "rps" && <div className="game-stage">
-      <h3>حجرة ورقة مقص</h3><p>{bothChose ? "انكشفت الاختيارات!" : choices[userId] ? "بانتظار اختيار الطرف الآخر" : "اختر بسرية"}</p>
-      <div className="rps-options">
-        {[["rock", "✊", "حجرة"], ["paper", "✋", "ورقة"], ["scissors", "✌️", "مقص"]].map(([value, emoji, label]) => <button key={value} disabled={busy || bothChose} className={choices[userId] === value ? "selected" : ""} onClick={() => void chooseRps(value ?? "rock")}><b>{emoji}</b><span>{label}</span></button>)}
+// The games list: two large cards on top, the rest as rows. Picking one only sends an invite.
+export function DuoGamesSheet({ wins, onInvite, onClose }: { wins: number; onInvite: (game: GameInfo) => void; onClose: () => void }) {
+  return <div className="games-sheet" role="dialog" aria-modal="true" aria-labelledby="duo-games-title" onClick={onClose}>
+    <div className="games-panel" onClick={(event) => event.stopPropagation()}>
+      <div className="games-head">
+        <strong id="duo-games-title">الألعاب</strong>
+        <span className="wins-chip">🏆 {wins} فوز</span>
+        <button type="button" className="round-close" aria-label="إغلاق الألعاب" onClick={onClose}><X size={17} /></button>
       </div>
-      {bothChose && <div className="game-result"><span>أنت: {choices[userId] === "rock" ? "✊" : choices[userId] === "paper" ? "✋" : "✌️"}</span><span>الطرف الآخر: {choices[opponentId] === "rock" ? "✊" : choices[opponentId] === "paper" ? "✋" : "✌️"}</span><strong>{state.winner === "draw" ? "تعادل!" : state.winner === userId ? "فزت! 🎉" : "فاز الطرف الآخر"}</strong><button disabled={busy} onClick={() => void update("rps", { choices: {}, winner: null })}><RotateCcw size={15} /> جولة جديدة</button></div>}
+      <div className="games-big">
+        {GAMES.slice(0, 2).map((game) => { const Icon = ICONS[game.id]; return <button type="button" key={game.id} className="duo-card game-big" onClick={() => onInvite(game)}>
+          <span className="game-icon"><Icon size={21} strokeWidth={1.8} /></span><strong>{game.name}</strong><small>{game.desc}</small><span className="invite-pill">دعوة</span>
+        </button>; })}
+      </div>
+      <div className="games-rows">
+        {GAMES.slice(2).map((game) => { const Icon = ICONS[game.id]; return <button type="button" key={game.id} className="duo-card game-row" onClick={() => onInvite(game)}>
+          <span className="game-icon"><Icon size={20} strokeWidth={1.8} /></span><span className="game-row-text"><strong>{game.name}</strong><small>{game.desc}</small></span><span className="invite-pill">دعوة</span>
+        </button>; })}
+      </div>
+    </div>
+  </div>;
+}
+
+export type StageProps = {
+  game: GameInfo;
+  rounds: Round[];
+  inviterId: string;
+  userId: string;
+  peerId: string;
+  // answers[round][who] = chosen option; "who" is a player id, or "next" for the truth game's next button.
+  answers: Record<number, Record<string, number>>;
+  onAnswer: (round: number, choice: number, who?: string) => void;
+  onWin: () => void;
+  onAgain: () => void;
+  onClose: () => void;
+};
+
+export function DuoGameStage(props: StageProps) {
+  return props.game.kind === "xo" ? <XoStage {...props} /> : <RoundStage {...props} />;
+}
+
+function StageHead({ title, meta, onClose }: { title: string; meta: React.ReactNode; onClose: () => void }) {
+  return <div className="stage-head"><strong>{title}</strong><span className="stage-meta">{meta}</span><button type="button" className="round-close" aria-label="إغلاق اللعبة" onClick={onClose}><X size={15} /></button></div>;
+}
+
+function Result({ title, note, onAgain, onClose }: { title: string; note: string; onAgain: () => void; onClose: () => void }) {
+  return <div className="stage-result"><strong>{title}</strong><span>{note}</span><div><button type="button" className="stage-primary" onClick={onAgain}><RotateCcw size={15} /> العب مرة ثانية</button><button type="button" onClick={onClose}>إغلاق</button></div></div>;
+}
+
+function RoundStage({ game, rounds, inviterId, userId, peerId, answers, onAnswer, onWin, onAgain, onClose }: StageProps) {
+  const [round, setRound] = useState(0);
+  const [phase, setPhase] = useState<"play" | "reveal" | "done">("play");
+  const [deadline, setDeadline] = useState(() => Date.now() + game.seconds * 1000);
+  const [now, setNow] = useState(() => Date.now());
+  const celebrated = useRef(false);
+  const acceptorId = userId === inviterId ? peerId : userId;
+  const current = rounds[round];
+  const picked = answers[round] ?? {};
+  const mine = picked[userId];
+  const theirs = picked[peerId];
+  const describerId = current?.describer === "inviter" ? inviterId : acceptorId;
+  const guesserId = describerId === inviterId ? acceptorId : inviterId;
+  const turnId = round % 2 === 0 ? inviterId : acceptorId;
+  const complete = game.kind === "truth" ? picked["next"] !== undefined : game.kind === "word" ? picked[guesserId] !== undefined : mine !== undefined && theirs !== undefined;
+  const expired = game.seconds > 0 && now >= deadline;
+
+  useEffect(() => {
+    if (phase !== "play" || !game.seconds) return;
+    const timer = window.setInterval(() => setNow(Date.now()), 250);
+    return () => window.clearInterval(timer);
+  }, [phase, game.seconds, round]);
+
+  useEffect(() => {
+    if (phase !== "play" || !(complete || expired)) return;
+    setPhase(game.kind === "truth" && round + 1 >= rounds.length ? "done" : "reveal");
+  }, [phase, complete, expired, game.kind, round, rounds.length]);
+
+  useEffect(() => {
+    if (phase !== "reveal") return;
+    const timer = window.setTimeout(() => {
+      if (round + 1 >= rounds.length) { setPhase("done"); return; }
+      setRound(round + 1);
+      setDeadline(Date.now() + game.seconds * 1000);
+      setNow(Date.now());
+      setPhase("play");
+    }, game.kind === "truth" ? 0 : 1900);
+    return () => window.clearTimeout(timer);
+  }, [phase, round, rounds.length, game.seconds, game.kind]);
+
+  const totals = rounds.reduce<[number, number]>((sum, item, index) => {
+    if (index > round || (index === round && phase === "play")) return sum;
+    const points = roundPoints(game.kind, item, answers[index]?.[inviterId], answers[index]?.[acceptorId]);
+    return [sum[0] + points[0], sum[1] + points[1]];
+  }, [0, 0]);
+  const myScore = userId === inviterId ? totals[0] : totals[1];
+  const peerScore = userId === inviterId ? totals[1] : totals[0];
+  const competitive = game.kind !== "match" && game.kind !== "truth";
+
+  useEffect(() => {
+    if (phase !== "done" || !competitive || myScore <= peerScore || celebrated.current) return;
+    celebrated.current = true;
+    onWin();
+  }, [phase, competitive, myScore, peerScore, onWin]);
+
+  if (phase === "done" || !current) {
+    const title = game.kind === "truth" ? "خلصت الجولات" : game.kind === "match" ? `توافقكم ${Math.round((myScore / Math.max(1, rounds.length)) * 100)}%` : myScore > peerScore ? "فزت! 🎉" : myScore < peerScore ? "فاز الطرف الثاني" : "تعادل!";
+    const note = game.kind === "truth" ? "سوالف حلوة — تبون جولة ثانية؟" : game.kind === "match" ? `اتفقتوا في ${myScore} من ${rounds.length}` : `النتيجة ${myScore} - ${peerScore}`;
+    return <div className="duo-card game-stage-card"><StageHead title={game.name} meta="انتهت اللعبة" onClose={onClose} /><Result title={title} note={note} onAgain={onAgain} onClose={onClose} /></div>;
+  }
+
+  const seconds = game.seconds ? Math.max(0, Math.ceil((deadline - now) / 1000)) : null;
+  const score = game.kind === "truth" ? null : game.kind === "match" ? `توافق ${myScore}` : `${myScore} - ${peerScore}`;
+  const meta = <>{score && <b dir="ltr">{score}</b>}<span>الجولة {round + 1}/{rounds.length}</span>{seconds !== null && phase === "play" && <i className={seconds <= 3 ? "is-low" : ""}>{seconds}</i>}</>;
+  const describing = game.kind === "word" && describerId === userId;
+  const reveal = phase === "reveal";
+
+  let prompt = current.prompt;
+  let hint = "";
+  if (game.kind === "word") {
+    prompt = describing ? `كلمتك: ${current.prompt}` : "خمّن الكلمة";
+    hint = describing ? "اشرحها في الشات بدون ما تقولها" : "الطرف الثاني يشرحها لك في الشات";
+  } else if (game.kind === "truth") {
+    const choice = picked[turnId];
+    prompt = choice === undefined ? (turnId === userId ? "دورك: صراحة ولا جرأة؟" : "الدور على الطرف الثاني يختار…") : (choice === 1 ? current.alt ?? "" : current.prompt);
+    hint = choice === undefined ? "" : turnId === userId ? "جاوب في الشات" : "ينتظر جوابه في الشات";
+  } else if (reveal && game.kind === "match") hint = mine !== undefined && mine === theirs ? "متفقين ✓" : "اختلفتوا هالمرة";
+  else if (reveal && game.kind === "rps") hint = `أنت ${mine === undefined ? "—" : current.options[mine]} · الطرف الثاني ${theirs === undefined ? "—" : current.options[theirs]}`;
+  else if (reveal && game.kind === "number") hint = `الرقم كان ${current.options[current.correct ?? 0]}`;
+  else if (!reveal && mine !== undefined) hint = "بانتظار الطرف الثاني…";
+
+  const truthChosen = game.kind === "truth" && picked[turnId] !== undefined;
+  const showOptions = game.kind === "truth" ? !truthChosen && turnId === userId : !describing;
+  return <div className="duo-card game-stage-card">
+    <StageHead title={game.name} meta={meta} onClose={onClose} />
+    <p className="stage-prompt">{prompt}</p>
+    {hint && <p className="stage-hint" role="status">{hint}</p>}
+    {showOptions && <div className={`stage-options options-${current.options.length}`}>
+      {current.options.map((option, index) => {
+        const state = reveal && current.correct !== null ? (index === current.correct ? "correct" : mine === index ? "wrong" : "") : mine === index ? "selected" : "";
+        return <button type="button" key={index} className={state} disabled={reveal || mine !== undefined} onClick={() => onAnswer(round, index)}>{option}</button>;
+      })}
     </div>}
+    {truthChosen && <button type="button" className="stage-primary stage-next" onClick={() => onAnswer(round, 1, "next")}>التالي</button>}
+  </div>;
+}
 
-    {type === "tictactoe" && <div className="game-stage">
-      <h3>إكس أو</h3><p>{state.winner ? (state.winner === "draw" ? "تعادل!" : state.winner === userId ? "فزت! 🎉" : "فاز الطرف الآخر") : state.turn === mark ? `دورك — أنت ${mark}` : "بانتظار دور الطرف الآخر"}</p>
-      <div className="ttt-board" dir="ltr">{(state.board ?? []).map((value, index) => <button key={index} disabled={busy || Boolean(value) || Boolean(state.winner) || state.turn !== mark} onClick={() => void playSquare(index)}>{value}</button>)}</div>
-      {state.winner && <button className="new-round" disabled={busy} onClick={() => void chooseGame("tictactoe")}><RotateCcw size={15} /> جولة جديدة</button>}
-    </div>}
+function XoStage({ game, inviterId, userId, peerId, answers, onAnswer, onWin, onAgain, onClose }: StageProps) {
+  const celebrated = useRef(false);
+  const acceptorId = userId === inviterId ? peerId : userId;
+  const board = Array<string | null>(9).fill(null);
+  let moves = 0;
+  for (; moves < 9; moves += 1) {
+    const cell = answers[moves]?.[moves % 2 === 0 ? inviterId : acceptorId];
+    if (cell === undefined || board[cell]) break;
+    board[cell] = moves % 2 === 0 ? "X" : "O";
+  }
+  const winningMark = ticTacToeWinner(board);
+  const myMark = userId === inviterId ? "X" : "O";
+  const over = Boolean(winningMark) || moves >= 9;
+  const myTurn = !over && (moves % 2 === 0 ? inviterId : acceptorId) === userId;
+  const won = winningMark === myMark;
 
-    {type === "guess" && <div className="game-stage">
-      <h3>تخمين الرقم</h3><p>خمّن الرقم المكوّن من ثلاث خانات. النتيجة تظهر للطرفين.</p>
-      <form className="guess-form" onSubmit={(event) => void submitGuess(event)}><input dir="ltr" inputMode="numeric" pattern="[0-9]{3}" maxLength={3} value={guess} onChange={(event) => setGuess(event.target.value.replace(/\D/g, ""))} placeholder="٣٢١" aria-label="رقم من ثلاث خانات" /><button disabled={busy || guess.length !== 3 || Boolean(state.winner)}>تخمين</button></form>
-      <div className="guess-list">{(state.guesses ?? []).slice(-6).reverse().map((item, index) => <div key={`${item.userId}-${item.value}-${index}`}><span>{item.userId === userId ? "أنت" : "الطرف الآخر"}: <b dir="ltr">{item.value}</b></span><span>{item.exact} في مكانها · {item.close} خارج مكانها</span></div>)}</div>
-      {state.winner && <><strong className="winner-line">{state.winner === userId ? "وجدت الرقم! 🎉" : "الطرف الآخر وجد الرقم"}</strong><button className="new-round" onClick={() => void chooseGame("guess")}><RotateCcw size={15} /> رقم جديد</button></>}
-    </div>}
+  useEffect(() => {
+    if (!won || celebrated.current) return;
+    celebrated.current = true;
+    onWin();
+  }, [won, onWin]);
 
-    {type === "would" && <div className="game-stage prompt-stage"><span className="prompt-icon">↔️</span><h3>{WOULD_PROMPTS[promptIndex]}</h3><p>أجيبا في الدردشة، ثم انتقلا لسؤال آخر.</p><button disabled={busy} onClick={() => void update("would", { promptIndex: (promptIndex + 1) % 12, winner: null })}>سؤال آخر</button></div>}
-
-    {type === "truth" && <div className="game-stage prompt-stage"><div className="truth-switch"><button className={state.mode !== "dare" ? "active" : ""} onClick={() => void update("truth", { promptIndex, mode: "truth", winner: null })}>صراحة</button><button className={state.mode === "dare" ? "active" : ""} onClick={() => void update("truth", { promptIndex, mode: "dare", winner: null })}>جرأة</button></div><h3>{state.mode === "dare" ? DARE_PROMPTS[promptIndex] : TRUTH_PROMPTS[promptIndex]}</h3><p>أسئلة وتحديات خفيفة وآمنة — شارك فقط ما يريحك.</p><button disabled={busy} onClick={() => void update("truth", { promptIndex: (promptIndex + 1) % 12, mode: state.mode ?? "truth", winner: null })}>تحدٍ آخر</button></div>}
+  return <div className="duo-card game-stage-card">
+    <StageHead title={game.name} meta={<span>{over ? "انتهت اللعبة" : myTurn ? `دورك — أنت ${myMark}` : "دور الطرف الثاني"}</span>} onClose={onClose} />
+    <div className="xo-board" dir="ltr">{board.map((value, index) => <button type="button" key={index} aria-label={`خانة ${index + 1}`} disabled={!myTurn || Boolean(value)} onClick={() => onAnswer(moves, index)}>{value}</button>)}</div>
+    {over && <Result title={won ? "فزت! 🎉" : winningMark ? "فاز الطرف الثاني" : "تعادل!"} note="تحدي سريع وخلص" onAgain={onAgain} onClose={onClose} />}
   </div>;
 }

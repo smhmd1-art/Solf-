@@ -1,4 +1,4 @@
-export const REACTIONS = ["❤️", "😂", "🔥", "👍"] as const;
+export const REACTIONS = ["❤️", "😂", "🔥", "👍", "😮"] as const;
 export type Reaction = (typeof REACTIONS)[number];
 export type MatchPreference = "all" | "near" | "far";
 export const ICEBREAKERS = [

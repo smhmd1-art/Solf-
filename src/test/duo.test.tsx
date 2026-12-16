@@ -19,7 +19,8 @@ describe("Duo landing preferences", () => {
     const Landing = Route.options.component as ComponentType;
     const { container } = render(<Landing />);
     const blue = screen.getByRole("button", { name: "أزرق ليلي" });
-    fireEvent.click(blue);
+    fireEvent.click(blue); // spreads the colour stack
+    fireEvent.click(blue); // picks the colour
     expect(blue).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByRole("button", { name: "بنفسجي" })).toHaveAttribute("aria-pressed", "false");
     expect(container.querySelector(".duo-app")).toHaveAttribute("data-wave", "blue");
