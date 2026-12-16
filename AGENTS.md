@@ -28,3 +28,17 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+## Duo architecture
+- Keep the initial RTL landing in src/routes/index.tsx; use semantic glass/ambient tokens in src/styles.css to keep both themes consistent.
+- Resolve device theme after hydration, and keep user theme overrides in React state to avoid SSR mismatches.
+- Home-screen support is manifest-only; no service worker, because live chat is online-only.
+- Never authorize owner controls in browser code or put the passcode in the repo; the database compares it (duo_owner_login) and opens a one-hour owner session that owner RPCs check.
+- Do not fabricate presence or enter a simulated match while the live service is disconnected.
+- Backend is the owner's own Supabase project, never Lovable Cloud: the browser client is src/lib/duo-supabase.ts and every call goes through src/lib/duo-api.ts, not src/integrations/supabase/*. Only the publishable key exists, so there is no service role.
+- Every database change goes into db/duo-supabase.sql (idempotent, full script) for the owner to run by hand; do not use the migration tool for Duo data.
+- No createServerFn for Duo: the owner hosts outside Lovable, where server functions failed, so the browser calls Supabase RPCs directly.
+- Matching, envelopes and owner actions are SECURITY DEFINER functions that enforce the rules themselves: the country gate reads the cf-ipcountry request header in the database (unknown country is allowed), owner tools need an owner session (passcode hash in duo_private.config).
+- Chat messages are temporary: a database trigger deletes them when a chat ends, so the UI must not refetch messages for an ended chat.
+- Typing and reaction updates travel as broadcast events on the chat's realtime channel; reactions are also stored in duo_reactions.
+- Theme tokens that change with wave or dark mode are registered with @property in src/styles.css so they can transition; a new wave needs rules for .duo-app and .duo-dialog, light and dark.
+- On phones .duo-app height follows --app-height, set from window.visualViewport in src/routes/index.tsx, because iPhone Safari does not resize the page for the keyboard.

@@ -1,0 +1,93 @@
+[
+ {
+  "capability": "code",
+  "source": "code archive: TanStack Start app (Duo, Arabic RTL anonymous chat)",
+  "outcome": "migrate",
+  "status": "verified",
+  "next_action": "build OK, 16 tests pass, home and start dialog checked in browser at phone size"
+ },
+ {
+  "capability": "schema",
+  "source": "db/duo-supabase.sql, 13 tables on the owner's existing Supabase project",
+  "outcome": "pending owner choice: keep existing Supabase (in use) or move to Lovable Cloud",
+  "status": "pending",
+  "next_action": "owner answers the backend question"
+ },
+ {
+  "capability": "records",
+  "source": "existing Supabase, no export attached; chat messages are temporary",
+  "outcome": "stay where they are while the existing Supabase is kept",
+  "status": "pending",
+  "next_action": "only needed if owner chooses Lovable Cloud"
+ },
+ {
+  "capability": "auth identities",
+  "source": "Supabase anonymous sign-in only (no emails, no profiles)",
+  "outcome": "nothing to import; anonymous sessions are per device",
+  "status": "verified",
+  "next_action": "anonymous sign-in reached the existing Supabase from the preview (200)"
+ },
+ {
+  "capability": "authorization",
+  "source": "RLS per chat participant; owner passcode compared in the database (duo_owner_login)",
+  "outcome": "preserve",
+  "status": "pending",
+  "next_action": "not exercised: would write to the live service"
+ },
+ {
+  "capability": "uploaded file bytes",
+  "source": "none",
+  "outcome": "n/a",
+  "status": "verified",
+  "next_action": ""
+ },
+ {
+  "capability": "external providers",
+  "source": "Google Fonts (Readex Pro)",
+  "outcome": "preserve",
+  "status": "verified",
+  "next_action": ""
+ },
+ {
+  "capability": "public endpoints / callbacks / webhooks / schedules",
+  "source": "none",
+  "outcome": "n/a",
+  "status": "verified",
+  "next_action": ""
+ },
+ {
+  "capability": "secrets",
+  "source": "owner passcode (hash lives in the database); publishable key in code",
+  "outcome": "preserve",
+  "status": "verified",
+  "next_action": "no secret values needed"
+ },
+ {
+  "capability": "realtime",
+  "source": "postgres_changes + presence/broadcast channels",
+  "outcome": "preserve",
+  "status": "pending",
+  "next_action": "needs two live visitors to verify"
+ },
+ {
+  "capability": "country gate",
+  "source": "cf-ipcountry header read in database functions, GCC only",
+  "outcome": "preserve",
+  "status": "pending",
+  "next_action": "verify on the live site from a Gulf connection"
+ },
+ {
+  "capability": "cutover",
+  "source": "Supabase project referenced in src/lib/duo-supabase.ts",
+  "outcome": "no cutover while the existing Supabase is kept",
+  "status": "pending",
+  "next_action": "owner answers the backend question"
+ },
+ {
+  "capability": "verification",
+  "source": "",
+  "outcome": "",
+  "status": "in_progress",
+  "next_action": "matching, chat, realtime, envelopes, owner panel and country gate not exercised (would write to the live service)"
+ }
+]

@@ -1,23 +1,419 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useRef, useState } from "react";
+import { ArrowLeft, CloudOff, FileText, Gamepad2, Globe, Mail, Megaphone, Wrench, Lightbulb, LockKeyhole, LoaderCircle, MessageCircle, Moon, ShieldCheck, Sparkles, Sun, X } from "lucide-react";
+import * as Dialog from "@radix-ui/react-dialog";
+import type { RealtimeChannel } from "@supabase/supabase-js";
+import { supabase, requireAnonymousUser } from "@/lib/duo-supabase";
+import { DUO_CITIES, type DuoChat, type DuoCity } from "@/lib/duo";
+import { duoOwnerLogin, duoOwnerLogout, joinDuoQueue } from "@/lib/duo-api";
+import { gentleNotification } from "@/lib/notify";
+import { DuoChatRoom } from "@/components/DuoChatRoom";
+import { DuoOwnerPanel } from "@/components/DuoOwnerPanel";
+import { PREFERENCE_OPTIONS, SUGGESTION_MAX, type DuoSettings, type MatchPreference } from "@/lib/duo-upgrades";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  head: () => ({ meta: [
+    { title: "دُو — محادثة مجهولة" },
+    { name: "description", content: "دُو، مساحة بسيطة للدردشة المجهولة بين شخصين في دول الخليج." },
+    { property: "og:title", content: "دُو — محادثة مجهولة" },
+    { property: "og:description", content: "شخص جديد. حديث مجهول. مساحة لكما." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
+type View = "landing" | "searching" | "chat" | "blocked" | "error" | "maintenance";
+type Modal = "owner" | "privacy" | "terms" | "setup" | "suggest" | null;
+type OwnerStatus = "idle" | "checking" | "denied" | "verified" | "unavailable";
+type SuggestStatus = "idle" | "sending" | "sent" | "failed";
+type CoarseLocation = { latitude: number; longitude: number } | null;
+const WAVE_OPTIONS = [
+  { id: "purple", label: "بنفسجي" },
+  { id: "blue", label: "أزرق ليلي" },
+  { id: "rose", label: "وردي غامق" },
+  { id: "yellow", label: "أصفر" },
+  { id: "sky", label: "سماوي" },
+  { id: "burgundy", label: "برغندي" },
+] as const;
+const WAVE_STORAGE_KEY = "duo_wave";
+type Wave = (typeof WAVE_OPTIONS)[number]["id"];
+const PRIVACY_POINTS = [
+  "هويتك مجهولة تماماً: بدون بريد، بدون رقم، بدون حساب.",
+  "المحادثة مؤقتة: تُحذف الرسائل نهائياً فور انتهاء المحادثة.",
+  "نستخدم موقعاً تقريبياً لحساب المسافة فقط، ولا تظهر إحداثياتك لأحد.",
+  "دُو متاح داخل دول الخليج فقط.",
+];
+const TERMS_POINTS = [
+  "احترم الطرف الآخر وتحدث بلطف.",
+  "لا تشارك بياناتك الشخصية أو بيانات غيرك.",
+  "الإساءة والمحتوى غير القانوني ممنوعان، وتقدر تبلّغ وتحظر فوراً.",
+  "تقدر تنهي أي محادثة في أي لحظة.",
+];
+
+function getCoarseLocation(): Promise<CoarseLocation> {
+  if (typeof navigator === "undefined" || !navigator.geolocation) return Promise.resolve(null);
+  return new Promise((resolve) => {
+    const timer = window.setTimeout(() => resolve(null), 4500);
+    navigator.geolocation.getCurrentPosition((position) => {
+      window.clearTimeout(timer);
+      resolve({ latitude: Math.round(position.coords.latitude * 100) / 100, longitude: Math.round(position.coords.longitude * 100) / 100 });
+    }, () => { window.clearTimeout(timer); resolve(null); }, { timeout: 4000, maximumAge: 300000, enableHighAccuracy: false });
+  });
+}
+
 function Index() {
+  const [dark, setDark] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [wave, setWave] = useState<Wave>("purple");
+  const [view, setView] = useState<View>("landing");
+  const [modal, setModal] = useState<Modal>(null);
+  const [ownerStatus, setOwnerStatus] = useState<OwnerStatus>("idle");
+  const [ownerToken, setOwnerToken] = useState("");
+  const [ownerCity, setOwnerCity] = useState<(typeof DUO_CITIES)[number] | null>(null);
+  const [passcode, setPasscode] = useState("");
+  const [userId, setUserId] = useState("");
+  const [chat, setChat] = useState<DuoChat | null>(null);
+  const [presence, setPresence] = useState<"connecting" | "online" | "offline">("connecting");
+  const [onlineCount, setOnlineCount] = useState(0);
+  const [chattingCount, setChattingCount] = useState(0);
+  const [nickname, setNickname] = useState("");
+  const [preference, setPreference] = useState<MatchPreference>("all");
+  const [settings, setSettings] = useState<DuoSettings>({ announcement: "", maintenance: false });
+  const [suggestion, setSuggestion] = useState("");
+  const [suggestStatus, setSuggestStatus] = useState<SuggestStatus>("idle");
+  const [deckOpen, setDeckOpen] = useState(false);
+  const deckRef = useRef<HTMLButtonElement>(null);
+  const deckDrag = useRef<{ y: number; start: number; progress: number; moved: boolean } | null>(null);
+  const deckMoved = useRef(false);
+  const logoTaps = useRef(0);
+  const presenceChannel = useRef<RealtimeChannel | null>(null);
+  const matchChannel = useRef<RealtimeChannel | null>(null);
+
+  useEffect(() => {
+    const preference = window.matchMedia("(prefers-color-scheme: dark)");
+    setDark(preference.matches);
+    const saved = WAVE_OPTIONS.find((option) => option.id === window.localStorage.getItem(WAVE_STORAGE_KEY));
+    if (saved) setWave(saved.id);
+    setReady(true);
+  }, []);
+
+  function chooseWave(next: Wave) {
+    setWave(next);
+    try { window.localStorage.setItem(WAVE_STORAGE_KEY, next); } catch { /* private mode: the choice lasts for this visit only */ }
+  }
+
+  // Keep the page behind the app in the same theme, so Safari's bars and edges never show another colour.
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", dark);
+  }, [dark]);
+
+  // iPhone Safari does not resize the page for the keyboard: size the app to the visible area ourselves.
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+    const sync = () => {
+      if (Math.abs(viewport.scale - 1) > 0.01) return;
+      document.documentElement.style.setProperty("--app-height", `${viewport.height}px`);
+      if (window.scrollY !== 0) window.scrollTo(0, 0);
+    };
+    sync();
+    viewport.addEventListener("resize", sync);
+    viewport.addEventListener("scroll", sync);
+    return () => {
+      viewport.removeEventListener("resize", sync);
+      viewport.removeEventListener("scroll", sync);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (import.meta.env.MODE === "test") return;
+    let active = true;
+    let settingsChannel: RealtimeChannel | null = null;
+    async function loadSettings() {
+      const { data } = await supabase.from("duo_settings").select("announcement,maintenance").eq("id", 1).maybeSingle();
+      if (active && data) setSettings(data as DuoSettings);
+    }
+    async function connectPresence() {
+      try {
+        const user = await requireAnonymousUser();
+        if (!active) return;
+        setUserId(user.id);
+        void loadSettings();
+        settingsChannel = supabase.channel(`duo-settings-${user.id}-${Date.now()}`)
+          .on("postgres_changes", { event: "UPDATE", schema: "public", table: "duo_settings", filter: "id=eq.1" }, (payload) => setSettings(payload.new as DuoSettings))
+          .subscribe();
+        const channel = supabase.channel("duo-presence", { config: { presence: { key: user.id } } });
+        presenceChannel.current = channel;
+        channel.on("presence", { event: "sync" }, () => {
+          const states = Object.values(channel.presenceState()).flat() as { chatting?: boolean }[];
+          setOnlineCount(Object.keys(channel.presenceState()).length);
+          setChattingCount(states.filter((item) => item.chatting).length);
+        }).subscribe((status) => {
+          if (status === "SUBSCRIBED") { setPresence("online"); void channel.track({ chatting: false }); }
+          else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") setPresence("offline");
+        });
+      } catch { if (active) setPresence("offline"); }
+    }
+    void connectPresence();
+    return () => {
+      active = false;
+      if (settingsChannel) void supabase.removeChannel(settingsChannel);
+      if (presenceChannel.current) void supabase.removeChannel(presenceChannel.current);
+      if (matchChannel.current) void supabase.removeChannel(matchChannel.current);
+    };
+  }, []);
+
+  // The cards follow the finger: pulling the page up spreads the stack, pulling down gathers it again.
+  function deckDown(event: React.PointerEvent) {
+    if (view !== "landing") return;
+    deckMoved.current = false;
+    deckDrag.current = { y: event.clientY, start: deckOpen ? 1 : 0, progress: deckOpen ? 1 : 0, moved: false };
+  }
+  function deckMove(event: React.PointerEvent) {
+    const drag = deckDrag.current;
+    const deck = deckRef.current;
+    if (!drag || !deck) return;
+    const travelled = drag.y - event.clientY;
+    if (!drag.moved && Math.abs(travelled) < 6) return;
+    drag.moved = true;
+    deckMoved.current = true;
+    drag.progress = Math.min(1, Math.max(0, drag.start + travelled / 150));
+    deck.classList.add("is-dragging");
+    deck.style.setProperty("--p", String(drag.progress));
+  }
+  function deckUp() {
+    const drag = deckDrag.current;
+    const deck = deckRef.current;
+    deckDrag.current = null;
+    if (!drag?.moved || !deck) return;
+    deck.classList.remove("is-dragging");
+    deck.style.removeProperty("--p");
+    setDeckOpen(drag.progress > 0.5);
+  }
+  function toggleDeck() {
+    if (deckMoved.current) { deckMoved.current = false; return; }
+    setDeckOpen((current) => !current);
+  }
+
+  function tapLogo() {
+    logoTaps.current += 1;
+    if (logoTaps.current >= 5) {
+      logoTaps.current = 0;
+      setOwnerStatus(ownerToken ? "verified" : "idle");
+      setPasscode("");
+      setModal("owner");
+    }
+  }
+
+  async function openChat(chatId: string) {
+    const { data, error } = await supabase.from("duo_chats").select("*").eq("id", chatId).single();
+    if (error || !data) { setView("error"); return; }
+    if (matchChannel.current) { void supabase.removeChannel(matchChannel.current); matchChannel.current = null; }
+    setChat(data as DuoChat);
+    setView("chat");
+    gentleNotification();
+    if (presenceChannel.current) void presenceChannel.current.track({ chatting: true });
+  }
+
+  function openSetup() {
+    if (settings.maintenance) { setView("maintenance"); return; }
+    setModal("setup");
+  }
+
+  async function beginChat() {
+    if (settings.maintenance) { setChat(null); setView("maintenance"); return; }
+    setView("searching");
+    try {
+      const user = await requireAnonymousUser();
+      setUserId(user.id);
+      const location = ownerCity ?? await getCoarseLocation();
+      const channel = supabase.channel(`duo-matching-${user.id}-${Date.now()}`)
+        .on("postgres_changes", { event: "INSERT", schema: "public", table: "duo_chats" }, (payload) => {
+          const created = payload.new as DuoChat;
+          if (created.user_one === user.id || created.user_two === user.id) void openChat(created.id);
+        });
+      matchChannel.current = channel;
+      channel.subscribe();
+      const result = await joinDuoQueue({
+        latitude: location?.latitude ?? null,
+        longitude: location?.longitude ?? null,
+        nickname: nickname.trim(),
+        preference,
+      });
+      if (result.status === "matched") await openChat(result.chatId);
+      else if (result.status !== "waiting") {
+        if (matchChannel.current) { void supabase.removeChannel(matchChannel.current); matchChannel.current = null; }
+        setView(result.status);
+      }
+    } catch {
+      if (matchChannel.current) { void supabase.removeChannel(matchChannel.current); matchChannel.current = null; }
+      setView("error");
+    }
+  }
+
+  // Keep the waiting entry fresh: entries idle for 35 seconds are dropped by the matcher.
+  useEffect(() => {
+    if (view !== "searching") return;
+    const timer = window.setInterval(() => {
+      void supabase.rpc("duo_queue_heartbeat").then(({ data }) => { if (data) void openChat(data as string); });
+    }, 10000);
+    return () => window.clearInterval(timer);
+  }, [view]);
+
+  // Maintenance switched on by the owner sends everyone back to the notice.
+  useEffect(() => {
+    if (!settings.maintenance) { setView((current) => current === "maintenance" ? "landing" : current); return; }
+    setChat(null);
+    setModal((current) => current === "owner" ? current : null);
+    setView("maintenance");
+  }, [settings.maintenance]);
+
+  async function cancelSearch() {
+    await supabase.rpc("duo_leave_queue");
+    if (matchChannel.current) { void supabase.removeChannel(matchChannel.current); matchChannel.current = null; }
+    setView("landing");
+  }
+
+  function leaveChat() {
+    setChat(null);
+    setView("landing");
+    if (presenceChannel.current) void presenceChannel.current.track({ chatting: false });
+  }
+
+  async function submitOwner(event: React.FormEvent) {
+    event.preventDefault();
+    setOwnerStatus("checking");
+    try {
+      await requireAnonymousUser();
+      const result = await duoOwnerLogin(passcode);
+      setOwnerStatus(result);
+      if (result === "verified") { setOwnerToken("active"); setPasscode(""); }
+    } catch { setOwnerStatus("unavailable"); }
+  }
+
+  function chooseOwnerCity(name: DuoCity) {
+    setOwnerCity(DUO_CITIES.find((item) => item.name === name) ?? null);
+  }
+
+  function ownerLogout() {
+    void duoOwnerLogout();
+    setOwnerToken("");
+    setOwnerStatus("idle");
+    setModal(null);
+  }
+
+  async function submitSuggestion(event: React.FormEvent) {
+    event.preventDefault();
+    const body = suggestion.trim().slice(0, SUGGESTION_MAX);
+    if (!body) return;
+    setSuggestStatus("sending");
+    try {
+      await requireAnonymousUser();
+      const { error } = await supabase.from("duo_suggestions").insert({ body });
+      if (error) throw error;
+      setSuggestion("");
+      setSuggestStatus("sent");
+    } catch { setSuggestStatus("failed"); }
+  }
+
+  function openSuggest() { setSuggestStatus("idle"); setModal("suggest"); }
+
+  const landingVisible = view !== "chat";
+  const ownerOpen = modal === "owner" && ownerStatus === "verified" && Boolean(ownerToken);
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div className={`duo-app ${dark ? "dark" : ""}`} dir="rtl" data-ready={ready} data-wave={wave}>
+      <div className="ambient ambient-one" aria-hidden="true" /><div className="ambient ambient-two" aria-hidden="true" /><div className="ambient ambient-three" aria-hidden="true" />
+      {settings.announcement && <div className="duo-banner" role="status"><Megaphone size={15} aria-hidden="true" /><span>{settings.announcement}</span></div>}
+      <header className="duo-header">
+        <button className="header-wordmark" aria-label="دُو" onClick={tapLogo}><span className="wordmark-text">دُو</span><span className="brand-dot" /></button>
+        <div className="header-controls menu-pill">
+          <div className="wave-switcher" role="group" aria-label="لون موجة الخلفية">
+            {WAVE_OPTIONS.map((option) => <button key={option.id} type="button" className={`wave-dot wave-${option.id} ${wave === option.id ? "active" : ""}`} aria-label={option.label} aria-pressed={wave === option.id} title={option.label} onClick={() => chooseWave(option.id)} />)}
+          </div>
+          <button className="theme-toggle" onClick={() => setDark(!dark)} aria-label={dark ? "الوضع الفاتح" : "الوضع الداكن"}>{dark ? <Sun size={16} /> : <Moon size={16} />}</button>
+        </div>
+      </header>
+
+      {view === "chat" && chat ? <main className="chat-main"><DuoChatRoom initialChat={chat} userId={userId} onNext={beginChat} onExit={leaveChat} /></main> : <main className="landing" onPointerDown={deckDown} onPointerMove={deckMove} onPointerUp={deckUp} onPointerCancel={deckUp} onWheel={(event) => { if (view === "landing" && Math.abs(event.deltaY) > 4) setDeckOpen(event.deltaY > 0); }}>
+        <div className="orbit orbit-one" aria-hidden="true" /><div className="orbit orbit-two" aria-hidden="true" /><div className="orbit-point point-one" aria-hidden="true" /><div className="orbit-point point-two" aria-hidden="true" />
+        <section className={`landing-card ${view !== "landing" ? "status-card" : ""}`} aria-label="ابدأ مع دُو">
+          <div className="brand-area"><div className="chat-mark" aria-hidden="true"><span /><span /></div><h1><button onClick={tapLogo} aria-label="شعار دُو">دُو</button></h1></div>
+          <div className="presence-pill" role="status"><span className={`presence-dot ${presence === "online" ? "is-live" : ""}`} /><span>{presence === "online" ? "متصل الآن" : presence === "offline" ? "الخدمة غير متاحة" : "بانتظار الاتصال"}</span>{presence === "online" && <><span className="presence-divider">•</span><span className="presence-secondary">{chattingCount} يدردشون حالياً</span></>}</div>
+          {onlineCount > 0 && <span className="sr-only">{onlineCount} متصلون</span>}
+
+          {view === "searching" && <div className="search-state"><LoaderCircle className="spin" size={33} /><h2>ندور لك أحد صاحي الحين...</h2><p>ابقَ هنا، ستبدأ المحادثة فور توفر شخص.</p><button className="secondary-button" onClick={() => void cancelSearch()}>إلغاء البحث</button></div>}
+          {view === "blocked" && <div className="search-state"><span className="state-symbol"><Globe size={22} /></span><h2>دُو.. قريباً في دولتك</h2><p>متاح حالياً في دول الخليج فقط.</p><button className="secondary-button" onClick={() => setView("landing")}>العودة</button></div>}
+          {view === "maintenance" && <div className="search-state"><span className="state-symbol"><Wrench size={22} /></span><h2>دُو في صيانة قصيرة</h2><p>نرجع لك قريباً. المحادثات متوقفة مؤقتاً.</p></div>}
+          {view === "error" && <div className="search-state"><span className="state-symbol"><CloudOff size={22} /></span><h2>تعذر الاتصال بالخدمة</h2><p>لم تدخل قائمة الانتظار. تحقق من اتصالك وحاول مجدداً.</p><button className="start-button" onClick={() => void beginChat()}>حاول مرة أخرى</button><button className="secondary-button" onClick={() => setView("landing")}>العودة</button></div>}
+          {view === "landing" && <>
+            <button type="button" className={`deck ${deckOpen ? "is-open" : ""}`} aria-expanded={deckOpen} aria-label="وش داخل دُو" ref={deckRef} onClick={toggleDeck}>
+              <span className="deck-card deck-chat"><MessageCircle size={20} strokeWidth={1.8} aria-hidden="true" /><strong>محادثة</strong><small>شخص حقيقي ومجهول</small></span>
+              <span className="deck-card deck-envelope"><Mail size={20} strokeWidth={1.8} aria-hidden="true" /><strong>ظرف</strong><small>رسالة تنفتح بضغطة</small></span>
+              <span className="deck-card deck-game"><Gamepad2 size={20} strokeWidth={1.8} aria-hidden="true" /><strong>لعبة</strong><small>تحديات بينكم</small></span>
+              <span className="deck-hint" aria-hidden="true">اسحب لفوق</span>
+            </button>
+            <div className="card-divider" />
+            {ownerCity && <div className="owner-location"><LockKeyhole size={13} /> موقع المالك التقريبي: {ownerCity.name}<button onClick={() => setOwnerCity(null)} aria-label="إزالة موقع المالك"><X size={13} /></button></div>}
+            <button className="start-button" onClick={openSetup}><MessageCircle size={21} strokeWidth={1.7} /><span>ابدأ الدردشة</span><ArrowLeft size={20} strokeWidth={1.8} /></button>
+          </>}
+        </section>
+        <footer className="legal-bar" aria-label="معلومات دُو">
+          <nav className="legal-links" aria-label="روابط دُو"><button onClick={() => setModal("privacy")}>الخصوصية</button><button onClick={() => setModal("terms")}>السياسة</button><button onClick={openSuggest}>اقتراحات</button></nav>
+        </footer>
+      </main>}
+
+      <Dialog.Root open={modal !== null} onOpenChange={(open) => { if (!open) setModal(null); }}>
+        <Dialog.Portal><Dialog.Overlay className="modal-overlay" /><Dialog.Content className={`duo-dialog glass-dialog ${ownerOpen ? "owner-dialog" : ""} ${dark ? "dark" : ""}`} dir="rtl" data-wave={wave}>
+          <Dialog.Close className="dialog-close" aria-label="إغلاق"><X size={18} /></Dialog.Close>
+          {modal === "owner" && (ownerOpen ? <>
+            <Dialog.Title className="dialog-title">لوحة المالك</Dialog.Title>
+            <Dialog.Description className="sr-only">إدارة الموقع التقريبي والإشعار والاقتراحات ووضع الصيانة.</Dialog.Description>
+            <DuoOwnerPanel token={ownerToken} onlineCount={presence === "online" ? onlineCount : null} selectedCity={ownerCity?.name ?? null} onCity={chooseOwnerCity} onClearCity={() => setOwnerCity(null)} onLogout={ownerLogout} />
+          </> : <>
+            <div className="dialog-symbol"><LockKeyhole size={24} /></div><Dialog.Title className="dialog-title">دخول المالك</Dialog.Title>
+            <Dialog.Description className="dialog-description">أدخل رمز الدخول لفتح لوحة المالك.</Dialog.Description>
+            <form onSubmit={(event) => void submitOwner(event)}>
+              <input className="passcode-input" type="password" autoComplete="off" aria-label="رمز الدخول" placeholder="رمز الدخول" required minLength={8} maxLength={128} value={passcode} onChange={(event) => setPasscode(event.target.value)} />
+              {ownerStatus === "denied" && <p className="owner-notice" role="alert">رمز الدخول غير صحيح.</p>}
+              {ownerStatus === "unavailable" && <p className="owner-notice" role="alert">تعذر التحقق الآن. تأكد من اتصالك وحاول مجدداً.</p>}
+              <button type="submit" className="dialog-button" disabled={ownerStatus === "checking"}>{ownerStatus === "checking" ? "جارٍ التحقق…" : "دخول"}</button>
+            </form>
+          </>)}
+          {(modal === "privacy" || modal === "terms") && <>
+            <div className="dialog-symbol">{modal === "privacy" ? <ShieldCheck size={24} /> : <FileText size={24} />}</div>
+            <Dialog.Title className="dialog-title">{modal === "privacy" ? "الخصوصية" : "السياسة"}</Dialog.Title>
+            <Dialog.Description className="dialog-description">{modal === "privacy" ? "محادثة مجهولة ومؤقتة بين شخصين في الخليج." : "دُو مساحة محترمة للمحادثة المجهولة في الخليج."}</Dialog.Description>
+            <ul className="dialog-list">{(modal === "privacy" ? PRIVACY_POINTS : TERMS_POINTS).map((point) => <li key={point}>{point}</li>)}</ul>
+          </>}
+          {modal === "setup" && <>
+            <div className="dialog-symbol"><Sparkles size={24} /></div>
+            <Dialog.Title className="dialog-title">قبل ما نبدأ</Dialog.Title>
+            <Dialog.Description className="dialog-description">اختياران سريعان، وتقدر تتخطاهم.</Dialog.Description>
+            <form className="setup-form" onSubmit={(event) => { event.preventDefault(); setModal(null); void beginChat(); }}>
+              <label className="field-label" htmlFor="duo-nickname">تحب تحط اسمك؟ (اختياري)</label>
+              <input id="duo-nickname" className="glass-input" maxLength={20} autoComplete="off" placeholder="متصل مجهول" value={nickname} onChange={(event) => setNickname(event.target.value)} />
+              <span className="field-label" id="duo-preference-label">مع من تحب تتكلم؟</span>
+              <div className="preference-pills" role="group" aria-labelledby="duo-preference-label">
+                {PREFERENCE_OPTIONS.map((option) => <button key={option.id} type="button" className={preference === option.id ? "selected" : ""} aria-pressed={preference === option.id} onClick={() => setPreference(option.id)}>{option.label}</button>)}
+              </div>
+              <button type="submit" className="dialog-button">يلا نبدأ</button>
+            </form>
+          </>}
+          {modal === "suggest" && <>
+            <div className="dialog-symbol"><Lightbulb size={24} /></div>
+            <Dialog.Title className="dialog-title">اقتراحات</Dialog.Title>
+            <Dialog.Description className="dialog-description">عندك فكرة تحلّي دُو؟ اكتبها وتوصل للمؤسس مباشرة.</Dialog.Description>
+            {suggestStatus === "sent" ? <p className="suggest-thanks" role="status">شكراً! وصل اقتراحك لمؤسس دُو</p> : <form className="setup-form" onSubmit={(event) => void submitSuggestion(event)}>
+              <textarea className="glass-input glass-textarea" aria-label="اقتراحك" placeholder="اكتب اقتراحك هنا…" maxLength={SUGGESTION_MAX} value={suggestion} onChange={(event) => setSuggestion(event.target.value)} />
+              <div className="field-foot"><small>{suggestion.length}/{SUGGESTION_MAX}</small></div>
+              {suggestStatus === "failed" && <p className="owner-notice" role="alert">تعذر إرسال الاقتراح. حاول مرة ثانية.</p>}
+              <button type="submit" className="dialog-button" disabled={suggestStatus === "sending" || !suggestion.trim()}>{suggestStatus === "sending" ? "جارٍ الإرسال…" : "إرسال الاقتراح"}</button>
+            </form>}
+          </>}
+        </Dialog.Content></Dialog.Portal>
+      </Dialog.Root>
+      {!landingVisible && <span className="sr-only">محادثة مباشرة</span>}
     </div>
   );
 }
