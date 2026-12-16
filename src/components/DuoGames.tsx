@@ -51,7 +51,7 @@ function StageHead({ title, meta, onClose }: { title: string; meta: React.ReactN
 }
 
 function Result({ title, note, onAgain, onClose }: { title: string; note: string; onAgain: () => void; onClose: () => void }) {
-  return <div className="stage-result"><strong>{title}</strong><span>{note}</span><div><button type="button" className="stage-primary" onClick={onAgain}><RotateCcw size={15} /> العب مرة ثانية</button><button type="button" onClick={onClose}>إغلاق</button></div></div>;
+  return <div className="stage-result"><b className="stage-medal" aria-hidden="true">{title.includes("فزت") ? "🏆" : title.includes("توافق") ? "💞" : "🤝"}</b><strong>{title}</strong><span>{note}</span><div><button type="button" className="stage-primary" onClick={onAgain}><RotateCcw size={15} /> العب مرة ثانية</button><button type="button" onClick={onClose}>إغلاق</button></div></div>;
 }
 
 function RoundStage({ game, rounds, inviterId, userId, peerId, answers, onAnswer, onWin, onAgain, onClose }: StageProps) {
@@ -117,7 +117,7 @@ function RoundStage({ game, rounds, inviterId, userId, peerId, answers, onAnswer
 
   const seconds = game.seconds ? Math.max(0, Math.ceil((deadline - now) / 1000)) : null;
   const score = game.kind === "truth" ? null : game.kind === "match" ? `توافق ${myScore}` : `${myScore} - ${peerScore}`;
-  const meta = <>{score && <b dir="ltr">{score}</b>}<span>الجولة {round + 1}/{rounds.length}</span>{seconds !== null && phase === "play" && <i className={seconds <= 3 ? "is-low" : ""}>{seconds}</i>}</>;
+  const meta = <>{score && <b dir="ltr">{score}</b>}<span className="stage-dots" role="img" aria-label={`الجولة ${round + 1} من ${rounds.length}`}>{rounds.map((_, index) => <em key={index} className={index < round ? "done" : index === round ? "now" : ""} />)}</span>{seconds !== null && phase === "play" && <i className={seconds <= 3 ? "is-low" : ""}>{seconds}</i>}</>;
   const describing = game.kind === "word" && describerId === userId;
   const reveal = phase === "reveal";
 
@@ -134,11 +134,13 @@ function RoundStage({ game, rounds, inviterId, userId, peerId, answers, onAnswer
   else if (reveal && game.kind === "rps") hint = `أنت ${mine === undefined ? "—" : current.options[mine]} · الطرف الثاني ${theirs === undefined ? "—" : current.options[theirs]}`;
   else if (reveal && game.kind === "number") hint = `الرقم كان ${current.options[current.correct ?? 0]}`;
   else if (!reveal && mine !== undefined) hint = "بانتظار الطرف الثاني…";
+  else if (!reveal && theirs !== undefined) hint = "الطرف الثاني جاوب ✓ — دورك";
 
   const truthChosen = game.kind === "truth" && picked[turnId] !== undefined;
   const showOptions = game.kind === "truth" ? !truthChosen && turnId === userId : !describing;
   return <div className="duo-card game-stage-card">
     <StageHead title={game.name} meta={meta} onClose={onClose} />
+    {game.seconds > 0 && !reveal && <div className="stage-timer" key={round} aria-hidden="true"><span style={{ animationDuration: `${game.seconds}s` }} /></div>}
     <p className="stage-prompt">{prompt}</p>
     {hint && <p className="stage-hint" role="status">{hint}</p>}
     {showOptions && <div className={`stage-options options-${current.options.length}`}>

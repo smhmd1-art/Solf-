@@ -11,3 +11,4 @@ Owner's written design brief, done in stages to save credits.
 - [x] Deck spreads with the finger while pulling up, like the scroll in the owner's video (tap and mouse wheel also work)
 - [x] Full update brief: slim chat header, four colours with the stacked colour button, 15-second away grace, icebreaker button, soft sounds with mute, paper envelope without reactions, iPhone zoom fix
 - [x] Search screen spinner keeps turning
+- [x] Deep six-colour palette, liquid glass surfaces, bank-style home cards, chat and games polish, prettier envelope

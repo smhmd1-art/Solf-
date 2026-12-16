@@ -355,6 +355,7 @@ export function DuoChatRoom({ initialChat, userId, onNext, onExit }: {
           </div>}
         </article>;
       })}
+      {peerTyping && !chat.ended_at && <div className="message-row peer typing-row" aria-hidden="true"><div className="message-bubble typing-bubble"><i /><i /><i /></div></div>}
       <div ref={endRef} />
     </div>
 

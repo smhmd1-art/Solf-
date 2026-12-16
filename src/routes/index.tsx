@@ -33,6 +33,8 @@ const WAVE_OPTIONS = [
   { id: "blue", label: "أزرق ليلي" },
   { id: "purple", label: "بنفسجي" },
   { id: "orange", label: "برتقالي" },
+  { id: "rose", label: "توتي" },
+  { id: "teal", label: "فيروزي" },
 ] as const;
 const WAVE_STORAGE_KEY = "duo_wave";
 type Wave = (typeof WAVE_OPTIONS)[number]["id"];
@@ -350,9 +352,9 @@ function Index() {
           {view === "error" && <div className="search-state"><span className="state-symbol"><CloudOff size={22} /></span><h2>تعذر الاتصال بالخدمة</h2><p>لم تدخل قائمة الانتظار. تحقق من اتصالك وحاول مجدداً.</p><button className="start-button" onClick={() => void beginChat()}>حاول مرة أخرى</button><button className="secondary-button" onClick={() => setView("landing")}>العودة</button></div>}
           {view === "landing" && <>
             <button type="button" className={`deck ${deckOpen ? "is-open" : ""}`} aria-expanded={deckOpen} aria-label="وش داخل دُو" ref={deckRef} onClick={toggleDeck}>
-              <span className="deck-card deck-chat"><MessageCircle size={20} strokeWidth={1.8} aria-hidden="true" /><strong>محادثة</strong><small>شخص حقيقي ومجهول</small></span>
-              <span className="deck-card deck-envelope"><Mail size={20} strokeWidth={1.8} aria-hidden="true" /><strong>ظرف</strong><small>رسالة تنفتح بضغطة</small></span>
-              <span className="deck-card deck-game"><Gamepad2 size={20} strokeWidth={1.8} aria-hidden="true" /><strong>لعبة</strong><small>تحديات بينكم</small></span>
+              <span className="deck-card deck-chat"><span className="deck-head"><MessageCircle size={17} strokeWidth={2} aria-hidden="true" /><span><strong>محادثة</strong><small>شخص حقيقي</small></span></span><span className="deck-art art-chat" aria-hidden="true"><i /><i /><i /></span></span>
+              <span className="deck-card deck-envelope"><span className="deck-head"><Mail size={17} strokeWidth={2} aria-hidden="true" /><span><strong>ظرف</strong><small>ينفتح بضغطة</small></span></span><span className="deck-art art-envelope" aria-hidden="true"><i /></span></span>
+              <span className="deck-card deck-game"><span className="deck-head"><Gamepad2 size={17} strokeWidth={2} aria-hidden="true" /><span><strong>لعبة</strong><small>تحديات بينكم</small></span></span><span className="deck-art art-game" aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /><i /><i /></span></span>
               <span className="deck-hint" aria-hidden="true">اسحب لفوق</span>
             </button>
             <div className="card-divider" />
