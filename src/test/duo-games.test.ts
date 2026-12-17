@@ -50,3 +50,12 @@ describe("Round scoring", () => {
   it("lets rock beat scissors", () => expect(roundPoints("rps", { ...quiz, correct: null }, 0, 2)).toEqual([1, 0]));
   it("gives the number point to the closer guess", () => expect(roundPoints("number", { ...quiz, correct: 4 }, 3, 8)).toEqual([1, 0]));
 });
+
+describe("questions already played", () => {
+  it("are skipped on the phone that did not pick them", async () => {
+    const { markUsed, pickUnused } = await import("@/data/gulfData");
+    window.localStorage.removeItem("duo_used_repeat-test");
+    markUsed("repeat-test", [0, 1, 2]);
+    expect(pickUnused("repeat-test", 5, 2).sort()).toEqual([3, 4]);
+  });
+});

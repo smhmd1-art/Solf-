@@ -31,11 +31,16 @@ export function DuoPostalEnvelope({ text }: { text: string }) {
     </div>
     <div className="postal-pocket">
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-        <polygon className="fold-side" points="0,0 50,46 0,100" /><polygon className="fold-side" points="100,0 50,46 100,100" />
+        <defs>
+          <linearGradient id="duo-fold-right" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stopColor="#F6EFDF" /><stop offset="1" stopColor="#E6DCC6" /></linearGradient>
+          <linearGradient id="duo-fold-left" x1="1" x2="0" y1="0" y2="0"><stop offset="0" stopColor="#F6EFDF" /><stop offset="1" stopColor="#E6DCC6" /></linearGradient>
+          <linearGradient id="duo-fold-bottom" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#F1E9D7" /><stop offset="1" stopColor="#DFD4BB" /></linearGradient>
+        </defs>
+        <polygon className="fold-side fold-left" points="0,0 50,46 0,100" /><polygon className="fold-side fold-right" points="100,0 50,46 100,100" />
         <polygon className="fold-bottom" points="0,100 50,46 100,100" />
         <polyline points="0,0 50,46 100,0" /><polyline points="0,100 50,46 100,100" />
       </svg>
-      <span className="postal-stamp" aria-hidden="true">طابع<b>دُو.</b></span>
+      <span className="postal-airmail" aria-hidden="true" />
       <button type="button" className="postal-label" aria-expanded={open} onClick={(event) => { event.stopPropagation(); toggle(); }}>{open ? "اضغط لإغلاق الظرف" : "ظرف بريدي • اضغط لفتحه"}</button>
     </div>
   </div>;

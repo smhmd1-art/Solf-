@@ -12,3 +12,4 @@ Owner's written design brief, done in stages to save credits.
 - [x] Full update brief: slim chat header, four colours with the stacked colour button, 15-second away grace, icebreaker button, soft sounds with mute, paper envelope without reactions, iPhone zoom fix
 - [x] Search screen spinner keeps turning
 - [x] Deep six-colour palette, liquid glass surfaces, bank-style home cards, chat and games polish, prettier envelope
+- [x] Smooth chat typing on iPhone (no zoom or freeze), instant sending with no duplicates, no repeated game questions, matching home cards, realistic envelope, tidier colour button

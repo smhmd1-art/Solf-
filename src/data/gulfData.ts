@@ -330,6 +330,16 @@ export function seededRandom(seed: number) {
   };
 }
 
+// Remembers questions that were played, so the next game on this phone skips them too.
+export function markUsed(key: string, picks: number[]) {
+  const storageKey = `duo_used_${key}`;
+  try {
+    const saved: unknown = JSON.parse(window.localStorage.getItem(storageKey) ?? "[]");
+    const used = Array.isArray(saved) ? saved.filter((item): item is number => typeof item === "number") : [];
+    window.localStorage.setItem(storageKey, JSON.stringify([...new Set([...used, ...picks.filter((item) => Number.isFinite(item))])]));
+  } catch { /* private mode */ }
+}
+
 // Picks question numbers this phone has not seen yet, and remembers them; starts over once the list runs out.
 export function pickUnused(key: string, total: number, count: number): number[] {
   const storageKey = `duo_used_${key}`;

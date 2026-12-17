@@ -1230,3 +1230,58 @@ button.duo-card:active { transform: scale(.98); }
 .postal-paper p { background-image: repeating-linear-gradient(180deg, transparent 0 25px, rgb(17 19 24 / 6%) 25px 26px); line-height: 26px; }
 .postal-paper-head { display: flex; align-items: center; gap: 6px; padding-bottom: 10px; }
 .postal-paper-head::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--glow); }
+
+/* ===== Smooth typing on phones: no double-tap zoom, no page stretch, lighter blur ===== */
+html, body { touch-action: manipulation; text-size-adjust: 100%; overscroll-behavior: none; }
+.chat-shell { backdrop-filter: none; background: color-mix(in oklch, var(--surface) 88%, transparent); }
+.messages { overflow-anchor: none; -webkit-overflow-scrolling: touch; }
+.chat-header, .message-composer { --lg-blur: blur(14px) saturate(1.5); }
+.message-composer input { touch-action: manipulation; }
+
+/* Chat: grouped bubbles, sent tick, new-messages button */
+.message-row.is-grouped { margin-top: 2px; }
+.message-row.own.is-grouped .message-bubble { border-start-end-radius: 8px; }
+.message-row.peer.is-grouped .message-bubble { border-start-start-radius: 8px; }
+.message-row { animation: duo-msg-in .22s var(--ease-out) both; }
+@keyframes duo-msg-in { from { opacity: 0; transform: translateY(6px); } }
+.message-foot .tick { flex: 0 0 auto; opacity: .8; }
+.new-messages { position: absolute; top: -42px; left: 50%; z-index: 2; display: inline-flex; align-items: center; gap: 4px; padding: 7px 14px; border: 0; border-radius: 999px; background: var(--glow); color: var(--button-ink); font-size: 13px; font-weight: 600; box-shadow: 0 10px 22px -10px color-mix(in oklch, var(--glow) 80%, transparent); transform: translateX(-50%); animation: duo-msg-in .25s var(--ease-out) both; }
+@media (prefers-reduced-motion: reduce) { .message-row, .new-messages { animation: none; } }
+
+/* Colour button: one clear dot with two peeking behind; a tap spreads all six */
+.color-stack { width: 44px; }
+.color-stack:not(.is-open) .color-dot { transform: translateX(calc(min(var(--behind), 2) * -7px)); }
+.color-stack:not(.is-open) .color-dot:not(.active) { width: 22px; height: 22px; top: 8px; }
+.color-dot { box-shadow: 0 2px 6px rgb(0 0 0 / 18%); }
+.color-dot.active { box-shadow: 0 0 0 2px color-mix(in oklch, var(--dot) 35%, transparent), 0 2px 6px rgb(0 0 0 / 18%); }
+
+/* Home deck: three matching white cards, each with the same coloured picture frame */
+.deck-card, .deck-chat, .deck-envelope, .deck-game { border-color: rgb(0 0 0 / 5%); background: #FFFFFF; box-shadow: 0 22px 40px -22px rgb(0 0 0 / 30%), 0 3px 8px rgb(0 0 0 / 4%); }
+.deck-card .deck-head { align-items: center; gap: 7px; padding: 2px 2px 0; }
+.deck-card .deck-head svg { margin-top: 0; }
+.deck-card .deck-head small { color: rgb(22 24 31 / 55%); font-weight: 500; }
+.art-envelope { background: linear-gradient(160deg, color-mix(in oklch, var(--glow) 88%, white), var(--glow) 60%, color-mix(in oklch, var(--glow) 82%, black)); box-shadow: inset 0 1px 0 rgb(255 255 255 / 30%); }
+.art-envelope i { inset: 18px 14px; border-radius: 5px; background: #FFFFFF; }
+.art-envelope i::before { border-radius: 5px 5px 0 0; background: #EEF0F5; }
+.art-envelope i::after { background: color-mix(in oklch, var(--glow) 80%, black); }
+
+/* ===== Envelope: a real paper one — square corners, shaded folds, wax seal, airmail edge ===== */
+.postal { height: 200px; }
+.postal-body, .postal-pocket { border-radius: 8px; }
+.postal-body { border-color: rgb(90 70 30 / 14%); background: linear-gradient(180deg, #F3ECDC, #E7DDC8); box-shadow: 0 24px 38px -18px rgb(50 35 10 / 46%), 0 2px 5px rgb(50 35 10 / 12%); }
+.postal-body::before { border-radius: 7px 7px 0 0; }
+.postal-pocket { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 35%), inset 0 -14px 20px -14px rgb(90 70 30 / 30%); }
+.postal-pocket .fold-left { fill: url(#duo-fold-left); }
+.postal-pocket .fold-right { fill: url(#duo-fold-right); }
+.postal-pocket .fold-bottom { fill: url(#duo-fold-bottom); }
+.postal-pocket polyline { stroke: rgb(90 70 30 / 26%); }
+.postal-pocket::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(92deg, rgb(120 95 50 / 3%) 0 1px, transparent 1px 3px), repeating-linear-gradient(2deg, rgb(120 95 50 / 2.5%) 0 1px, transparent 1px 4px); pointer-events: none; }
+.postal-airmail { position: absolute; inset: auto 0 0; z-index: 1; height: 7px; background: repeating-linear-gradient(-45deg, var(--glow) 0 10px, #FFFDF8 10px 16px, #2B3550 16px 26px, #FFFDF8 26px 32px); opacity: .9; }
+.postal-flap { height: 112px; }
+.postal-flap-shape { border-radius: 8px 8px 0 0; clip-path: polygon(0 0, 100% 0, 54% 93%, 50% 100%, 46% 93%); background: linear-gradient(180deg, #F8F2E4 0%, #EEE5D1 70%, #E4D9C2 100%); filter: drop-shadow(0 3px 3px rgb(60 40 10 / 28%)); }
+.postal-seal { top: 78px; width: 42px; height: 42px; margin-left: -21px; border-radius: 47% 53% 51% 49% / 53% 47% 54% 46%; background: radial-gradient(circle at 36% 30%, color-mix(in oklch, var(--glow) 62%, white), var(--glow) 48%, color-mix(in oklch, var(--glow) 62%, black)); box-shadow: inset 0 0 0 5px color-mix(in oklch, var(--glow) 82%, black), inset 0 2px 2px 5px rgb(255 255 255 / 22%), 0 4px 8px rgb(40 25 5 / 42%), 0 0 0 1.5px color-mix(in oklch, var(--glow) 70%, black); }
+.postal-label { bottom: 20px; color: rgb(70 52 22 / 70%); }
+.postal-paper { inset-inline: 14px; border: 0; border-radius: 4px; background: linear-gradient(180deg, transparent calc(50% - 1px), rgb(0 0 0 / 5%) 50%, transparent calc(50% + 1px)), linear-gradient(180deg, #FFFEFA, #FBF8F0); box-shadow: 0 16px 30px -10px rgb(40 25 5 / 34%), 0 0 0 1px rgb(90 70 30 / 9%); }
+.postal.is-open .postal-paper { transform: translateY(-110px) rotate(-1.2deg); }
+.postal-paper p { background-image: repeating-linear-gradient(180deg, transparent 0 25px, rgb(60 90 160 / 13%) 25px 26px); }
+.postal-paper-head { border-bottom-color: rgb(190 60 60 / 28%); }

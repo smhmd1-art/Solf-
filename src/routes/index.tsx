@@ -116,15 +116,25 @@ function Index() {
   useEffect(() => {
     const viewport = window.visualViewport;
     if (!viewport) return;
-    const sync = () => {
-      if (Math.abs(viewport.scale - 1) > 0.01) return;
-      document.documentElement.style.setProperty("--app-height", `${viewport.height}px`);
+    let frame = 0;
+    let last = 0;
+    // Once per frame, and only when the height really changed, so typing never stutters.
+    const apply = () => {
+      frame = 0;
+      const height = Math.round(viewport.height);
+      if (height !== last) { last = height; document.documentElement.style.setProperty("--app-height", `${height}px`); }
       if (window.scrollY !== 0) window.scrollTo(0, 0);
     };
-    sync();
+    const sync = () => { if (!frame) frame = window.requestAnimationFrame(apply); };
+    // iPhone ignores the no-zoom page setting for pinch: stop the gesture so the chat never gets stuck zoomed in.
+    const noZoom = (event: Event) => event.preventDefault();
+    apply();
     viewport.addEventListener("resize", sync);
     viewport.addEventListener("scroll", sync);
+    document.addEventListener("gesturestart", noZoom);
     return () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      document.removeEventListener("gesturestart", noZoom);
       viewport.removeEventListener("resize", sync);
       viewport.removeEventListener("scroll", sync);
     };

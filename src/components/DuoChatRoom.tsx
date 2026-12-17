@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, ArrowUp, Check, Gamepad2, Heart, Mail, Reply, ShieldAlert, SkipForward, SmilePlus, Sparkles, Volume2, VolumeX, X } from "lucide-react";
+import { ArrowLeft, ArrowUp, Check, ChevronDown, Clock, Gamepad2, Heart, Mail, Reply, ShieldAlert, SkipForward, SmilePlus, Sparkles, Volume2, VolumeX, X } from "lucide-react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { supabase } from "@/lib/duo-supabase";
 import { REACTIONS, chatDistance, nicknameLabel, type Reaction } from "@/lib/duo-upgrades";
@@ -10,7 +10,7 @@ import { DuoGameStage, DuoGamesSheet } from "@/components/DuoGames";
 import { DuoPostalEnvelope } from "@/components/DuoPostalEnvelope";
 import { envelopeText, isEnvelope, previewText, wrapEnvelope } from "@/lib/duo-envelope";
 import { buildRounds, gameMessage, newGameData, parseGameMessage, type GameInfo, type Round } from "@/lib/duo-games";
-import { SALFA_PROMPTS, pickUnused } from "@/data/gulfData";
+import { SALFA_PROMPTS, markUsed, pickUnused } from "@/data/gulfData";
 
 type ReactionRow = { message_id: string; user_id: string; emoji: string };
 type GameSession = { inviteId: string; game: GameInfo; rounds: Round[]; inviterId: string; answers: Record<number, Record<string, number>> };
@@ -44,7 +44,12 @@ export function DuoChatRoom({ initialChat, userId, onNext, onExit }: {
   const [rejoin, setRejoin] = useState(0);
   const [envelopeMode, setEnvelopeMode] = useState(false);
   const [confirmReport, setConfirmReport] = useState(false);
-  const endRef = useRef<HTMLDivElement>(null);
+  const [pending, setPending] = useState<string[]>([]);
+  const [unread, setUnread] = useState(0);
+  const messagesRef = useRef<HTMLDivElement>(null);
+  const atBottom = useRef(true);
+  const seen = useRef(new Set<string>());
+  const lastSent = useRef({ body: "", at: 0 });
   const inputRef = useRef<HTMLInputElement>(null);
   const channelRef = useRef<RealtimeChannel | null>(null);
   const typingSentAt = useRef(0);
@@ -53,10 +58,36 @@ export function DuoChatRoom({ initialChat, userId, onNext, onExit }: {
   const pressTimer = useRef<number | null>(null);
   const longPressed = useRef(false);
   const peerJoined = useRef(false);
-  const sending = useRef(false);
   const peerId = initialChat.user_one === userId ? initialChat.user_two : initialChat.user_one;
 
   useEffect(() => setChat(initialChat), [initialChat]);
+
+  // One door for every message, whichever way it arrives (typed here, live broadcast, database event):
+  // it is shown once, and a game or a sound it triggers happens once.
+  const deliver = useCallback((message: DuoMessage) => {
+    setMessages((current) => current.some((item) => item.id === message.id) ? current : [...current, message]);
+    if (seen.current.has(message.id)) return;
+    seen.current.add(message.id);
+    const control = parseGameMessage(message.body);
+    if (control?.kind === "accept") {
+      // The accept message carries the questions, so both phones start the same game together,
+      // and both remember them so neither phone picks them again.
+      markUsed(control.game.id, control.data.split(".").slice(0, -1).map((item) => Number.parseInt(item, 10)));
+      setSession({ inviteId: control.inviteId, game: control.game, rounds: buildRounds(control.game, control.data), inviterId: message.sender_id === userId ? peerId : userId, answers: {} });
+      setGamesOpen(false);
+    }
+    if (message.sender_id !== userId) {
+      setPeerTyping(false);
+      if (!control || control.kind === "invite") gentleNotification();
+    }
+  }, [userId, peerId]);
+
+  const toBottom = useCallback(() => {
+    const box = messagesRef.current;
+    if (box) box.scrollTop = box.scrollHeight;
+    atBottom.current = true;
+    setUnread(0);
+  }, []);
 
   useEffect(() => {
     setMutedState(isMuted());
@@ -68,7 +99,12 @@ export function DuoChatRoom({ initialChat, userId, onNext, onExit }: {
       else if (hiddenAt && Date.now() - hiddenAt > 4000) { hiddenAt = 0; setRejoin((count) => count + 1); }
     };
     document.addEventListener("visibilitychange", onVisibility);
+    // When the keyboard opens the list gets shorter: keep the newest message in view.
+    const box = messagesRef.current;
+    const observer = box && "ResizeObserver" in window ? new ResizeObserver(() => { if (atBottom.current) box.scrollTop = box.scrollHeight; }) : null;
+    if (box && observer) observer.observe(box);
     return () => {
+      observer?.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
       if (pressTimer.current) window.clearTimeout(pressTimer.current);
     };
@@ -123,18 +159,18 @@ export function DuoChatRoom({ initialChat, userId, onNext, onExit }: {
         }, AWAY_GRACE_MS);
       })
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "duo_messages", filter: `chat_id=eq.${chat.id}` }, (payload) => {
-        const message = payload.new as DuoMessage;
-        setMessages((current) => current.some((item) => item.id === message.id) ? current : [...current, message]);
-        const control = parseGameMessage(message.body);
-        if (control?.kind === "accept") {
-          // The accept message carries the questions, so both phones start the same game together.
-          setSession({ inviteId: control.inviteId, game: control.game, rounds: buildRounds(control.game, control.data), inviterId: message.sender_id === userId ? peerId : userId, answers: {} });
-          setGamesOpen(false);
-        }
-        if (message.sender_id !== userId) {
-          setPeerTyping(false);
-          if (!control || control.kind === "invite") gentleNotification();
-        }
+        deliver(payload.new as DuoMessage);
+      })
+      // The same message also comes straight over the live channel, which is faster than the database event.
+      .on("broadcast", { event: "message" }, ({ payload }) => {
+        const message = payload as Partial<DuoMessage>;
+        if (typeof message.id !== "string" || typeof message.body !== "string" || !message.body || message.body.length > 1000) return;
+        if (message.sender_id !== peerId || message.chat_id !== chat.id) return;
+        deliver({ id: message.id, chat_id: chat.id, sender_id: peerId, body: message.body, reply_to: typeof message.reply_to === "string" ? message.reply_to : null, created_at: new Date().toISOString() });
+      })
+      .on("broadcast", { event: "unsend" }, ({ payload }) => {
+        const id = (payload as { id?: string }).id;
+        setMessages((current) => current.filter((item) => !(item.id === id && item.sender_id === peerId)));
       })
       .on("broadcast", { event: "typing" }, () => {
         setPeerTyping(true);
@@ -172,10 +208,16 @@ export function DuoChatRoom({ initialChat, userId, onNext, onExit }: {
       channelRef.current = null;
       void supabase.removeChannel(channel);
     };
-  }, [chat.id, userId, peerId, chat.ended_at, rejoin]);
+  }, [chat.id, userId, peerId, chat.ended_at, rejoin, deliver]);
 
-  // Scroll down only when a message arrives or is sent.
-  useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, [messages.length]);
+  // Follow new messages only when the reader is at the bottom (or sent the message); otherwise count them.
+  useEffect(() => {
+    const last = messages[messages.length - 1];
+    if (!last) return;
+    if (atBottom.current || last.sender_id === userId) toBottom();
+    else setUnread((count) => count + 1);
+  }, [messages.length]);
+  useEffect(() => { if (peerTyping && atBottom.current) toBottom(); }, [peerTyping, toBottom]);
 
   const isFirst = chat.user_one === userId;
   const peerName = nicknameLabel(isFirst ? chat.nickname_two : chat.nickname_one);
@@ -191,29 +233,48 @@ export function DuoChatRoom({ initialChat, userId, onNext, onExit }: {
     return map;
   }, [messages]);
 
+  // The message shows at once on this phone and goes to the other one over the live channel while it is saved.
+  async function post(body: string, replyTo: string | null) {
+    const message: DuoMessage = { id: newId(), chat_id: chat.id, sender_id: userId, body, reply_to: replyTo, created_at: new Date().toISOString() };
+    setPending((current) => [...current, message.id]);
+    deliver(message);
+    void channelRef.current?.send({ type: "broadcast", event: "message", payload: message });
+    const row = { id: message.id, chat_id: chat.id, sender_id: userId, body };
+    let { error: sendError } = await supabase.from("duo_messages").insert({ ...row, reply_to: replyTo });
+    // A reply to a message that is not saved yet is refused: send it as a plain message instead.
+    if (sendError && replyTo) ({ error: sendError } = await supabase.from("duo_messages").insert({ ...row, reply_to: null }));
+    setPending((current) => current.filter((id) => id !== message.id));
+    if (!sendError) return true;
+    setMessages((current) => current.filter((item) => item.id !== message.id));
+    void channelRef.current?.send({ type: "broadcast", event: "unsend", payload: { id: message.id } });
+    return false;
+  }
+
   async function sendMessage(event: React.FormEvent) {
     event.preventDefault();
     const typed = text.trim();
-    // One send at a time: Enter plus a tap on Send must never post the same message twice.
-    if (!typed || chat.ended_at || sending.current) return;
-    sending.current = true;
-    const replyTo = reply?.id ?? null;
-    const asEnvelope = envelopeMode;
+    if (!typed || chat.ended_at) return;
+    // Enter plus a tap on Send, or a double tap, must never post the same message twice.
+    const now = Date.now();
+    if (lastSent.current.body === typed && now - lastSent.current.at < 1500) return;
+    lastSent.current = { body: typed, at: now };
+    const replyTo = reply && !pending.includes(reply.id) ? reply.id : null;
+    const body = envelopeMode ? wrapEnvelope(typed) : typed;
     setError("");
     setText("");
-    try {
-      const body = asEnvelope ? wrapEnvelope(typed) : typed;
-      const { error: sendError } = await supabase.from("duo_messages").insert({ chat_id: chat.id, sender_id: userId, body, reply_to: replyTo });
-      if (sendError) { setText(typed); setError("تعذر إرسال الرسالة. تحقق من اتصالك وحاول مجدداً."); }
-      else { setReply(null); setEnvelopeMode(false); playTick(); }
-    } finally { sending.current = false; }
+    setReply(null);
+    setEnvelopeMode(false);
+    playTick();
+    if (!(await post(body, replyTo))) {
+      setText((current) => current || typed);
+      setError("تعذر إرسال الرسالة. تحقق من اتصالك وحاول مجدداً.");
+    }
   }
 
   // Game invites, accepts and declines are plain chat messages with a marker, like the envelope.
   async function sendControl(body: string) {
     if (chat.ended_at) return;
-    const { error: sendError } = await supabase.from("duo_messages").insert({ chat_id: chat.id, sender_id: userId, body, reply_to: null });
-    if (sendError) setError("تعذر إرسال دعوة اللعبة. حاول مرة أخرى.");
+    if (!(await post(body, null))) setError("تعذر إرسال دعوة اللعبة. حاول مرة أخرى.");
   }
 
   function invite(game: GameInfo) {
@@ -324,9 +385,11 @@ export function DuoChatRoom({ initialChat, userId, onNext, onExit }: {
       <div className="ended-actions"><button onClick={() => void nextChat()}>شخص جديد <ArrowLeft size={17} /></button><button onClick={onExit}>العودة للرئيسية</button></div>
     </div>}
 
-    <div className="messages" aria-live="polite" onClick={() => { if (longPressed.current) { longPressed.current = false; return; } if (pickerFor) setPickerFor(null); }}>
-      {messages.map((message) => {
+    <div className="messages" ref={messagesRef} aria-live="polite" onScroll={(event) => { const box = event.currentTarget; atBottom.current = box.scrollHeight - box.scrollTop - box.clientHeight < 80; if (atBottom.current && unread) setUnread(0); }} onClick={() => { if (longPressed.current) { longPressed.current = false; return; } if (pickerFor) setPickerFor(null); }}>
+      {messages.map((message, index) => {
         const own = message.sender_id === userId;
+        const before = messages[index - 1];
+        const grouped = Boolean(before && before.sender_id === message.sender_id && !parseGameMessage(before.body));
         const control = parseGameMessage(message.body);
         if (control) {
           if (control.kind !== "invite") return null;
@@ -345,22 +408,22 @@ export function DuoChatRoom({ initialChat, userId, onNext, onExit }: {
         const quoted = message.reply_to ? messages.find((item) => item.id === message.reply_to) : null;
         const messageReactions = reactions.filter((item) => item.message_id === message.id);
         const myReaction = messageReactions.find((item) => item.user_id === userId)?.emoji;
-        return <article key={message.id} className={`message-row ${own ? "own" : "peer"}`} onPointerDown={(event) => setTouchStart(event.clientX)} onPointerUp={(event) => { if (touchStart !== null && Math.abs(event.clientX - touchStart) > 45) setReply(message); setTouchStart(null); }}>
+        return <article key={message.id} className={`message-row ${own ? "own" : "peer"} ${grouped ? "is-grouped" : ""}`} onPointerDown={(event) => setTouchStart(event.clientX)} onPointerUp={(event) => { if (touchStart !== null && Math.abs(event.clientX - touchStart) > 45) setReply(message); setTouchStart(null); }}>
           {isEnvelope(message.body) ? <div className="postal-wrap">
             <DuoPostalEnvelope text={envelopeText(message.body)} />
             <div className="postal-meta"><time dateTime={message.created_at}>{new Date(message.created_at).toLocaleTimeString("ar", { hour: "2-digit", minute: "2-digit" })}</time></div>
-          </div> : <div className="message-bubble" onDoubleClick={() => { if (!chat.ended_at) setPickerFor(message.id); }} onPointerDown={() => startPress(message.id)} onPointerUp={endPress} onPointerLeave={endPress} onPointerCancel={endPress} onContextMenu={(event) => { if (longPressed.current) event.preventDefault(); }}>{quoted && <blockquote>{parseGameMessage(quoted.body) ? "🎮 دعوة لعبة" : previewText(quoted.body)}</blockquote>}<p>{message.body}</p><div className="message-foot"><time dateTime={message.created_at}>{new Date(message.created_at).toLocaleTimeString("ar", { hour: "2-digit", minute: "2-digit" })}</time>{!chat.ended_at && <button aria-label="تفاعل مع الرسالة" aria-expanded={pickerFor === message.id} onClick={() => setPickerFor(pickerFor === message.id ? null : message.id)}><SmilePlus size={13} /></button>}<button aria-label="الرد على الرسالة" onClick={() => setReply(message)}><Reply size={13} /></button></div>
+          </div> : <div className="message-bubble" onDoubleClick={() => { if (!chat.ended_at) setPickerFor(message.id); }} onPointerDown={() => startPress(message.id)} onPointerUp={endPress} onPointerLeave={endPress} onPointerCancel={endPress} onContextMenu={(event) => { if (longPressed.current) event.preventDefault(); }}>{quoted && <blockquote>{parseGameMessage(quoted.body) ? "🎮 دعوة لعبة" : previewText(quoted.body)}</blockquote>}<p>{message.body}</p><div className="message-foot"><time dateTime={message.created_at}>{new Date(message.created_at).toLocaleTimeString("ar", { hour: "2-digit", minute: "2-digit" })}</time>{own && (pending.includes(message.id) ? <Clock size={11} className="tick" aria-label="جارٍ الإرسال" /> : <Check size={12} className="tick" aria-label="أُرسلت" />)}{!chat.ended_at && <button aria-label="تفاعل مع الرسالة" aria-expanded={pickerFor === message.id} onClick={() => setPickerFor(pickerFor === message.id ? null : message.id)}><SmilePlus size={13} /></button>}<button aria-label="الرد على الرسالة" onClick={() => setReply(message)}><Reply size={13} /></button></div>
             {pickerFor === message.id && <div className="reaction-picker" role="group" aria-label="اختر تفاعلاً">{REACTIONS.map((emoji) => <button key={emoji} type="button" className={myReaction === emoji ? "selected" : ""} aria-pressed={myReaction === emoji} onClick={() => void react(message, emoji)}>{emoji}</button>)}</div>}
             {messageReactions.length > 0 && <div className="reaction-chips">{messageReactions.map((item) => <span key={item.user_id} className={item.user_id === userId ? "mine" : ""}>{item.emoji}</span>)}</div>}
           </div>}
         </article>;
       })}
       {peerTyping && !chat.ended_at && <div className="message-row peer typing-row" aria-hidden="true"><div className="message-bubble typing-bubble"><i /><i /><i /></div></div>}
-      <div ref={endRef} />
     </div>
 
     {error && <p className="chat-error" role="alert">{error}</p>}
     {!chat.ended_at && <div className="composer-area">
+      {unread > 0 && <button type="button" className="new-messages" onClick={toBottom}>رسائل جديدة <ChevronDown size={15} /></button>}
       {session && <DuoGameStage key={session.inviteId} game={session.game} rounds={session.rounds} inviterId={session.inviterId} userId={userId} peerId={peerId} answers={session.answers} onAnswer={answer} onWin={celebrate} onAgain={() => invite(session.game)} onClose={() => setSession(null)} />}
       {reply && <div className="reply-preview"><Reply size={15} /><span>{previewText(reply.body)}</span><button aria-label="إلغاء الرد" onClick={() => setReply(null)}><X size={15} /></button></div>}
       {envelopeMode && <div className="envelope-mode-pill" role="status">ظرف بريدي ✉️</div>}
@@ -368,8 +431,8 @@ export function DuoChatRoom({ initialChat, userId, onNext, onExit }: {
         <button type="button" className={`games-button ${gamesOpen ? "active" : ""}`} aria-label="ألعاب وتحديات" aria-expanded={gamesOpen} onClick={() => setGamesOpen(true)}><Gamepad2 size={20} /></button>
         <button type="button" className={`envelope-toggle ${envelopeMode ? "active" : ""}`} aria-label="إرسال كظرف بريدي" aria-pressed={envelopeMode} onClick={() => setEnvelopeMode(!envelopeMode)}><Mail size={19} /></button>
         <button type="button" className="games-button salfa-button" aria-label="افتح سالفة" title="افتح سالفة" onClick={openSalfa}><Sparkles size={18} /></button>
-        <input ref={inputRef} value={text} maxLength={1000} onChange={(event) => changeText(event.target.value)} onFocus={() => window.setTimeout(() => endRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }), 300)} placeholder={envelopeMode ? "اكتب رسالتك داخل الظرف..." : "اكتب رسالة…"} aria-label="نص الرسالة" autoComplete="off" enterKeyHint="send" />
-        <button className="send-button" disabled={!text.trim()} aria-label="إرسال"><ArrowUp size={20} strokeWidth={2.4} /></button>
+        <input ref={inputRef} value={text} maxLength={1000} onChange={(event) => changeText(event.target.value)} placeholder={envelopeMode ? "اكتب رسالتك داخل الظرف..." : "اكتب رسالة…"} aria-label="نص الرسالة" autoComplete="off" enterKeyHint="send" />
+        <button className="send-button" disabled={!text.trim()} aria-label="إرسال" onPointerDown={(event) => event.preventDefault()}><ArrowUp size={20} strokeWidth={2.4} /></button>
       </form>
     </div>}
     {gamesOpen && !chat.ended_at && <DuoGamesSheet wins={totalWins} onInvite={invite} onClose={() => setGamesOpen(false)} />}
@@ -382,6 +445,11 @@ export function DuoChatRoom({ initialChat, userId, onNext, onExit }: {
       </div>
     </div>}
   </section>;
+}
+
+function newId() {
+  if (typeof crypto !== "undefined" && "randomUUID" in crypto) return crypto.randomUUID();
+  return "xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx".replace(/x/g, () => Math.floor(Math.random() * 16).toString(16));
 }
 
 function applyReaction(current: ReactionRow[], row: ReactionRow, removed: boolean) {
