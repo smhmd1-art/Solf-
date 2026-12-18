@@ -3,11 +3,11 @@ import { CITY_FAME_QUESTIONS, CITY_GUESS_QUESTIONS, DIALECT_QUESTIONS, GULF_WORD
 import { GAMES, buildRounds, gameInfo, gameMessage, parseGameMessage, roundPoints } from "@/lib/duo-games";
 
 describe("Gulf question bank", () => {
-  it("holds 80 city questions, 150 dialect words, 60 words and 25 compatibility questions", () => {
+  it("holds 80 city questions, 150 dialect words, 100 words and 35 compatibility questions", () => {
     expect(CITY_GUESS_QUESTIONS.length + CITY_FAME_QUESTIONS.length).toBe(80);
     expect(DIALECT_QUESTIONS).toHaveLength(150);
-    expect(GULF_WORDS).toHaveLength(60);
-    expect(COMPATIBILITY_QUESTIONS).toHaveLength(25);
+    expect(GULF_WORDS).toHaveLength(100);
+    expect(COMPATIBILITY_QUESTIONS).toHaveLength(35);
   });
   it("offers at least 25 conversation starters", () => expect(SALFA_PROMPTS.length).toBeGreaterThanOrEqual(25));
   it("shuffles without losing or repeating items", () => expect(shuffle([1, 2, 3, 4, 5]).sort()).toEqual([1, 2, 3, 4, 5]));
@@ -57,5 +57,13 @@ describe("questions already played", () => {
     window.localStorage.removeItem("duo_used_repeat-test");
     markUsed("repeat-test", [0, 1, 2]);
     expect(pickUnused("repeat-test", 5, 2).sort()).toEqual([3, 4]);
+  });
+});
+
+describe("truth or dare bank", () => {
+  it("has a dare for every truth question and no repeated words", async () => {
+    const { TRUTH_PROMPTS, DARE_PROMPTS } = await import("@/data/gulfData");
+    expect(DARE_PROMPTS).toHaveLength(TRUTH_PROMPTS.length);
+    expect(new Set(GULF_WORDS).size).toBe(GULF_WORDS.length);
   });
 });
