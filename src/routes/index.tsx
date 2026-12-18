@@ -38,17 +38,20 @@ const WAVE_OPTIONS = [
 ] as const;
 const WAVE_STORAGE_KEY = "duo_wave";
 type Wave = (typeof WAVE_OPTIONS)[number]["id"];
-const PRIVACY_POINTS = [
-  "هويتك مجهولة تماماً: بدون بريد، بدون رقم، بدون حساب.",
-  "المحادثة مؤقتة: تُحذف الرسائل نهائياً فور انتهاء المحادثة.",
-  "نستخدم موقعاً تقريبياً لحساب المسافة فقط، ولا تظهر إحداثياتك لأحد.",
-  "دُو متاح داخل دول الخليج فقط.",
+type LegalPoint = { title: string; text: string };
+const PRIVACY_POINTS: LegalPoint[] = [
+  { title: "بدون حساب", text: "هويتك مجهولة تماماً: بدون بريد، بدون رقم، بدون تسجيل." },
+  { title: "رسائل مؤقتة", text: "تُحذف الرسائل نهائياً فور انتهاء المحادثة، ولا أحد يقدر يرجع لها." },
+  { title: "موقع تقريبي فقط", text: "نستخدمه لحساب المسافة بينكم، ولا تظهر إحداثياتك لأحد." },
+  { title: "اسمك اختيارك", text: "الاسم المستعار اختياري، ويظهر للطرف الآخر خلال المحادثة فقط." },
+  { title: "داخل الخليج", text: "دُو متاح داخل دول الخليج فقط، ونعرف الدولة من الاتصال بدون حفظ عنوانك." },
 ];
-const TERMS_POINTS = [
-  "احترم الطرف الآخر وتحدث بلطف.",
-  "لا تشارك بياناتك الشخصية أو بيانات غيرك.",
-  "الإساءة والمحتوى غير القانوني ممنوعان، وتقدر تبلّغ وتحظر فوراً.",
-  "تقدر تنهي أي محادثة في أي لحظة.",
+const TERMS_POINTS: LegalPoint[] = [
+  { title: "الاحترام أولاً", text: "تحدث بلطف واحترم الطرف الآخر." },
+  { title: "لا بيانات شخصية", text: "لا تشارك رقمك أو حساباتك أو بيانات غيرك." },
+  { title: "محتوى ممنوع", text: "الإساءة والتحرش والمحتوى غير القانوني ممنوعة." },
+  { title: "بلّغ واحظر", text: "تقدر تبلّغ عن أي إساءة وتحظر صاحبها فوراً من داخل المحادثة." },
+  { title: "أنت المتحكم", text: "تقدر تنهي أي محادثة أو لعبة في أي لحظة." },
 ];
 
 function getCoarseLocation(): Promise<CoarseLocation> {
@@ -373,7 +376,7 @@ function Index() {
           </>}
         </section>
         <footer className="legal-bar" aria-label="معلومات دُو">
-          <nav className="legal-links" aria-label="روابط دُو"><button onClick={() => setModal("privacy")}>الخصوصية</button><button onClick={() => setModal("terms")}>السياسة</button><button onClick={openSuggest}>اقتراحات</button></nav>
+          <nav className="legal-links" aria-label="روابط دُو"><button onClick={() => setModal("privacy")}><ShieldCheck size={14} aria-hidden="true" />الخصوصية</button><button onClick={() => setModal("terms")}><FileText size={14} aria-hidden="true" />السياسة</button><button onClick={openSuggest}><Lightbulb size={14} aria-hidden="true" />اقتراحات</button></nav>
         </footer>
       </main>}
 
@@ -382,8 +385,8 @@ function Index() {
           <Dialog.Close className="dialog-close" aria-label="إغلاق"><X size={18} /></Dialog.Close>
           {modal === "owner" && (ownerOpen ? <>
             <Dialog.Title className="dialog-title">لوحة المالك</Dialog.Title>
-            <Dialog.Description className="sr-only">إدارة الموقع التقريبي والإشعار والاقتراحات ووضع الصيانة.</Dialog.Description>
-            <DuoOwnerPanel token={ownerToken} onlineCount={presence === "online" ? onlineCount : null} selectedCity={ownerCity?.name ?? null} onCity={chooseOwnerCity} onClearCity={() => setOwnerCity(null)} onLogout={ownerLogout} />
+            <Dialog.Description className="sr-only">متابعة الأعداد والبلاغات والظروف والاقتراحات وإعدادات التطبيق.</Dialog.Description>
+            <DuoOwnerPanel token={ownerToken} onlineCount={presence === "online" ? onlineCount : null} chattingCount={presence === "online" ? chattingCount : null} selectedCity={ownerCity?.name ?? null} onCity={chooseOwnerCity} onClearCity={() => setOwnerCity(null)} onLogout={ownerLogout} />
           </> : <>
             <div className="dialog-symbol"><LockKeyhole size={24} /></div><Dialog.Title className="dialog-title">دخول المالك</Dialog.Title>
             <Dialog.Description className="dialog-description">أدخل رمز الدخول لفتح لوحة المالك.</Dialog.Description>
@@ -398,7 +401,8 @@ function Index() {
             <div className="dialog-symbol">{modal === "privacy" ? <ShieldCheck size={24} /> : <FileText size={24} />}</div>
             <Dialog.Title className="dialog-title">{modal === "privacy" ? "الخصوصية" : "السياسة"}</Dialog.Title>
             <Dialog.Description className="dialog-description">{modal === "privacy" ? "محادثة مجهولة ومؤقتة بين شخصين في الخليج." : "دُو مساحة محترمة للمحادثة المجهولة في الخليج."}</Dialog.Description>
-            <ul className="dialog-list">{(modal === "privacy" ? PRIVACY_POINTS : TERMS_POINTS).map((point) => <li key={point}>{point}</li>)}</ul>
+            <ol className="legal-list">{(modal === "privacy" ? PRIVACY_POINTS : TERMS_POINTS).map((point, index) => <li key={point.title}><span aria-hidden="true">{index + 1}</span><div><strong>{point.title}</strong><p>{point.text}</p></div></li>)}</ol>
+            <button className="dialog-button" onClick={() => setModal(null)}>فهمت</button>
           </>}
           {modal === "setup" && <>
             <div className="dialog-symbol"><Sparkles size={24} /></div>

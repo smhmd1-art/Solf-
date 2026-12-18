@@ -1285,3 +1285,42 @@ html, body { touch-action: manipulation; text-size-adjust: 100%; overscroll-beha
 .postal.is-open .postal-paper { transform: translateY(-110px) rotate(-1.2deg); }
 .postal-paper p { background-image: repeating-linear-gradient(180deg, transparent 0 25px, rgb(60 90 160 / 13%) 25px 26px); }
 .postal-paper-head { border-bottom-color: rgb(190 60 60 / 28%); }
+
+/* ===== Tidy home: icon tiles on the cards, calmer start button, pill links; numbered privacy and policy; owner dashboard ===== */
+.deck { height: 172px; }
+.deck-card, .deck-chat, .deck-envelope, .deck-game { height: 162px; padding: 11px; gap: 10px; border-radius: 22px; }
+.deck-card .deck-head { gap: 8px; padding: 0; }
+.deck-card .deck-head svg { box-sizing: content-box; width: 16px; height: 16px; padding: 7px; border-radius: 10px; background: color-mix(in oklch, var(--glow) 12%, white); }
+.deck-card .deck-head strong { font-size: 13.5px; }
+.deck-art { border-radius: 14px; }
+.start-button { min-height: 58px; padding-inline: 24px 7px; font-size: 17px; box-shadow: inset 0 1px 0 rgb(255 255 255 / 22%), 0 14px 26px -14px color-mix(in oklch, var(--glow) 75%, transparent); }
+.start-button svg:last-child { padding: 11px; }
+.legal-links { justify-content: center !important; gap: 8px !important; padding-top: 12px; border-top: 0; }
+.legal-links button { display: inline-flex; align-items: center; gap: 5px; padding: 8px 12px; border: 1px solid var(--lg-line, var(--line)); border-radius: 999px; background: var(--lg-bg, transparent); color: var(--subtle-ink); font-size: 12px; }
+.legal-links button svg { color: var(--glow); }
+.legal-list { display: flex; flex-direction: column; gap: 8px; margin: 0 0 16px; padding: 0; list-style: none; text-align: start; }
+.legal-list li { display: flex; align-items: flex-start; gap: 11px; padding: 12px 13px; border: 1px solid var(--card-line, var(--line)); border-radius: 16px; background: var(--card-bg, var(--surface)); }
+.legal-list li > span { display: grid; flex: 0 0 auto; place-items: center; width: 28px; height: 28px; border-radius: 9px; background: color-mix(in oklch, var(--glow) 13%, transparent); color: var(--glow); font-size: 13px; font-weight: 700; }
+.legal-list li > div { min-width: 0; }
+.legal-list strong { display: block; color: var(--ink); font-size: 14px; font-weight: 700; line-height: 1.6; }
+.legal-list p { margin: 0; color: var(--subtle-ink); font-size: 12.5px; line-height: 1.75; }
+.owner-live { display: inline-flex; align-items: center; gap: 7px; color: var(--subtle-ink); font-size: 11px; }
+.owner-live i { width: 8px; height: 8px; border-radius: 50%; background: var(--subtle-ink); }
+.owner-live i.is-live { background: #1FAF68; animation: owner-pulse 1.8s ease-out infinite; }
+@keyframes owner-pulse { 0% { box-shadow: 0 0 0 0 rgb(31 175 104 / 50%); } 100% { box-shadow: 0 0 0 8px rgb(31 175 104 / 0%); } }
+.owner-top-actions { display: inline-flex; align-items: center; gap: 10px; }
+.owner-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.owner-stats strong { font-size: 20px; font-variant-numeric: tabular-nums; }
+.owner-tabs { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.owner-tabs button { display: inline-flex; align-items: center; justify-content: center; gap: 3px; padding: 8px 1px; font-size: 10.5px; white-space: nowrap; }
+.owner-tabs em { min-width: 15px; padding: 0 4px; border-radius: 999px; background: var(--glow); color: var(--button-ink); font-size: 9px; font-style: normal; line-height: 15px; }
+.owner-tab-body { max-height: 46dvh; padding-bottom: 2px; }
+.owner-rows { display: flex; flex-direction: column; margin: 0; border: 1px solid var(--card-line, var(--line)); border-radius: 14px; background: var(--card-bg, var(--surface)); }
+.owner-rows > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 13px; }
+.owner-rows > div + div { border-top: 1px solid var(--card-line, var(--line)); }
+.owner-rows dt { flex: 0 0 auto; color: var(--subtle-ink); font-size: 12px; }
+.owner-rows dd { min-width: 0; margin: 0; color: var(--ink); font-size: 13px; font-weight: 600; text-align: end; overflow-wrap: anywhere; }
+.owner-rows dd.is-ok { color: #1FAF68; }
+.owner-rows dd.is-warn { color: var(--destructive); }
+.owner-section { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid var(--card-line, var(--line)); border-radius: 14px; background: var(--card-bg, var(--surface)); }
+.owner-section h3 { margin: 0; color: var(--ink); font-size: 13px; font-weight: 700; }

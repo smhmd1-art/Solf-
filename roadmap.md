@@ -13,3 +13,4 @@ Owner's written design brief, done in stages to save credits.
 - [x] Search screen spinner keeps turning
 - [x] Deep six-colour palette, liquid glass surfaces, bank-style home cards, chat and games polish, prettier envelope
 - [x] Smooth chat typing on iPhone (no zoom or freeze), instant sending with no duplicates, no repeated game questions, matching home cards, realistic envelope, tidier colour button
+- [x] Tidy home cards, start button and footer links; numbered privacy and policy sheets; owner dashboard with overview, reports, envelopes, suggestions and settings (owner tests the dashboard with the passcode)
