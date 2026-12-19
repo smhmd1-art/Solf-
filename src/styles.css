@@ -1333,3 +1333,12 @@ html, body { touch-action: manipulation; text-size-adjust: 100%; overscroll-beha
 .peer-pick { position: absolute; top: -8px; inset-inline-end: 8px; padding: 1px 7px; border-radius: 999px; background: var(--ink); color: var(--background); font-size: 9.5px; font-style: normal; font-weight: 600; line-height: 1.6; }
 .stage-dots em.won { background: var(--live); }
 .stage-dots em.lost { background: color-mix(in oklch, var(--destructive) 70%, transparent); }
+
+/* Keyboard open on phones: follow the visible area, drop the home-bar gap, keep the typing bar in view under a game */
+@media (max-width: 767px) {
+  .duo-app { top: var(--app-top, 0px) !important; }
+  .kb-open .chat-main { padding-bottom: 0 !important; }
+  .kb-open .messages { min-height: 44px; }
+  .kb-open .game-stage-card { max-height: calc(var(--app-height, 100dvh) * .4); }
+  .kb-open .games-panel { padding-bottom: 16px; }
+}

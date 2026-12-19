@@ -9,7 +9,7 @@ export type GameInfo = { id: GameId; name: string; desc: string; kind: GameKind;
 
 export const GAMES: readonly GameInfo[] = [
   { id: "cities", name: "تحدي المدن", desc: "80 سؤال مدن الخليج", kind: "quiz", rounds: 5, seconds: 12, pool: CITY_GUESS_QUESTIONS.length + CITY_FAME_QUESTIONS.length },
-  { id: "dialects", name: "تحدي اللهجات", desc: "150 كلمة خليجية", kind: "quiz", rounds: 5, seconds: 12, pool: DIALECT_QUESTIONS.length },
+  { id: "dialects", name: "تحدي اللهجات", desc: `${DIALECT_QUESTIONS.length} كلمة خليجية`, kind: "quiz", rounds: 5, seconds: 12, pool: DIALECT_QUESTIONS.length },
   { id: "compat", name: "تحدي التوافق", desc: "شوفوا وش كثر تتشابهون", kind: "match", rounds: 5, seconds: 12, pool: COMPATIBILITY_QUESTIONS.length },
   { id: "proverbs", name: "كمّل المثل", desc: "أمثال شعبية تعرفها؟", kind: "quiz", rounds: 5, seconds: 12, pool: PROVERB_QUESTIONS.length },
   { id: "emoji", name: "خمّن من الإيموجي", desc: "وش تقصد هالرموز", kind: "quiz", rounds: 5, seconds: 12, pool: EMOJI_QUESTIONS.length },

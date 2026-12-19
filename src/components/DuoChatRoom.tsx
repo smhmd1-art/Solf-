@@ -428,10 +428,10 @@ export function DuoChatRoom({ initialChat, userId, onNext, onExit }: {
       {reply && <div className="reply-preview"><Reply size={15} /><span>{previewText(reply.body)}</span><button aria-label="إلغاء الرد" onClick={() => setReply(null)}><X size={15} /></button></div>}
       {envelopeMode && <div className="envelope-mode-pill" role="status">ظرف بريدي ✉️</div>}
       <form className="message-composer" onSubmit={(event) => void sendMessage(event)}>
-        <button type="button" className={`games-button ${gamesOpen ? "active" : ""}`} aria-label="ألعاب وتحديات" aria-expanded={gamesOpen} onClick={() => setGamesOpen(true)}><Gamepad2 size={20} /></button>
-        <button type="button" className={`envelope-toggle ${envelopeMode ? "active" : ""}`} aria-label="إرسال كظرف بريدي" aria-pressed={envelopeMode} onClick={() => setEnvelopeMode(!envelopeMode)}><Mail size={19} /></button>
-        <button type="button" className="games-button salfa-button" aria-label="افتح سالفة" title="افتح سالفة" onClick={openSalfa}><Sparkles size={18} /></button>
-        <input ref={inputRef} value={text} maxLength={1000} onChange={(event) => changeText(event.target.value)} placeholder={envelopeMode ? "اكتب رسالتك داخل الظرف..." : "اكتب رسالة…"} aria-label="نص الرسالة" autoComplete="off" enterKeyHint="send" />
+        <button type="button" className={`games-button ${gamesOpen ? "active" : ""}`} aria-label="ألعاب وتحديات" aria-expanded={gamesOpen} onClick={() => { inputRef.current?.blur(); setGamesOpen(true); }}><Gamepad2 size={20} /></button>
+        <button type="button" className={`envelope-toggle ${envelopeMode ? "active" : ""}`} aria-label="إرسال كظرف بريدي" aria-pressed={envelopeMode} onPointerDown={(event) => event.preventDefault()} onClick={() => setEnvelopeMode(!envelopeMode)}><Mail size={19} /></button>
+        <button type="button" className="games-button salfa-button" aria-label="افتح سالفة" title="افتح سالفة" onPointerDown={(event) => event.preventDefault()} onClick={openSalfa}><Sparkles size={18} /></button>
+        <input ref={inputRef} value={text} maxLength={1000} onChange={(event) => changeText(event.target.value)} placeholder={envelopeMode ? "اكتب رسالتك داخل الظرف..." : "اكتب رسالة…"} aria-label="نص الرسالة" autoComplete="off" enterKeyHint="send" onFocus={() => { if (atBottom.current) window.setTimeout(toBottom, 320); }} />
         <button className="send-button" disabled={!text.trim()} aria-label="إرسال" onPointerDown={(event) => event.preventDefault()}><ArrowUp size={20} strokeWidth={2.4} /></button>
       </form>
     </div>}

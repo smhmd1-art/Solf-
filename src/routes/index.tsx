@@ -121,12 +121,22 @@ function Index() {
     if (!viewport) return;
     let frame = 0;
     let last = 0;
+    let lastTop = -1;
+    let tallest = 0;
+    let width = 0;
     // Once per frame, and only when the height really changed, so typing never stutters.
     const apply = () => {
       frame = 0;
       const height = Math.round(viewport.height);
       if (height !== last) { last = height; document.documentElement.style.setProperty("--app-height", `${height}px`); }
+      // iPhone can slide the visible area down instead of scrolling: follow it so the typing bar never hides.
+      const top = Math.max(0, Math.round(viewport.offsetTop));
+      if (top !== lastTop) { lastTop = top; document.documentElement.style.setProperty("--app-top", `${top}px`); }
       if (window.scrollY !== 0) window.scrollTo(0, 0);
+      // Keyboard counts as open when the visible area is clearly shorter than the tallest seen at this width.
+      if (Math.round(viewport.width) !== width) { width = Math.round(viewport.width); tallest = 0; }
+      tallest = Math.max(tallest, height);
+      document.documentElement.classList.toggle("kb-open", tallest - height > 120);
     };
     const sync = () => { if (!frame) frame = window.requestAnimationFrame(apply); };
     // iPhone ignores the no-zoom page setting for pinch: stop the gesture so the chat never gets stuck zoomed in.
@@ -138,6 +148,7 @@ function Index() {
     return () => {
       if (frame) window.cancelAnimationFrame(frame);
       document.removeEventListener("gesturestart", noZoom);
+      document.documentElement.classList.remove("kb-open");
       viewport.removeEventListener("resize", sync);
       viewport.removeEventListener("scroll", sync);
     };
