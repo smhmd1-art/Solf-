@@ -21,7 +21,18 @@ describe("Gulf question bank", () => {
 });
 
 describe("Game invites", () => {
-  it("lists nine games", () => expect(GAMES).toHaveLength(9));
+  it("lists twelve games", () => expect(GAMES).toHaveLength(12));
+  it("builds every question game with full rounds, real prompts and no repeated options", () => {
+    for (const game of GAMES.filter((item) => item.pool > 0)) {
+      const rounds = buildRounds(game, [...Array.from({ length: game.rounds }, (_, index) => game.pool - 1 - index), 42].join("."));
+      expect(rounds).toHaveLength(game.rounds);
+      for (const round of rounds) {
+        expect(round.prompt.length).toBeGreaterThan(0);
+        expect(new Set(round.options).size).toBe(round.options.length);
+        expect(round.options.every((option) => option.length > 0)).toBe(true);
+      }
+    }
+  });
   it("reads an invite, an accept and a decline", () => {
     expect(parseGameMessage(gameMessage("invite", "cities", "ab12"))).toMatchObject({ kind: "invite", inviteId: "ab12" });
     expect(parseGameMessage("::GAME_ACCEPT::rps::ab12::99")).toMatchObject({ kind: "accept", data: "99" });

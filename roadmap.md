@@ -14,3 +14,5 @@ Owner's written design brief, done in stages to save credits.
 - [x] Deep six-colour palette, liquid glass surfaces, bank-style home cards, chat and games polish, prettier envelope
 - [x] Smooth chat typing on iPhone (no zoom or freeze), instant sending with no duplicates, no repeated game questions, matching home cards, realistic envelope, tidier colour button
 - [x] Tidy home cards, start button and footer links; numbered privacy and policy sheets; owner dashboard with overview, reports, envelopes, suggestions and settings (owner tests the dashboard with the passcode)
+- [x] Three new games (complete the proverb, guess from emoji, this or that) and more would-you-rather, truth, dare and conversation prompts
+- [x] Games sheet grouped by type; round feedback shows the right answer, the other person's pick and won/lost round dots

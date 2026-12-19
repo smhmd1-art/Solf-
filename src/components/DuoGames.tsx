@@ -1,9 +1,15 @@
 import { useEffect, useRef, useState } from "react";
-import { Flame, Grid3x3, Hand, Hash, HeartHandshake, Languages, MapPin, MessageCircleQuestion, RotateCcw, Shuffle, X, type LucideIcon } from "lucide-react";
+import { ArrowLeftRight, Flame, Grid3x3, Hand, Hash, HeartHandshake, Languages, MapPin, MessageCircleQuestion, Quote, RotateCcw, Shuffle, Smile, X, type LucideIcon } from "lucide-react";
 import { ticTacToeWinner } from "@/lib/duo";
 import { GAMES, roundPoints, type GameId, type GameInfo, type Round } from "@/lib/duo-games";
 
-const ICONS: Record<GameId, LucideIcon> = { cities: MapPin, dialects: Languages, compat: HeartHandshake, word: MessageCircleQuestion, rps: Hand, xo: Grid3x3, would: Shuffle, number: Hash, truth: Flame };
+const ICONS: Record<GameId, LucideIcon> = { cities: MapPin, dialects: Languages, compat: HeartHandshake, word: MessageCircleQuestion, rps: Hand, xo: Grid3x3, would: Shuffle, number: Hash, truth: Flame, proverbs: Quote, emoji: Smile, thisthat: ArrowLeftRight };
+
+const GROUPS: readonly { title: string; note: string; ids: readonly GameId[] }[] = [
+  { title: "تحديات معرفة", note: "من يجاوب صح أكثر", ids: ["cities", "dialects", "proverbs", "emoji", "word"] },
+  { title: "بينكم", note: "تعرّفوا على بعض", ids: ["compat", "thisthat", "would", "truth"] },
+  { title: "سريعة", note: "دقيقة وتخلص", ids: ["rps", "xo", "number"] },
+];
 
 // The games list: two large cards on top, the rest as rows. Picking one only sends an invite.
 export function DuoGamesSheet({ wins, onInvite, onClose }: { wins: number; onInvite: (game: GameInfo) => void; onClose: () => void }) {
@@ -14,16 +20,19 @@ export function DuoGamesSheet({ wins, onInvite, onClose }: { wins: number; onInv
         <span className="wins-chip">🏆 {wins} فوز</span>
         <button type="button" className="round-close" aria-label="إغلاق الألعاب" onClick={onClose}><X size={17} /></button>
       </div>
-      <div className="games-big">
-        {GAMES.slice(0, 2).map((game) => { const Icon = ICONS[game.id]; return <button type="button" key={game.id} className="duo-card game-big" onClick={() => onInvite(game)}>
-          <span className="game-icon"><Icon size={21} strokeWidth={1.8} /></span><strong>{game.name}</strong><small>{game.desc}</small><span className="invite-pill">دعوة</span>
-        </button>; })}
-      </div>
-      <div className="games-rows">
-        {GAMES.slice(2).map((game) => { const Icon = ICONS[game.id]; return <button type="button" key={game.id} className="duo-card game-row" onClick={() => onInvite(game)}>
-          <span className="game-icon"><Icon size={20} strokeWidth={1.8} /></span><span className="game-row-text"><strong>{game.name}</strong><small>{game.desc}</small></span><span className="invite-pill">دعوة</span>
-        </button>; })}
-      </div>
+      {GROUPS.map((group, groupIndex) => { const games = GAMES.filter((game) => group.ids.includes(game.id)); const big = groupIndex === 0 ? games.slice(0, 2) : []; return <section key={group.title} className="games-group" aria-label={group.title}>
+        <h3 className="games-group-title">{group.title}<small>{group.note}</small></h3>
+        {big.length > 0 && <div className="games-big">
+          {big.map((game) => { const Icon = ICONS[game.id]; return <button type="button" key={game.id} className="duo-card game-big" onClick={() => onInvite(game)}>
+            <span className="game-icon"><Icon size={21} strokeWidth={1.8} /></span><strong>{game.name}</strong><small>{game.desc}</small><span className="invite-pill">دعوة</span>
+          </button>; })}
+        </div>}
+        <div className="games-rows">
+          {games.slice(big.length).map((game) => { const Icon = ICONS[game.id]; return <button type="button" key={game.id} className="duo-card game-row" onClick={() => onInvite(game)}>
+            <span className="game-icon"><Icon size={20} strokeWidth={1.8} /></span><span className="game-row-text"><strong>{game.name}</strong><small>{game.desc}</small></span><span className="invite-pill">دعوة</span>
+          </button>; })}
+        </div>
+      </section>; })}
     </div>
   </div>;
 }
@@ -117,7 +126,7 @@ function RoundStage({ game, rounds, inviterId, userId, peerId, answers, onAnswer
 
   const seconds = game.seconds ? Math.max(0, Math.ceil((deadline - now) / 1000)) : null;
   const score = game.kind === "truth" ? null : game.kind === "match" ? `توافق ${myScore}` : `${myScore} - ${peerScore}`;
-  const meta = <>{score && <b dir="ltr">{score}</b>}<span className="stage-dots" role="img" aria-label={`الجولة ${round + 1} من ${rounds.length}`}>{rounds.map((_, index) => <em key={index} className={index < round ? "done" : index === round ? "now" : ""} />)}</span>{seconds !== null && phase === "play" && <i className={seconds <= 3 ? "is-low" : ""}>{seconds}</i>}</>;
+  const meta = <>{score && <b dir="ltr">{score}</b>}<span className="stage-dots" role="img" aria-label={`الجولة ${round + 1} من ${rounds.length}`}>{rounds.map((_, index) => <em key={index} className={index === round ? "now" : index > round ? "" : !competitive ? "done" : (() => { const points = roundPoints(game.kind, rounds[index] ?? current, answers[index]?.[inviterId], answers[index]?.[acceptorId]); return (userId === inviterId ? points[0] : points[1]) > 0 ? "done won" : "done lost"; })()} />)}</span>{seconds !== null && phase === "play" && <i className={seconds <= 3 ? "is-low" : ""}>{seconds}</i>}</>;
   const describing = game.kind === "word" && describerId === userId;
   const reveal = phase === "reveal";
 
@@ -133,6 +142,10 @@ function RoundStage({ game, rounds, inviterId, userId, peerId, answers, onAnswer
   } else if (reveal && game.kind === "match") hint = mine !== undefined && mine === theirs ? "متفقين ✓" : "اختلفتوا هالمرة";
   else if (reveal && game.kind === "rps") hint = `أنت ${mine === undefined ? "—" : current.options[mine]} · الطرف الثاني ${theirs === undefined ? "—" : current.options[theirs]}`;
   else if (reveal && game.kind === "number") hint = `الرقم كان ${current.options[current.correct ?? 0]}`;
+  else if (reveal && game.kind === "quiz") {
+    const answer = current.options[current.correct ?? 0] ?? "";
+    hint = `${mine === current.correct ? "صح عليك ✓" : mine === undefined ? `خلص الوقت — الجواب: ${answer}` : `الجواب: ${answer}`}${theirs === current.correct ? " · الطرف الثاني جاوب صح" : ""}`;
+  }
   else if (!reveal && mine !== undefined) hint = "بانتظار الطرف الثاني…";
   else if (!reveal && theirs !== undefined) hint = "الطرف الثاني جاوب ✓ — دورك";
 
@@ -146,7 +159,7 @@ function RoundStage({ game, rounds, inviterId, userId, peerId, answers, onAnswer
     {showOptions && <div className={`stage-options options-${current.options.length}`}>
       {current.options.map((option, index) => {
         const state = reveal && current.correct !== null ? (index === current.correct ? "correct" : mine === index ? "wrong" : "") : mine === index ? "selected" : "";
-        return <button type="button" key={index} className={state} disabled={reveal || mine !== undefined} onClick={() => onAnswer(round, index)}>{option}</button>;
+        return <button type="button" key={index} className={state} disabled={reveal || mine !== undefined} onClick={() => onAnswer(round, index)}>{option}{reveal && theirs === index && game.kind !== "word" && game.kind !== "truth" && <i className="peer-pick">الطرف الثاني</i>}</button>;
       })}
     </div>}
     {truthChosen && <button type="button" className="stage-primary stage-next" onClick={() => onAnswer(round, 1, "next")}>التالي</button>}
