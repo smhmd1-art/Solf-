@@ -1,0 +1,175 @@
+/* iChat conversation only: calm surfaces, readable bubbles and tactile controls.
+   Keep the existing theme, live chat behavior, and all other screens intact. */
+.duo-app .chat-shell.ichat-chat {
+  --chat-paper: color-mix(in srgb, #f7f8fa 94%, var(--glow));
+  --chat-card: #fff;
+  --chat-text: #262a35;
+  --chat-muted: #687080;
+  --chat-line: #e7e9ef;
+  --chat-action: color-mix(in srgb, var(--glow) 8%, #f4f5f8);
+  --chat-accent: color-mix(in srgb, var(--glow) 70%, #262a35);
+  --chat-own: color-mix(in srgb, var(--glow) 82%, #202238);
+  --chat-own-ink: #fff;
+  background: var(--chat-paper);
+  color: var(--chat-text);
+  border: 1px solid var(--chat-line);
+  border-radius: 28px;
+  box-shadow: 0 20px 70px -35px rgb(29 37 57 / 28%);
+  backdrop-filter: none;
+  isolation: isolate;
+}
+.duo-app.dark .chat-shell.ichat-chat {
+  --chat-paper: color-mix(in srgb, #101217 95%, var(--glow));
+  --chat-card: #1b1e27;
+  --chat-text: #f2f3f7;
+  --chat-muted: #a5adbc;
+  --chat-line: #303440;
+  --chat-action: color-mix(in srgb, var(--glow) 10%, #222631);
+  --chat-accent: color-mix(in srgb, var(--glow) 55%, #e4e8f5);
+  --chat-own: color-mix(in srgb, var(--glow) 78%, #202238);
+  box-shadow: none;
+}
+.duo-app .ichat-chat .chat-header {
+  position: relative;
+  flex: 0 0 auto;
+  z-index: 3;
+  gap: 8px;
+  margin: 10px 10px 0;
+  padding: 10px 11px;
+  border: 1px solid var(--chat-line);
+  border-radius: 22px;
+  background: var(--chat-card);
+  box-shadow: 0 6px 20px -16px rgb(24 32 54 / 25%);
+  backdrop-filter: none;
+}
+.ichat-chat .ichat-identity { display:flex; align-items:center; gap:10px; flex:1; min-width:0; }
+.ichat-chat .ichat-avatar {
+  position:relative; display:grid; place-items:center; width:44px; height:44px; flex:none;
+  color:var(--chat-accent); background:var(--chat-action); border:1px solid var(--chat-line);
+  border-radius:16px;
+}
+.duo-app .ichat-chat .peer-info { flex:1; min-width:0; display:flex; flex-direction:column; align-items:flex-start; gap:2px; }
+.ichat-chat .ichat-peer-name {
+  display:block; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  color:var(--chat-text); font-size:15px; font-weight:750; line-height:1.35;
+}
+.duo-app .ichat-chat .peer-status { font-size:12px; font-weight:500; gap:5px; line-height:1.35; color:var(--chat-muted); }
+.duo-app .ichat-chat .peer-status i { width:7px; height:7px; }
+.duo-app .ichat-chat .peer-status.is-typing { color:var(--chat-accent); }
+.duo-app .ichat-chat .peer-distance { padding:0; font-size:11px; line-height:1.35; color:var(--chat-muted); white-space:nowrap; }
+.duo-app .ichat-chat .chat-actions { display:flex; flex:0 0 auto; gap:4px; }
+.duo-app .ichat-chat .chat-actions button {
+  width:39px; height:39px; display:grid; place-items:center; padding:0;
+  background:var(--chat-action); color:var(--chat-text); border:1px solid transparent;
+  box-shadow:none; border-radius:14px; transition:transform .18s ease, background .18s ease;
+  touch-action:manipulation;
+}
+.duo-app .ichat-chat .chat-actions button:first-child { color:var(--chat-accent); }
+.duo-app .ichat-chat .chat-actions .report-action { color:var(--chat-muted); }
+.duo-app .ichat-chat .chat-actions .end-action { color:#d44756; background:color-mix(in srgb,#d44756 9%,var(--chat-card)); }
+.duo-app.dark .ichat-chat .chat-actions .end-action { color:#ff91a1; }
+.duo-app .ichat-chat .chat-actions button:not(:disabled):active { transform:scale(.91); background:color-mix(in srgb,var(--chat-accent) 16%,var(--chat-card)); }
+.duo-app .ichat-chat .messages {
+  min-height:0; flex:1; padding:18px 16px 14px;
+  background:radial-gradient(ellipse at 100% 0%,color-mix(in srgb,var(--glow) 8%,transparent),transparent 42%),
+    radial-gradient(ellipse at 0% 100%,color-mix(in srgb,var(--glow) 5%,transparent),transparent 45%);
+  scroll-behavior:auto; scrollbar-width:thin;
+}
+.ichat-chat .ichat-empty { height:100%; min-height:142px; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:9px; text-align:center; padding:12px 8px; }
+.ichat-chat .ichat-empty-mark { position:relative; display:grid; place-items:center; width:72px; height:72px; border-radius:26px; background:var(--chat-card); color:var(--chat-accent); border:1px solid var(--chat-line); box-shadow:0 8px 20px -12px color-mix(in srgb,var(--chat-accent) 35%,transparent); }
+.ichat-chat .ichat-empty-mark span { position:absolute; inset-inline-end:-7px; top:-5px; font-size:17px; line-height:1; padding:6px; border:2px solid var(--chat-paper); border-radius:50%; color:var(--chat-accent); background:var(--chat-action); }
+.ichat-chat .ichat-empty strong { margin-top:6px; font-size:18px; font-weight:750; color:var(--chat-text); }
+.ichat-chat .ichat-empty p { margin:0; font-size:13px; line-height:1.6; color:var(--chat-muted); }
+.ichat-chat .ichat-empty button { display:inline-flex; align-items:center; gap:7px; border:1px solid var(--chat-line); border-radius:999px; padding:10px 15px; color:var(--chat-accent); background:var(--chat-card); font-size:13px; font-weight:650; }
+.duo-app .ichat-chat .message-row { margin:9px 0; animation:ichat-message-in .16s cubic-bezier(.2,.75,.25,1) both; }
+.duo-app .ichat-chat .message-row.is-grouped { margin-top:3px; }
+.duo-app .ichat-chat .message-bubble {
+  max-width:min(84%,440px); min-width:75px; padding:10px 13px 5px;
+  border:0; border-radius:20px 20px 6px 20px;
+  background:var(--chat-own); color:var(--chat-own-ink);
+  box-shadow:none; backdrop-filter:none;
+}
+.duo-app .ichat-chat .peer .message-bubble {
+  border:1px solid var(--chat-line); border-radius:20px 20px 20px 6px;
+  background:var(--chat-card); color:var(--chat-text); box-shadow:0 3px 10px -9px rgb(24 32 54 / 20%);
+}
+.duo-app .ichat-chat .message-row.own.is-grouped .message-bubble { border-start-end-radius:9px; }
+.duo-app .ichat-chat .message-row.peer.is-grouped .message-bubble { border-start-start-radius:9px; }
+.duo-app .ichat-chat .message-bubble p { font-size:16px; line-height:1.72; font-weight:450; overflow-wrap:anywhere; }
+.duo-app .ichat-chat .message-bubble blockquote { padding:6px 9px; border-right:3px solid currentColor; font-size:12px; border-radius:8px; opacity:.92; }
+.duo-app .ichat-chat .message-foot { display:flex; gap:6px; align-items:center; opacity:.85; margin-top:2px; }
+.duo-app .ichat-chat .message-foot time { font-size:11px; font-variant-numeric:tabular-nums; line-height:1.4; }
+.duo-app .ichat-chat .message-foot button { min-width:25px; min-height:25px; padding:4px; border-radius:8px; }
+.duo-app .ichat-chat .message-foot button:active { background:rgb(127 127 127 / 20%); transform:scale(.9); }
+.duo-app .ichat-chat .message-foot .tick { opacity:1; }
+.duo-app .ichat-chat .peer .typing-bubble { display:flex; align-items:center; gap:5px; padding:15px 17px; min-width:0; }
+.duo-app .ichat-chat .typing-bubble i { background:var(--chat-muted); }
+.duo-app .ichat-chat .reaction-picker { flex-wrap:wrap; gap:2px; border-radius:15px; background:var(--chat-card); border:1px solid var(--chat-line); backdrop-filter:none; box-shadow:0 6px 18px rgb(0 0 0 / 12%); }
+.duo-app .ichat-chat .reaction-picker button { width:32px; height:32px; }
+.duo-app .ichat-chat .reaction-chips span { background:var(--chat-card); color:var(--chat-text); box-shadow:none; border:1px solid var(--chat-line); }
+.duo-app .ichat-chat .invite-card { border:1px solid var(--chat-line); background:var(--chat-card); border-radius:19px; box-shadow:none; color:var(--chat-text); }
+.duo-app .ichat-chat .composer-area {
+  flex:0 0 auto; padding:6px 11px max(11px,env(safe-area-inset-bottom));
+  background:var(--chat-paper); border-top:0;
+}
+.duo-app .ichat-chat .message-composer {
+  display:flex; flex-direction:column; align-items:stretch; gap:4px; padding:7px;
+  border:1px solid var(--chat-line); border-radius:25px; background:var(--chat-card);
+  box-shadow:0 7px 22px -15px rgb(24 32 54 / 26%); backdrop-filter:none;
+  transition:border-color .18s;
+}
+.duo-app .ichat-chat .message-composer:focus-within { border-color:color-mix(in srgb,var(--chat-accent) 40%,var(--chat-line)); }
+.ichat-chat .ichat-quick-tools { display:flex; align-items:center; gap:6px; padding:0 2px; }
+.duo-app .ichat-chat .ichat-quick-tools button {
+  display:flex; align-items:center; justify-content:center; gap:5px; width:auto; min-width:0; flex:1 1 auto;
+  height:37px; padding:0 8px; background:var(--chat-action); border:0; border-radius:13px;
+  color:var(--chat-accent); box-shadow:none; font-size:12px; font-weight:650;
+  transition:transform .16s ease,background .16s ease; touch-action:manipulation;
+}
+.duo-app .ichat-chat .ichat-quick-tools button span { display:block; white-space:nowrap; }
+.duo-app .ichat-chat .ichat-quick-tools button.active { background:var(--chat-own); color:var(--chat-own-ink); }
+.duo-app .ichat-chat .ichat-quick-tools button:active { transform:scale(.95); }
+.ichat-chat .ichat-input-row { display:flex; align-items:center; gap:8px; padding:4px; border-radius:19px; background:var(--chat-paper); }
+.duo-app .ichat-chat .message-composer .ichat-input-row input,
+.duo-app .ichat-chat .message-composer .ichat-input-row input:focus {
+  flex:1; min-width:0; width:100%; height:43px; padding-inline:12px; border:0;
+  background:transparent; color:var(--chat-text); box-shadow:none; outline:none; font-size:16px;
+}
+.duo-app .ichat-chat .message-composer input::placeholder { color:var(--chat-muted); }
+.duo-app .ichat-chat .send-button {
+  display:grid; place-items:center; flex:0 0 43px; width:43px; height:43px;
+  border-radius:15px; color:var(--chat-own-ink); background:var(--chat-own); box-shadow:none;
+  transition:transform .17s ease,opacity .17s ease;
+}
+.duo-app .ichat-chat .send-button:disabled { color:var(--chat-muted); background:var(--chat-action); opacity:1; }
+.duo-app .ichat-chat .send-button:not(:disabled):active { transform:scale(.91); }
+.duo-app .ichat-chat .reply-preview { margin:0 0 6px; background:var(--chat-card); border:1px solid var(--chat-line); border-inline-start:3px solid var(--chat-accent); color:var(--chat-text); font-size:13px; }
+.duo-app .ichat-chat .reply-preview button { min-width:30px; min-height:30px; }
+.duo-app .ichat-chat .new-messages { background:var(--chat-own); color:var(--chat-own-ink); box-shadow:0 4px 16px rgb(0 0 0 / 12%); }
+.duo-app .ichat-chat .chat-confirm-sheet { background:var(--chat-card); color:var(--chat-text); border-color:var(--chat-line); backdrop-filter:none; }
+.duo-app .ichat-chat button:focus-visible { outline:2px solid var(--chat-accent); outline-offset:2px; }
+@keyframes ichat-message-in { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:translateY(0); } }
+@media(max-width:767px) {
+  .duo-app .chat-shell.ichat-chat { border:0; border-radius:0; box-shadow:none; }
+  .duo-app .ichat-chat .chat-header { margin:calc(6px + env(safe-area-inset-top)) 10px 0; }
+  .duo-app .ichat-chat .messages { padding:13px 13px 9px; }
+  .kb-open .duo-app .ichat-chat .composer-area { padding-bottom:5px; }
+  .kb-open .duo-app .ichat-chat .message-composer { padding:5px; }
+  .kb-open .duo-app .ichat-chat .ichat-quick-tools button { height:32px; }
+  .kb-open .duo-app .ichat-chat .ichat-empty-mark { width:48px; height:48px; border-radius:16px; }
+  .kb-open .duo-app .ichat-chat .ichat-empty p { display:none; }
+}
+@media(max-width:360px) {
+  .duo-app .ichat-chat .chat-header { margin-inline:7px; padding:8px; gap:5px; }
+  .ichat-chat .ichat-identity { gap:6px; }
+  .ichat-chat .ichat-avatar { width:35px; height:35px; border-radius:13px; }
+  .ichat-chat .ichat-avatar svg { width:18px; }
+  .duo-app .ichat-chat .chat-actions { gap:3px; }
+  .duo-app .ichat-chat .chat-actions button { width:33px; height:36px; border-radius:11px; }
+  .duo-app .ichat-chat .messages { padding-inline:10px; }
+  .duo-app .ichat-chat .ichat-quick-tools button { padding-inline:6px; font-size:11px; gap:4px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .duo-app .ichat-chat .message-row { animation:none; }
+  .duo-app .ichat-chat button { transition:none; }
+}
