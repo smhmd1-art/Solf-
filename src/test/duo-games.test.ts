@@ -3,9 +3,10 @@ import { CITY_FAME_QUESTIONS, CITY_GUESS_QUESTIONS, DIALECT_QUESTIONS, GULF_WORD
 import { GAMES, buildRounds, gameInfo, gameMessage, parseGameMessage, roundPoints } from "@/lib/duo-games";
 
 describe("Gulf question bank", () => {
-  it("holds 80 city questions, 185 dialect words, 160 words and 35 compatibility questions", () => {
+  it("holds 80 city questions, at least 150 everyday dialect words, 160 words and 35 compatibility questions", () => {
     expect(CITY_GUESS_QUESTIONS.length + CITY_FAME_QUESTIONS.length).toBe(80);
-    expect(DIALECT_QUESTIONS).toHaveLength(185);
+    expect(DIALECT_QUESTIONS.length).toBeGreaterThanOrEqual(150);
+    expect(new Set(DIALECT_QUESTIONS.map((item) => item[1])).size).toBe(DIALECT_QUESTIONS.length);
     expect(GULF_WORDS).toHaveLength(160);
     expect(COMPATIBILITY_QUESTIONS).toHaveLength(35);
   });

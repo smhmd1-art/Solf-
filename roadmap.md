@@ -17,3 +17,6 @@ Owner's written design brief, done in stages to save credits.
 - [x] Three new games (complete the proverb, guess from emoji, this or that) and more would-you-rather, truth, dare and conversation prompts
 - [x] Games sheet grouped by type; round feedback shows the right answer, the other person's pick and won/lost round dots
 - [ ] Keyboard fixes in chat; more Gulf words in the word and dialect games
+- [x] iPhone liquid glass look (iOS-style): glass composer pill, round glass buttons, lens highlights, continuous corners
+- [ ] Owner asked for "an iPhone file" for the app: waiting on his answer (real iPhone app vs. current home-screen web app)
+- [x] Dialect bank rewritten with everyday words (189)
