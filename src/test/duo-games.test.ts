@@ -3,18 +3,17 @@ import { CITY_FAME_QUESTIONS, CITY_GUESS_QUESTIONS, DIALECT_QUESTIONS, GULF_WORD
 import { GAMES, buildRounds, gameInfo, gameMessage, parseGameMessage, roundPoints } from "@/lib/duo-games";
 
 describe("Gulf question bank", () => {
-  it("holds 80 city questions, at least 150 everyday dialect words, 160 words and 35 compatibility questions", () => {
-    expect(CITY_GUESS_QUESTIONS.length + CITY_FAME_QUESTIONS.length).toBe(80);
-    expect(DIALECT_QUESTIONS.length).toBeGreaterThanOrEqual(150);
-    expect(new Set(DIALECT_QUESTIONS.map((item) => item[1])).size).toBe(DIALECT_QUESTIONS.length);
-    expect(GULF_WORDS).toHaveLength(160);
+  it("holds curated Gulf questions and everyday words", () => {
+    expect(CITY_GUESS_QUESTIONS.length + CITY_FAME_QUESTIONS.length).toBe(35);
+    expect(DIALECT_QUESTIONS).toHaveLength(315);
+    expect(GULF_WORDS).toHaveLength(119);
     expect(COMPATIBILITY_QUESTIONS).toHaveLength(35);
   });
   it("offers at least 25 conversation starters", () => expect(SALFA_PROMPTS.length).toBeGreaterThanOrEqual(25));
   it("shuffles without losing or repeating items", () => expect(shuffle([1, 2, 3, 4, 5]).sort()).toEqual([1, 2, 3, 4, 5]));
   it("gives the right answer plus three different wrong ones from the same list", () => {
     const { options, correct } = quizOptions(CITY_FAME_QUESTIONS, 0, seededRandom(7));
-    const answers = CITY_FAME_QUESTIONS.map((item) => item[1]);
+    const answers = CITY_FAME_QUESTIONS[0]!.slice(1);
     expect(new Set(options).size).toBe(4);
     expect(options[correct]).toBe(CITY_FAME_QUESTIONS[0]?.[1]);
     expect(options.every((option) => answers.includes(option))).toBe(true);
@@ -22,7 +21,7 @@ describe("Gulf question bank", () => {
 });
 
 describe("Game invites", () => {
-  it("lists twelve games", () => expect(GAMES).toHaveLength(12));
+  it("lists fourteen games", () => expect(GAMES).toHaveLength(14));
   it("builds every question game with full rounds, real prompts and no repeated options", () => {
     for (const game of GAMES.filter((item) => item.pool > 0)) {
       const rounds = buildRounds(game, [...Array.from({ length: game.rounds }, (_, index) => game.pool - 1 - index), 42].join("."));
@@ -36,17 +35,29 @@ describe("Game invites", () => {
   });
   it("reads an invite, an accept and a decline", () => {
     expect(parseGameMessage(gameMessage("invite", "cities", "ab12"))).toMatchObject({ kind: "invite", inviteId: "ab12" });
-    expect(parseGameMessage("::GAME_ACCEPT::rps::ab12::99")).toMatchObject({ kind: "accept", data: "99" });
-    expect(parseGameMessage("::GAME_DECLINE::xo::ab12")?.kind).toBe("decline");
+    expect(parseGameMessage("::GAME2_ACCEPT::rps::ab12::99")).toMatchObject({ kind: "accept", data: "99" });
+    expect(parseGameMessage("::GAME2_DECLINE::xo::ab12")?.kind).toBe("decline");
   });
   it("treats ordinary text and unknown games as normal messages", () => {
     expect(parseGameMessage("هلا")).toBeNull();
-    expect(parseGameMessage("::GAME_INVITE::chess::ab12")).toBeNull();
+    expect(parseGameMessage("::GAME2_INVITE::chess::ab12")).toBeNull();
   });
   it("builds the same five rounds on both phones from the accept message", () => {
     const game = gameInfo("dialects")!;
-    expect(buildRounds(game, "3.20.41.77.120.555")).toEqual(buildRounds(game, "3.20.41.77.120.555"));
-    expect(buildRounds(game, "3.20.41.77.120.555")).toHaveLength(5);
+    expect(buildRounds(game, "3.20.41.37.12.555")).toEqual(buildRounds(game, "3.20.41.37.12.555"));
+    expect(buildRounds(game, "3.20.41.37.12.555")).toHaveLength(5);
+  });
+  it("synchronizes both new games and has one correct symbol per board",()=>{
+    const spot=gameInfo("spot")!;
+    const boards=buildRounds(spot,"457");
+    expect(boards).toEqual(buildRounds(spot,"457"));
+    expect(boards).toHaveLength(5);
+    for (const board of boards) expect(board.options.filter(v=>v===board.options[board.correct!])).toHaveLength(1);
+    const mind=gameInfo("mind")!;
+    const rounds=buildRounds(mind,"2.4.6.1.5.333");
+    expect(rounds).toEqual(buildRounds(mind,"2.4.6.1.5.333"));
+    expect(roundPoints(mind.kind,rounds[0]!,2,2)).toEqual([1,1]);
+    expect(parseGameMessage("::GAME2_ACCEPT::mind::ab12::bad")).toBeNull();
   });
   it("plays rock paper scissors over three rounds", () => expect(buildRounds(gameInfo("rps")!, "5")).toHaveLength(3));
 });

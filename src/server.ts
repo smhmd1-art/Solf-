@@ -50,6 +50,13 @@ function isH3SwallowedErrorBody(body: string): boolean {
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
+      // Vercel sets this country code on edge requests. Local previews use no Vercel runtime.
+      if (typeof process !== "undefined" && process.env["VERCEL"] === "1") {
+        const country = request.headers.get("x-vercel-ip-country")?.toUpperCase();
+        if (!country || !["SA","AE","OM","BH","QA","KW"].includes(country)) {
+          return new Response('<!doctype html><html dir="rtl" lang="ar"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>دُو</title><body style="margin:0;display:grid;min-height:100svh;place-items:center;text-align:center;font-family:system-ui;background:#181129;color:#fff"><main><h1>دُو.</h1><p>دُو متاح داخل دول الخليج الست فقط.</p><p>تعذّر التحقق من اتصالك من داخل الخليج.</p></main></body></html>', {status:403, headers:{"content-type":"text/html; charset=utf-8","cache-control":"private, no-store"}});
+        }
+      }
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
       return await normalizeCatastrophicSsrResponse(response);

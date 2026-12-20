@@ -1,6 +1,6 @@
 -- دُو — complete database script for your own Supabase project.
 -- Paste the whole file into Supabase Dashboard -> SQL Editor and run it. Safe to run more than once.
--- BEFORE RUNNING: replace the placeholder in the LAST line with your owner passcode.
+-- To enable owner access after installation, run the commented command at the end separately with your own passcode.
 -- Also turn on Authentication -> Sign In / Providers -> "Allow anonymous sign-ins" in the same project.
 
 -- 0) Private owner secret (only its hash is stored) ------------------------------------------
@@ -27,7 +27,7 @@ revoke all on duo_private.owner_sessions from public, anon, authenticated;
 create or replace function duo_private.is_owner() returns boolean language sql stable security definer set search_path = '' as $$
   select exists (select 1 from duo_private.owner_sessions where user_id = auth.uid() and expires_at > now());
 $$;
--- Visitor country as reported by Supabase's network edge (cannot be set by the visitor); null when unknown.
+-- Visitor country from the gateway (verify that your gateway supplies and overwrites this header); null when unknown.
 create or replace function duo_private.request_country() returns text language plpgsql stable security definer set search_path = '' as $$
 declare headers text := current_setting('request.headers', true);
 begin
@@ -35,9 +35,9 @@ begin
   return nullif(upper(trim(coalesce(headers::json ->> 'cf-ipcountry', ''))), '');
 exception when others then return null;
 end; $$;
--- Gulf countries only; an unknown country is allowed so real Gulf visitors are never locked out.
+-- Gulf countries only; reject missing and unknown codes.
 create or replace function duo_private.country_allowed() returns boolean language sql stable security definer set search_path = '' as $$
-  select coalesce(duo_private.request_country() in ('SA','AE','QA','KW','BH','OM','XX','T1'), true);
+  select coalesce(duo_private.request_country() in ('SA','AE','QA','KW','BH','OM'), false);
 $$;
 revoke all on function duo_private.is_owner(), duo_private.request_country(), duo_private.country_allowed() from public, anon, authenticated;
 
@@ -169,6 +169,9 @@ create table if not exists public.duo_reports (
   created_at timestamptz not null default now(),
   check ((chat_id is null) <> (envelope_id is null))
 );
+alter table public.duo_reports add column if not exists reviewed_at timestamptz;
+create index if not exists duo_review_idx on public.duo_reports(reviewed_at,created_at desc);
+create index if not exists duo_activity_idx on public.duo_chats(started_at);
 create index if not exists duo_reports_chat_idx on public.duo_reports(chat_id);
 create index if not exists duo_reports_envelope_idx on public.duo_reports(envelope_id);
 create index if not exists duo_reports_reporter_idx on public.duo_reports(reporter_id);
@@ -254,6 +257,17 @@ drop policy if exists "Delete own reactions" on public.duo_reactions;
 create policy "Delete own reactions" on public.duo_reactions for delete to authenticated using (user_id = (select auth.uid()));
 
 -- 3) Functions --------------------------------------------------------------------------------
+-- Access check for the browser before subscribing to presence. The RPCs enforce it separately.
+create or replace function public.duo_access_allowed() returns boolean language sql stable security definer set search_path = '' as $$
+  select auth.uid() is not null and duo_private.country_allowed();
+$$;
+revoke all on function public.duo_access_allowed() from public, anon;
+grant execute on function public.duo_access_allowed() to authenticated,service_role;
+drop policy if exists "Duo region for messages" on public.duo_messages;
+create policy "Duo region for messages" on public.duo_messages as restrictive for insert to authenticated with check ((select public.duo_access_allowed()));
+drop policy if exists "Duo region for suggestions" on public.duo_suggestions;
+create policy "Duo region for suggestions" on public.duo_suggestions as restrictive for insert to authenticated with check ((select public.duo_access_allowed()));
+
 -- Matching: called straight from the app. The country check runs here, so it cannot be skipped.
 create or replace function public.duo_join_queue_v2(p_city text default null, p_lat double precision default null, p_lng double precision default null, p_nickname text default '', p_preference text default 'all') returns uuid language plpgsql security definer set search_path = '' as $$
 declare me uuid := auth.uid(); other public.duo_queue%rowtype; chat uuid;
@@ -288,6 +302,7 @@ $$;
 create or replace function public.duo_queue_heartbeat() returns uuid language plpgsql security definer set search_path = '' as $$
 declare chat uuid; begin
  if auth.uid() is null then raise exception 'Unauthorized'; end if;
+ if not duo_private.country_allowed() then raise exception 'duo_country_blocked'; end if;
  update public.duo_queue set last_seen = now() where user_id = auth.uid();
  select id into chat from public.duo_chats where ended_at is null and auth.uid() in (user_one, user_two) order by started_at desc limit 1;
  return chat;
@@ -380,6 +395,9 @@ create or replace function public.duo_owner_action(p_action text default 'read',
   if p_value not in ('true','false') then raise exception 'Invalid toggle'; end if;
   update public.duo_settings set maintenance = p_value::boolean, updated_at = now() where id = 1;
   if p_value = 'true' then update public.duo_chats set ended_at = now() where ended_at is null; delete from public.duo_queue where true; end if;
+ elsif p_action in ('resolve_report','reopen_report') then
+  update public.duo_reports set reviewed_at=case when p_action='resolve_report' then now() else null end where id=p_value::uuid;
+  if not found then raise exception 'Report not found'; end if;
  elsif p_action = 'hide_envelope' then update public.duo_envelopes set hidden = true where id = p_value::uuid;
  elsif p_action = 'delete_suggestion' then delete from public.duo_suggestions where id = p_value::uuid;
  elsif p_action <> 'read' then raise exception 'Invalid action'; end if;
@@ -389,7 +407,15 @@ create or replace function public.duo_owner_action(p_action text default 'read',
   'settings', (select to_jsonb(s) from public.duo_settings s where id = 1),
   'suggestions', coalesce((select jsonb_agg(g) from (select id, body, created_at from public.duo_suggestions order by created_at desc limit 50) g), '[]'::jsonb),
   'envelopes', coalesce((select jsonb_agg(e) from (select id, body, country_code, created_at from public.duo_envelopes where not hidden order by created_at desc limit 20) e), '[]'::jsonb),
-  'reports', coalesce((select jsonb_agg(r) from (select id, reason, created_at from public.duo_reports order by created_at desc limit 20) r), '[]'::jsonb));
+  'open_reports', (select count(*) from public.duo_reports where reviewed_at is null),
+  'weekly', (select jsonb_agg(jsonb_build_object('day',d.day,'total',coalesce(w.total,0)) order by d.day)
+    from (select (now() at time zone 'Asia/Riyadh')::date - n as day from generate_series(0,6) n) d
+    left join (select (started_at at time zone 'Asia/Riyadh')::date as day, count(*) as total
+      from public.duo_chats where started_at >= (((now() at time zone 'Asia/Riyadh')::date-6)::timestamp at time zone 'Asia/Riyadh') group by 1) w using(day)),
+  'reports', coalesce((select jsonb_agg(r) from (
+    (select id, reason, created_at, reviewed_at from public.duo_reports where reviewed_at is null order by created_at desc limit 50)
+    union all (select id, reason, created_at, reviewed_at from public.duo_reports where reviewed_at is not null order by reviewed_at desc limit 50)
+  ) r), '[]'::jsonb));
 end; $$;
 
 -- Messages are temporary: when a chat ends, its messages (with their reactions) and game are deleted.
@@ -423,4 +449,4 @@ do $$ declare t text; begin
 end $$;
 
 -- 5) Owner passcode: replace the placeholder with your passcode (8+ characters). Only its hash is stored.
-select duo_private.set_owner_passcode('PUT-YOUR-OWNER-PASSCODE-HERE');
+-- select duo_private.set_owner_passcode('PUT-YOUR-OWNER-PASSCODE-HERE');

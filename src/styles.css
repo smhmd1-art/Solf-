@@ -434,14 +434,6 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--glow); outl
 
 /* أبعاد الهاتف النقال (الجوال) - ملء الشاشة من الحافة للحافة */
 @media (max-width: 767px) {
-  html, body, .duo-app {
-    position: fixed !important;
-    inset: 0 !important;
-    width: 100% !important;
-    height: 100dvh !important;
-    min-height: -webkit-fill-available !important;
-    overflow: hidden !important;
-  }
   .duo-header {
     padding: calc(16px + env(safe-area-inset-top)) 20px 12px !important;
   }
@@ -740,7 +732,7 @@ html { transition: background-color .7s ease; }
 @keyframes duo-sheet-out { from { transform: translateY(-100%); } to { transform: translateY(0); } }
 @media (max-width: 600px) {
   /* Bottom sheet that sits on the visible area, above the iPhone keyboard */
-  .duo-dialog.glass-dialog, .duo-dialog.glass-dialog.owner-dialog { top: var(--app-height, 100dvh); left: 0; right: 0; width: 100%; max-height: calc(var(--app-height, 100dvh) - 28px); transform: translateY(-100%); padding: 32px 20px calc(20px + env(safe-area-inset-bottom)); border-width: 1px 0 0; border-radius: 22px 22px 0 0; }
+  .duo-dialog.glass-dialog, .duo-dialog.glass-dialog.owner-dialog { top: calc(var(--app-top, 0px) + var(--app-height, 100dvh)); left: 0; right: 0; width: 100%; max-height: calc(var(--app-height, 100dvh) - 28px); transform: translateY(-100%); padding: 32px 20px calc(20px + env(safe-area-inset-bottom)); border-width: 1px 0 0; border-radius: 22px 22px 0 0; }
   .duo-dialog.glass-dialog::before { content: ""; position: absolute; top: 9px; left: 50%; width: 38px; height: 5px; margin-left: -19px; border-radius: 99px; background: color-mix(in oklch, var(--ink) 18%, transparent); }
   .duo-dialog[data-state="open"] { animation: duo-sheet-in .46s cubic-bezier(.32, .72, 0, 1) both; }
   .duo-dialog[data-state="closed"] { animation: duo-sheet-out .24s cubic-bezier(.4, 0, 1, 1) both; }
@@ -919,23 +911,6 @@ html { transition: background-color .7s ease; }
 .legal-links button { border-radius: 999px; }
 
 /* ===== Home deck: three small cards that sit in one stack and fan out on touch ===== */
-.deck { --deck-gap: 10px; position: relative; display: block; width: 100%; height: 132px; margin-top: 22px; padding: 0; border: 0; background: none; color: inherit; text-align: start; -webkit-tap-highlight-color: transparent; animation: duo-settle .65s var(--ease-out) .5s both; }
-.deck-card { position: absolute; top: 0; inset-inline-start: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; width: calc((100% - 2 * var(--deck-gap)) / 3); height: 124px; padding: 12px; border-radius: 16px; transform-origin: 100% 100%; transition: transform .7s cubic-bezier(.3, 1.25, .4, 1), box-shadow .5s ease; box-shadow: 0 10px 24px -12px oklch(0 0 0 / 35%); }
-.deck-card svg { position: absolute; top: 12px; inset-inline-start: 12px; }
-.deck-card strong { font-size: 15px; font-weight: 700; letter-spacing: -.01em; }
-.deck-card small { font-size: 10.5px; line-height: 1.5; opacity: .72; transition: opacity .4s ease; }
-.deck-chat { z-index: 3; background: var(--glow); color: var(--button-ink); }
-.deck-envelope { z-index: 2; background: var(--ink); color: var(--surface); transform: translate(-12px, 3px) rotate(-6deg); transition-delay: .04s; }
-.deck-game { z-index: 1; border: 1px solid var(--line); background: var(--surface); color: var(--ink); transform: translate(-24px, 6px) rotate(-12deg); transition-delay: .08s; }
-.deck:not(.is-open) .deck-envelope > *, .deck:not(.is-open) .deck-game > * { opacity: 0; }
-.deck-envelope > *, .deck-game > * { transition: opacity .35s ease .15s; }
-.deck:not(.is-open):active .deck-chat { transform: scale(.96); }
-.deck.is-open .deck-envelope { transform: translateX(calc(-100% - var(--deck-gap))); }
-.deck.is-open .deck-game { transform: translateX(calc(-200% - 2 * var(--deck-gap))); }
-.deck.is-open .deck-card { box-shadow: 0 14px 28px -16px oklch(0 0 0 / 40%); }
-.deck-hint { position: absolute; top: 50%; inset-inline-end: 4px; color: var(--subtle-ink); font-size: 12px; transform: translateY(-50%); transition: opacity .3s ease; }
-.deck.is-open .deck-hint { opacity: 0; }
-@media (max-height: 700px) { .deck { display: none; } }
 
 /* ===== Start button, wordmark and colour application ===== */
 .start-button { justify-content: space-between; min-height: 62px; padding-inline: 26px 8px; border: 0; font-size: 18px; font-weight: 700; box-shadow: 0 14px 30px -12px color-mix(in oklch, var(--glow) 70%, transparent); }
@@ -947,9 +922,6 @@ html { transition: background-color .7s ease; }
 .brand-area h1 button::after { width: .14em; height: .14em; box-shadow: 0 0 0 0 color-mix(in oklch, var(--glow) 45%, transparent); }
 .landing-card .brand-area h1 button:active::after { transform: scale(1.5); transition: transform .3s var(--ease-spring); }
 .presence-pill { padding-inline-start: 6px; }
-.deck-game { border-color: color-mix(in oklch, var(--glow) 34%, transparent); background: color-mix(in oklch, var(--glow) 14%, var(--surface)); }
-.deck-game svg { color: var(--glow); }
-.deck-hint { color: var(--glow); font-weight: 600; }
 .wave-dot.active { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--dot-color); transform: scale(1.08); }
 .legal-links { border-top-color: color-mix(in oklch, var(--glow) 22%, var(--line)); }
 .glass-dialog .dialog-close { color: var(--ink); }
@@ -965,21 +937,9 @@ html { transition: background-color .7s ease; }
 .postal-paper { background: linear-gradient(180deg, var(--env-paper), oklch(0.975 0.012 85)); }
 
 /* Home deck: the envelope card is a small envelope too */
-.deck-envelope { overflow: hidden; background: var(--env-pocket); color: oklch(0.3 0.04 60); }
-.deck-envelope svg { display: none; }
-.deck-envelope::before { content: ""; position: absolute; inset: 0 0 auto; height: 46%; background: var(--env-flap); clip-path: polygon(0 0, 50% 100%, 100% 0); opacity: 1 !important; }
-.deck-envelope::after { content: ""; position: absolute; top: 34%; left: 50%; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: var(--glow); box-shadow: 0 2px 4px oklch(0.25 0.04 60 / 40%); }
 
 /* ===== Deck follows the finger: --p runs from 0 (one stack) to 1 (spread out) ===== */
-.landing { touch-action: none; }
-.deck { --p: 0; }
-.deck.is-open { --p: 1; }
-.deck.is-dragging .deck-card, .deck.is-dragging .deck-card > *, .deck.is-dragging .deck-hint { transition: none; }
-.deck-chat, .deck:not(.is-open):active .deck-chat { transform: rotate(calc(3deg * (1 - var(--p)))); }
-.deck-envelope, .deck.is-open .deck-envelope { transform: translate(calc(-14px * (1 - var(--p)) + (-100% - var(--deck-gap)) * var(--p)), calc(4px * (1 - var(--p)))) rotate(calc(-5deg * (1 - var(--p)))); }
-.deck-game, .deck.is-open .deck-game { transform: translate(calc(-28px * (1 - var(--p)) + (-200% - 2 * var(--deck-gap)) * var(--p)), calc(8px * (1 - var(--p)))) rotate(calc(-13deg * (1 - var(--p)))); }
-.deck .deck-envelope > *, .deck .deck-game > *, .deck:not(.is-open) .deck-envelope > *, .deck:not(.is-open) .deck-game > * { opacity: var(--p); }
-.deck .deck-hint, .deck.is-open .deck-hint { opacity: calc(1 - var(--p) * 2); }
+
 
 /* ===== Update: four colours, stacked colour button, slim chat header, unified cards, games, paper envelope ===== */
 .duo-app, .duo-dialog { --glow: #BF5AF2; --card-bg: #ffffff; --card-line: rgb(0 0 0 / 6%); --card-shadow: 0 2px 14px rgb(0 0 0 / 4%); }
@@ -1187,29 +1147,6 @@ button.duo-card:active { transform: scale(.98); }
 .invite-pill { background: var(--glow); color: var(--button-ink); }
 
 /* Home deck: bright bank-style cards — small icon, two-line title, a little picture inside, soft deep shadow */
-.deck { height: 166px; }
-.deck-card, .deck-chat, .deck-envelope, .deck-game { justify-content: flex-start; gap: 9px; height: 156px; padding: 10px; border: 1px solid rgb(255 255 255 / 80%); border-radius: 20px; background: color-mix(in oklch, var(--glow) 11%, white); color: #16181F; box-shadow: 0 26px 44px -20px rgb(0 0 0 / 34%), 0 4px 10px rgb(0 0 0 / 5%); overflow: hidden; }
-.deck.is-open .deck-card { box-shadow: 0 26px 44px -22px rgb(0 0 0 / 36%), 0 4px 10px rgb(0 0 0 / 5%); }
-.deck-envelope { background: #FBF5E9; }
-.deck-game { background: #FFFFFF; }
-.deck-envelope::before, .deck-envelope::after { content: none; }
-.deck-head { display: flex; align-items: flex-start; gap: 6px; }
-.deck-card .deck-head svg { position: static; display: block; flex: 0 0 auto; margin-top: 2px; color: var(--glow); }
-.deck-head > span { display: flex; min-width: 0; flex-direction: column; }
-.deck-card .deck-head strong { font-size: 13px; font-weight: 700; line-height: 1.35; }
-.deck-card .deck-head small { color: var(--glow); font-size: 10px; font-weight: 600; line-height: 1.4; opacity: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.deck-art { position: relative; display: block; flex: 1; min-height: 0; overflow: hidden; border-radius: 13px; background: linear-gradient(160deg, color-mix(in oklch, var(--glow) 88%, white), var(--glow) 60%, color-mix(in oklch, var(--glow) 82%, black)); box-shadow: inset 0 1px 0 rgb(255 255 255 / 30%); }
-.art-chat i { position: absolute; height: 15px; border-radius: 9px; background: #fff; }
-.art-chat i:nth-child(1) { top: 12px; inset-inline-start: 9px; width: 60%; border-end-start-radius: 3px; }
-.art-chat i:nth-child(2) { top: 33px; inset-inline-end: 9px; width: 44%; border-end-end-radius: 3px; background: rgb(255 255 255 / 55%); }
-.art-chat i:nth-child(3) { top: 54px; inset-inline-start: 9px; width: 36%; border-end-start-radius: 3px; background: rgb(255 255 255 / 88%); }
-.art-envelope { background: #EDE3CF; box-shadow: inset 0 1px 0 rgb(255 255 255 / 60%); }
-.art-envelope i { position: absolute; inset: 16px 12px; border-radius: 7px; background: linear-gradient(180deg, #FFFDF8, #F6EFE0); box-shadow: 0 6px 12px -4px rgb(0 0 0 / 22%); }
-.art-envelope i::before { content: ""; position: absolute; inset: 0 0 auto; height: 58%; border-radius: 7px 7px 0 0; background: #F1E8D6; clip-path: polygon(0 0, 50% 100%, 100% 0); }
-.art-envelope i::after { content: ""; position: absolute; top: 46%; left: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--glow); box-shadow: 0 2px 4px rgb(0 0 0 / 30%); }
-.art-game { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 9px; }
-.art-game i { border-radius: 5px; background: rgb(255 255 255 / 26%); }
-.art-game i:nth-child(1), .art-game i:nth-child(5), .art-game i:nth-child(9) { background: #fff; }
 
 /* Envelope: softer shadow by day, coloured lining, embossed seal, postmark, ruled letter */
 :root, .duo-dialog { --env-shadow: 0 20px 40px -14px rgb(60 40 10 / 34%), 0 3px 8px rgb(0 0 0 / 6%); }
@@ -1256,14 +1193,6 @@ html, body { touch-action: manipulation; text-size-adjust: 100%; overscroll-beha
 .color-dot.active { box-shadow: 0 0 0 2px color-mix(in oklch, var(--dot) 35%, transparent), 0 2px 6px rgb(0 0 0 / 18%); }
 
 /* Home deck: three matching white cards, each with the same coloured picture frame */
-.deck-card, .deck-chat, .deck-envelope, .deck-game { border-color: rgb(0 0 0 / 5%); background: #FFFFFF; box-shadow: 0 22px 40px -22px rgb(0 0 0 / 30%), 0 3px 8px rgb(0 0 0 / 4%); }
-.deck-card .deck-head { align-items: center; gap: 7px; padding: 2px 2px 0; }
-.deck-card .deck-head svg { margin-top: 0; }
-.deck-card .deck-head small { color: rgb(22 24 31 / 55%); font-weight: 500; }
-.art-envelope { background: linear-gradient(160deg, color-mix(in oklch, var(--glow) 88%, white), var(--glow) 60%, color-mix(in oklch, var(--glow) 82%, black)); box-shadow: inset 0 1px 0 rgb(255 255 255 / 30%); }
-.art-envelope i { inset: 18px 14px; border-radius: 5px; background: #FFFFFF; }
-.art-envelope i::before { border-radius: 5px 5px 0 0; background: #EEF0F5; }
-.art-envelope i::after { background: color-mix(in oklch, var(--glow) 80%, black); }
 
 /* ===== Envelope: a real paper one — square corners, shaded folds, wax seal, airmail edge ===== */
 .postal { height: 200px; }
@@ -1287,12 +1216,6 @@ html, body { touch-action: manipulation; text-size-adjust: 100%; overscroll-beha
 .postal-paper-head { border-bottom-color: rgb(190 60 60 / 28%); }
 
 /* ===== Tidy home: icon tiles on the cards, calmer start button, pill links; numbered privacy and policy; owner dashboard ===== */
-.deck { height: 172px; }
-.deck-card, .deck-chat, .deck-envelope, .deck-game { height: 162px; padding: 11px; gap: 10px; border-radius: 22px; }
-.deck-card .deck-head { gap: 8px; padding: 0; }
-.deck-card .deck-head svg { box-sizing: content-box; width: 16px; height: 16px; padding: 7px; border-radius: 10px; background: color-mix(in oklch, var(--glow) 12%, white); }
-.deck-card .deck-head strong { font-size: 13.5px; }
-.deck-art { border-radius: 14px; }
 .start-button { min-height: 58px; padding-inline: 24px 7px; font-size: 17px; box-shadow: inset 0 1px 0 rgb(255 255 255 / 22%), 0 14px 26px -14px color-mix(in oklch, var(--glow) 75%, transparent); }
 .start-button svg:last-child { padding: 11px; }
 .legal-links { justify-content: center !important; gap: 8px !important; padding-top: 12px; border-top: 0; }
@@ -1343,6 +1266,7 @@ html, body { touch-action: manipulation; text-size-adjust: 100%; overscroll-beha
   .kb-open .games-panel { padding-bottom: 16px; }
 }
 
+
 /* ===== iPhone liquid glass: clearer glass with a lens rim, floating capsule bars ===== */
 .duo-app, .duo-dialog {
   --lg-bg: linear-gradient(140deg, rgb(255 255 255 / 54%), rgb(255 255 255 / 24%) 55%, rgb(255 255 255 / 36%)); --lg-line: rgb(255 255 255 / 58%);
@@ -1364,3 +1288,116 @@ html, body { touch-action: manipulation; text-size-adjust: 100%; overscroll-beha
 .dark .games-panel { background: linear-gradient(170deg, rgb(30 32 42 / 76%), rgb(16 18 24 / 80%)); }
 .duo-dialog.glass-dialog { box-shadow: var(--lg-shadow), 0 30px 80px rgb(0 0 0 / 30%); }
 .reaction-picker, .new-messages, .envelope-mode-pill { border-radius: 999px; }
+
+/* Paint through the safe areas, size only the interactive area to visualViewport. */
+html,body { background:var(--edge,#f2effc); height:100%; min-height:100lvh; overflow:hidden; }
+html.dark { color-scheme:dark; }
+.duo-app { background:var(--edge,#f2effc); bottom:auto; top:var(--app-top,0px); height:var(--app-height,100dvh); padding-inline:env(safe-area-inset-right) env(safe-area-inset-left); }
+.duo-app::before { background:radial-gradient(ellipse 78% 46% at 96% 46%,color-mix(in srgb,var(--glow) 18%,transparent),transparent),radial-gradient(ellipse 76% 46% at 0 56%,color-mix(in srgb,var(--ambient-indigo) 22%,transparent),transparent); }
+.duo-app, .duo-dialog { --lg-blur: blur(14px) saturate(1.4); }
+.duo-app .landing { touch-action:pan-y pinch-zoom; overflow-y:auto; }
+.duo-app .landing-card { min-height:365px; animation:none; }
+.landing-card .brand-area { margin: auto 0 0; text-align:center; }
+.landing-card .brand-area h1 { font-size:clamp(68px,14svh,124px); line-height:1.24; }
+.landing-card .presence-pill { align-self:center; margin:6px 0 0; }
+.landing-card .start-button { border-radius:100px; margin-top:auto; min-height:52px; }
+.duo-app .legal-links button { border:0; background:none; border-radius:0; box-shadow:none; backdrop-filter:none; padding:6px 8px; }
+.duo-app .legal-links { padding:0; }
+.showcase { flex:1 0 168px; position:relative; scrollbar-width:none; overscroll-behavior-y:contain; overflow:auto; scroll-snap-type:y mandatory; --spread:0; }
+.showcase::-webkit-scrollbar { display:none; }
+.showcase-pin { height:100%; position:sticky; top:0; scroll-snap-align:start; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:clamp(6px,2vh,24px); }
+.scroll-distance { height: min(60%,180px); scroll-snap-align:end; pointer-events:none; }
+.samples { position:relative; width:100%; height:clamp(114px,19svh,184px); max-height:76%; display:grid; place-items:center; }
+.sample { position:absolute; width:30.6%; max-width:134px; height:100%; padding:clamp(7px,2.7vw,14px); display:flex; flex-direction:column; text-align:start; border:1px solid #ffffffad; border-radius:clamp(16px,4vw,23px); box-shadow:0 14px 25px -12px #1a143744,inset 0 1px 0 #ffffffc9; color:#2b2046; will-change:transform; overflow:hidden; }
+.sample>span { display:flex; align-items:center; gap:6px; font-weight:700; font-size:clamp(13px,3.9vw,17px); }
+.sample.talk { z-index:2; background:linear-gradient(145deg,#fdfcff,#e4defe); transform:translate3d(0,calc(-5% * var(--spread)),0) scale(calc(1.02 - var(--spread)*.02)); }
+.sample.mail { background:linear-gradient(145deg,#fff8ef,#ffd6b5); color:#8e3f27; transform:translate3d(calc(13% + 95% * var(--spread)),5%,0) rotate(calc(9deg - 5deg * var(--spread))); }
+.sample.play { background:linear-gradient(145deg,#e2fff9,#a0e8d4); color:#0a544c; transform:translate3d(calc(-13% - 95% * var(--spread)),5%,0) rotate(calc(-9deg + 5deg * var(--spread))); }
+.sample-art { flex:1; width:100%; display:grid; place-content:center; position:relative; font-weight:600; }
+.sample-art i { font-style:normal; box-shadow:0 4px 8px #2120541a; }
+.talk i { justify-self:start; background:white; padding:4px 10px; border-radius:12px 12px 2px 12px; font-size:clamp(11px,3.1vw,14px); transform:translateX(12%) rotate(4deg); }
+.talk i+i { background:#683dd6; color:white; border-radius:12px 12px 12px 2px; transform:translate(-10%,10%) rotate(-5deg); }
+.mail i { width:82%; height:52%; position:absolute; inset:28% 9%; background:linear-gradient(140deg,#fffef3,#ffb279); border-radius:5px; transform:rotate(-10deg); box-shadow:0 8px 12px #942d1933; }
+.mail i:before { content:""; position:absolute; inset:0; background:#fff5df; clip-path:polygon(0 0,100% 0,50% 70%); }
+.mail b { position:absolute; top:55%;left:50%;translate:-50% -50%;background:#ba3a2f;color:#fff; border-radius:50%; padding:2px 5px;font-size:12px; }
+.play i { display:grid; place-items:center; background:#157b6b; color:white; font:clamp(28px,9vw,46px)/1 sans-serif; border-radius:22%; transform:translate(35%,15%) rotate(15deg); }
+.play i+i { transform:translate(-30%,-15%) rotate(-13deg); color:#135448; background:white; }
+.showcase-toggle { display:flex; gap:4px; align-items:center; justify-content:center; font-size:13px; color:var(--subtle-ink); min-height:34px; }
+.trial-dialog { text-align:center; }
+.trial-letter { display:flex;justify-content:center;padding:12px; }
+.trial-prompt { font-size:21px; padding:32px 0; line-height:1.7; }
+.trial-dialog .secondary-button { width:100%; display:flex;align-items:center;justify-content:center;gap:8px; }
+.trial-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:6px;max-width:265px;margin:20px auto; }
+.trial-grid button { aspect-ratio:1; background:var(--line); font-size:32px; border-radius:15px; }
+.trial-grid .right { background:#35b98a63; }
+.trial-grid .wrong { background:#e731493b; }
+@media(max-height:630px) {
+  .duo-app .duo-header {padding-block:calc(5px + env(safe-area-inset-top)) 2px!important;}
+  .landing-card .brand-area h1 {font-size:60px}
+  .duo-app .landing-card {min-height:328px}
+  .duo-app .landing {gap:5px!important;padding-bottom:calc(4px + env(safe-area-inset-bottom))!important;}
+}
+
+/* Keep blur on the two controls, not on every scrolling message. */
+.chat-shell { position:relative; background:color-mix(in srgb,var(--edge) 65%,transparent); animation:none; }
+.chat-shell .messages { background:none; padding:16px; min-height:0; }
+.chat-shell .chat-header { flex:none; gap:6px; padding-inline:15px; }
+.chat-shell .peer-info { flex:1; min-width:0; }
+.chat-shell .peer-title { display:block; overflow:hidden; max-width:100%; white-space:nowrap; text-overflow:ellipsis; }
+.chat-shell .peer-status { font-size:12px; font-weight:400; gap:5px; color:var(--subtle-ink); }
+.chat-shell .peer-status i { width:6px; height:6px; }
+.chat-shell .chat-actions { gap:1px; }
+.chat-shell .chat-actions button { border:0; width:38px; height:40px; background:none;box-shadow:none; }
+.chat-shell .chat-actions button:first-child { background:color-mix(in srgb,var(--glow) 14%,transparent); color:var(--glow); }
+.chat-shell .message-row .message-bubble { box-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none; }
+.chat-shell .own .message-bubble { background:color-mix(in srgb,var(--glow) 88%, #271156); }
+.chat-shell .peer .message-bubble {background:color-mix(in srgb,var(--surface) 90%,transparent); border:1px solid var(--lg-line); }
+.chat-shell .message-foot { opacity:.76; gap:7px; }
+.chat-shell .message-foot button { padding:3px; }
+.chat-shell .composer-area { flex:none; padding:6px 10px max(10px,env(safe-area-inset-bottom)); }
+.chat-shell .message-composer { gap:1px; border-radius:30px; }
+.chat-shell .message-composer input { font-size:16px; padding-inline:6px; }
+.chat-shell .message-composer button:not(.send-button) { width:36px;height:40px; box-shadow:none; border:none; }
+.chat-shell .message-composer .games-button:first-child {color:var(--glow);}
+.chat-shell .message-composer .send-button { flex:none; }
+.first-hello { min-height:100%; display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px; color:var(--subtle-ink); }
+.first-hello button,.restore-draft {display:flex;align-items:center;gap:6px;color:var(--glow);font-weight:600;padding:10px;}
+.chat-confirm-sheet .reasons { display:flex;flex-wrap:wrap;gap:6px; margin:12px 0; }
+.chat-confirm-sheet .reasons button { width:auto;flex:1 0 auto;padding-inline:10px;min-height:36px; font-size:13px; }
+.reasons button[aria-pressed=true] { background:var(--glow);color:white; }
+.chat-shell .games-panel { height:auto; max-height:92%; gap:12px; overflow:hidden; }
+.game-tabs,.report-tabs { display:flex;border-radius:14px;background:color-mix(in srgb,var(--ink) 7%,transparent);padding:3px; }
+.game-tabs button,.report-tabs button { flex:1; padding:7px 0;border-radius:11px; font-weight:600;font-size:14px; }
+.game-tabs [aria-pressed=true],.report-tabs [aria-pressed=true] { background:var(--surface);box-shadow:0 2px 6px #0001; }
+.duo-score { display:flex; gap:5px; align-items:center; color:var(--subtle-ink);font-size:14px; }
+.game-choices { overflow-y:auto; min-height:0; }
+.game-choices .game-row { width:100%; padding:12px 4px; border-radius:0; border-bottom:1px solid var(--line); }
+.game-choices .game-row:active { background:var(--line); }
+.game-row svg:first-child { color:var(--glow); }
+.game-row svg:last-child,.game-foot { color:var(--subtle-ink); }
+.game-foot { font-size:13px; text-align:center; }
+.chat-shell .play-spot button { font:24px/1 system-ui;min-height:38px; padding:5px; }
+.chat-shell .stage-meta b { font-size:12px; white-space:nowrap; }
+@media(max-width:767px) {
+ .chat-main { padding:0; }
+ .chat-shell { border:none;border-radius:0; }
+ .chat-header { padding-top:calc(9px + env(safe-area-inset-top)); }
+ .kb-open .chat-shell .composer-area { padding-bottom:6px; }
+ .kb-open .duo-dialog.glass-dialog {padding-bottom:12px;}
+}
+@media(max-width:360px) { .stage-dots { display:none; } .chat-shell .chat-actions button { width:33px; } }
+@media(prefers-reduced-motion:reduce) { .duo-app *,.duo-dialog * { animation-duration:.01ms!important;transition-duration:.01ms!important; animation-iteration-count:1!important; } }
+@media(prefers-reduced-transparency:reduce){.duo-app .chat-header,.duo-app .message-composer,.duo-dialog.glass-dialog,.duo-app .games-panel{background:var(--surface);backdrop-filter:none;}}
+.owner-auto { display:flex;align-items:center;gap:6px; font-size:13px; color:var(--subtle-ink); }
+.owner-auto input { accent-color:var(--glow); vertical-align:middle; }
+.owner-panel .owner-tab-body {max-height:none;overflow:visible;}
+.activity { margin:4px 0 16px;padding:10px 0 16px;border-block:1px solid var(--line); }
+.activity figcaption { display:flex;justify-content:space-between;font-weight:600; }
+.activity > div { display:flex;gap:4px;height:100px;align-items:flex-end; }
+.activity > div > div {flex:1;display:grid;justify-items:center;gap:2px;font-size:11px;}
+.activity i {display:block;width:64%;background:var(--glow);border-radius:5px 5px 2px 2px;opacity:.68;}
+.activity > div > div:last-child i { opacity:1; }
+.report-tabs {margin-bottom:10px;}
+.owner-panel input[type=search] { margin-bottom:10px; }
+.owner-panel .owner-tabs button { white-space:nowrap; }
+.duo-dialog.glass-dialog.owner-dialog {overflow-y:auto; overscroll-behavior:contain;}

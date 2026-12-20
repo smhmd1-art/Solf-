@@ -22,7 +22,7 @@ export function rankCandidates<T extends { id: string; distance: number | null }
 export const COUNTRY_LABELS: Record<string, string> = { SA: "السعودية 🇸🇦", AE: "الإمارات 🇦🇪", QA: "قطر 🇶🇦", KW: "الكويت 🇰🇼", BH: "البحرين 🇧🇭", OM: "عُمان 🇴🇲" };
 export type DuoEnvelope = { id: string; body: string; country_code: string; created_at: string };
 export type DuoSettings = { id?: number; announcement: string; maintenance: boolean; updated_at?: string };
-export type OwnerSnapshot = { active_chats: number; queued: number; reports: { id: string; reason: string; created_at: string }[]; envelopes: DuoEnvelope[]; suggestions: DuoSuggestion[]; settings: DuoSettings };
+export type OwnerSnapshot = { active_chats: number; queued: number; weekly?: {day:string;total:number}[]; open_reports?:number; reports: { id: string; reviewed_at?: string|null; reason: string; created_at: string }[]; envelopes: DuoEnvelope[]; suggestions: DuoSuggestion[]; settings: DuoSettings };
 export type DuoSuggestion = { id: string; body: string; created_at: string };
 export const SUGGESTION_MAX = 300;
 export const PREFERENCE_OPTIONS: { id: MatchPreference; label: string }[] = [

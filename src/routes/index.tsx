@@ -1,12 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, CloudOff, FileText, Gamepad2, Globe, Mail, Megaphone, Wrench, Lightbulb, LockKeyhole, LoaderCircle, MessageCircle, Moon, ShieldCheck, Sparkles, Sun, X } from "lucide-react";
+import { ArrowLeft, CloudOff, FileText, Globe, Megaphone, Wrench, Lightbulb, LockKeyhole, LoaderCircle, MessageCircle, Moon, ShieldCheck, Sparkles, Sun, X } from "lucide-react";
 import * as Dialog from "@radix-ui/react-dialog";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { supabase, requireAnonymousUser } from "@/lib/duo-supabase";
 import { DUO_CITIES, type DuoChat, type DuoCity } from "@/lib/duo";
-import { duoOwnerLogin, duoOwnerLogout, joinDuoQueue } from "@/lib/duo-api";
+import { duoAccess, duoOwnerLogin, duoOwnerLogout, joinDuoQueue } from "@/lib/duo-api";
 import { gentleNotification } from "@/lib/notify";
+import { DuoDeck } from "@/components/DuoDeck";
 import { DuoChatRoom } from "@/components/DuoChatRoom";
 import { DuoOwnerPanel } from "@/components/DuoOwnerPanel";
 import { PREFERENCE_OPTIONS, SUGGESTION_MAX, type DuoSettings, type MatchPreference } from "@/lib/duo-upgrades";
@@ -40,9 +41,9 @@ const WAVE_STORAGE_KEY = "duo_wave";
 type Wave = (typeof WAVE_OPTIONS)[number]["id"];
 type LegalPoint = { title: string; text: string };
 const PRIVACY_POINTS: LegalPoint[] = [
-  { title: "بدون حساب", text: "هويتك مجهولة تماماً: بدون بريد، بدون رقم، بدون تسجيل." },
+  { title: "بدون حساب", text: "تدخل بجلسة مجهولة بدون بريد أو رقم جوال." },
   { title: "رسائل مؤقتة", text: "تُحذف الرسائل نهائياً فور انتهاء المحادثة، ولا أحد يقدر يرجع لها." },
-  { title: "موقع تقريبي فقط", text: "نستخدمه لحساب المسافة بينكم، ولا تظهر إحداثياتك لأحد." },
+  { title: "موقع تقريبي فقط", text: "إذا اخترت القريب أو البعيد نطلب موقعك ونشارك إحداثيات مقربة مع الطرف الآخر لحساب المسافة." },
   { title: "اسمك اختيارك", text: "الاسم المستعار اختياري، ويظهر للطرف الآخر خلال المحادثة فقط." },
   { title: "داخل الخليج", text: "دُو متاح داخل دول الخليج فقط، ونعرف الدولة من الاتصال بدون حفظ عنوانك." },
 ];
@@ -85,11 +86,9 @@ function Index() {
   const [settings, setSettings] = useState<DuoSettings>({ announcement: "", maintenance: false });
   const [suggestion, setSuggestion] = useState("");
   const [suggestStatus, setSuggestStatus] = useState<SuggestStatus>("idle");
-  const [deckOpen, setDeckOpen] = useState(false);
+  const search = useRef(0);
+  const opening = useRef("");
   const [colorsOpen, setColorsOpen] = useState(false);
-  const deckRef = useRef<HTMLButtonElement>(null);
-  const deckDrag = useRef<{ y: number; start: number; progress: number; moved: boolean } | null>(null);
-  const deckMoved = useRef(false);
   const logoTaps = useRef(0);
   const presenceChannel = useRef<RealtimeChannel | null>(null);
   const matchChannel = useRef<RealtimeChannel | null>(null);
@@ -110,47 +109,47 @@ function Index() {
     try { window.localStorage.setItem(WAVE_STORAGE_KEY, next); } catch { /* private mode: the choice lasts for this visit only */ }
   }
 
-  // Keep the page behind the app in the same theme, so Safari's bars and edges never show another colour.
   useEffect(() => {
-    document.documentElement.classList.toggle("dark", dark);
-  }, [dark]);
+    const root = document.documentElement;
+    root.classList.toggle("dark", dark);
+    const colors = {
+      purple: ["#f2effc","#151124"], green: ["#edf8f0","#0c1d18"],
+      blue: ["#edf3ff","#0d172d"], orange: ["#fff3e9","#22170e"],
+      rose: ["#fff0f5","#24121d"], teal: ["#e8f7f8","#0b1c22"],
+    };
+    const edge = colors[wave][dark ? 1 : 0]!;
+    root.style.setProperty("--edge", edge);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content",edge);
+  }, [dark,wave]);
 
-  // iPhone Safari does not resize the page for the keyboard: size the app to the visible area ourselves.
   useEffect(() => {
+    const root = document.documentElement;
     const viewport = window.visualViewport;
-    if (!viewport) return;
-    let frame = 0;
-    let last = 0;
-    let lastTop = -1;
-    let tallest = 0;
-    let width = 0;
-    // Once per frame, and only when the height really changed, so typing never stutters.
+    let frame = 0, width = 0, fullHeight = 0, lastHeight = 0, lastTop = -1;
     const apply = () => {
       frame = 0;
-      const height = Math.round(viewport.height);
-      if (height !== last) { last = height; document.documentElement.style.setProperty("--app-height", `${height}px`); }
-      // iPhone can slide the visible area down instead of scrolling: follow it so the typing bar never hides.
-      const top = Math.max(0, Math.round(viewport.offsetTop));
-      if (top !== lastTop) { lastTop = top; document.documentElement.style.setProperty("--app-top", `${top}px`); }
-      if (window.scrollY !== 0) window.scrollTo(0, 0);
-      // Keyboard counts as open when the visible area is clearly shorter than the tallest seen at this width.
-      if (Math.round(viewport.width) !== width) { width = Math.round(viewport.width); tallest = 0; }
-      tallest = Math.max(tallest, height);
-      document.documentElement.classList.toggle("kb-open", tallest - height > 120);
+      if (viewport && viewport.scale !== 1) return;
+      const height = Math.ceil(viewport?.height ?? window.innerHeight);
+      if (!height) return;
+      if (width !== window.innerWidth) { width = window.innerWidth; fullHeight = 0; }
+      fullHeight = Math.max(fullHeight, height, window.innerHeight);
+      const keyboard = fullHeight - height > 115 && document.activeElement?.matches('input, textarea');
+      const top = keyboard ? Math.max(0, Math.round(viewport?.offsetTop ?? 0)) : 0;
+      if (height !== lastHeight) { lastHeight = height; root.style.setProperty("--app-height", height + "px"); }
+      if (top !== lastTop) { lastTop = top; root.style.setProperty("--app-top", top + "px"); }
+      root.classList.toggle("kb-open", Boolean(keyboard));
     };
-    const sync = () => { if (!frame) frame = window.requestAnimationFrame(apply); };
-    // iPhone ignores the no-zoom page setting for pinch: stop the gesture so the chat never gets stuck zoomed in.
-    const noZoom = (event: Event) => event.preventDefault();
+    const sync = () => { if (!frame) frame = requestAnimationFrame(apply); };
     apply();
-    viewport.addEventListener("resize", sync);
-    viewport.addEventListener("scroll", sync);
-    document.addEventListener("gesturestart", noZoom);
+    const events: [EventTarget, string][] = [[window,"resize"],[window,"pageshow"],[document,"focusin"],[document,"focusout"]];
+    if (viewport) events.push([viewport,"resize"],[viewport,"scroll"]);
+    events.forEach(([target,name]) => target.addEventListener(name,sync,{passive:true}));
     return () => {
-      if (frame) window.cancelAnimationFrame(frame);
-      document.removeEventListener("gesturestart", noZoom);
-      document.documentElement.classList.remove("kb-open");
-      viewport.removeEventListener("resize", sync);
-      viewport.removeEventListener("scroll", sync);
+      cancelAnimationFrame(frame);
+      events.forEach(([target,name]) => target.removeEventListener(name,sync));
+      root.classList.remove("kb-open");
+      root.style.removeProperty("--app-height");
+      root.style.removeProperty("--app-top");
     };
   }, []);
 
@@ -166,6 +165,9 @@ function Index() {
       try {
         const user = await requireAnonymousUser();
         if (!active) return;
+        const allowed=await duoAccess();
+        if(!active) return;
+        if(!allowed) {setView("blocked");setPresence("offline");return;}
         setUserId(user.id);
         void loadSettings();
         settingsChannel = supabase.channel(`duo-settings-${user.id}-${Date.now()}`)
@@ -174,10 +176,12 @@ function Index() {
         const channel = supabase.channel("duo-presence", { config: { presence: { key: user.id } } });
         presenceChannel.current = channel;
         channel.on("presence", { event: "sync" }, () => {
-          const states = Object.values(channel.presenceState()).flat() as { chatting?: boolean }[];
-          setOnlineCount(Object.keys(channel.presenceState()).length);
-          setChattingCount(states.filter((item) => item.chatting).length);
+          if(!active) return;
+          const states = Object.values(channel.presenceState());
+          setOnlineCount(states.length);
+          setChattingCount(states.filter((devices) => devices.some((device) => (device as {chatting?:boolean}).chatting)).length);
         }).subscribe((status) => {
+          if(!active) return;
           if (status === "SUBSCRIBED") { setPresence("online"); void channel.track({ chatting: false }); }
           else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") setPresence("offline");
         });
@@ -192,38 +196,6 @@ function Index() {
     };
   }, []);
 
-  // The cards follow the finger: pulling the page up spreads the stack, pulling down gathers it again.
-  function deckDown(event: React.PointerEvent) {
-    if (view !== "landing") return;
-    deckMoved.current = false;
-    deckDrag.current = { y: event.clientY, start: deckOpen ? 1 : 0, progress: deckOpen ? 1 : 0, moved: false };
-  }
-  function deckMove(event: React.PointerEvent) {
-    const drag = deckDrag.current;
-    const deck = deckRef.current;
-    if (!drag || !deck) return;
-    const travelled = drag.y - event.clientY;
-    if (!drag.moved && Math.abs(travelled) < 6) return;
-    drag.moved = true;
-    deckMoved.current = true;
-    drag.progress = Math.min(1, Math.max(0, drag.start + travelled / 150));
-    deck.classList.add("is-dragging");
-    deck.style.setProperty("--p", String(drag.progress));
-  }
-  function deckUp() {
-    const drag = deckDrag.current;
-    const deck = deckRef.current;
-    deckDrag.current = null;
-    if (!drag?.moved || !deck) return;
-    deck.classList.remove("is-dragging");
-    deck.style.removeProperty("--p");
-    setDeckOpen(drag.progress > 0.5);
-  }
-  function toggleDeck() {
-    if (deckMoved.current) { deckMoved.current = false; return; }
-    setDeckOpen((current) => !current);
-  }
-
   function tapLogo() {
     logoTaps.current += 1;
     if (logoTaps.current >= 5) {
@@ -234,9 +206,14 @@ function Index() {
     }
   }
 
-  async function openChat(chatId: string) {
+  async function openChat(chatId: string, attempt: number) {
+    if (search.current !== attempt || opening.current) return;
+    opening.current = chatId;
     const { data, error } = await supabase.from("duo_chats").select("*").eq("id", chatId).single();
-    if (error || !data) { setView("error"); return; }
+    if (search.current !== attempt) return;
+    opening.current = "";
+    if (error || !data || data.ended_at) { setView("error"); return; }
+    search.current++;
     if (matchChannel.current) { void supabase.removeChannel(matchChannel.current); matchChannel.current = null; }
     setChat(data as DuoChat);
     setView("chat");
@@ -251,15 +228,22 @@ function Index() {
 
   async function beginChat() {
     if (settings.maintenance) { setChat(null); setView("maintenance"); return; }
+    const attempt = ++search.current;
+    opening.current = "";
+    void presenceChannel.current?.track({chatting:false});
     setView("searching");
     try {
       const user = await requireAnonymousUser();
       setUserId(user.id);
-      const location = ownerCity ?? await getCoarseLocation();
+      if (search.current !== attempt) return;
+      if (!userId && !(await duoAccess())) {if(search.current===attempt)setView("blocked");return;}
+      if(search.current!==attempt)return;
+      const location = ownerCity ?? (preference !== "all" ? await getCoarseLocation() : null);
+      if (search.current !== attempt) return;
       const channel = supabase.channel(`duo-matching-${user.id}-${Date.now()}`)
         .on("postgres_changes", { event: "INSERT", schema: "public", table: "duo_chats" }, (payload) => {
           const created = payload.new as DuoChat;
-          if (created.user_one === user.id || created.user_two === user.id) void openChat(created.id);
+          if (created.user_one === user.id || created.user_two === user.id) void openChat(created.id, attempt);
         });
       matchChannel.current = channel;
       channel.subscribe();
@@ -269,12 +253,14 @@ function Index() {
         nickname: nickname.trim(),
         preference,
       });
-      if (result.status === "matched") await openChat(result.chatId);
+      if (search.current !== attempt) return;
+      if (result.status === "matched") await openChat(result.chatId, attempt);
       else if (result.status !== "waiting") {
         if (matchChannel.current) { void supabase.removeChannel(matchChannel.current); matchChannel.current = null; }
         setView(result.status);
       }
     } catch {
+      if (search.current !== attempt) return;
       if (matchChannel.current) { void supabase.removeChannel(matchChannel.current); matchChannel.current = null; }
       setView("error");
     }
@@ -283,8 +269,13 @@ function Index() {
   // Keep the waiting entry fresh: entries idle for 35 seconds are dropped by the matcher.
   useEffect(() => {
     if (view !== "searching") return;
+    const attempt = search.current;
     const timer = window.setInterval(() => {
-      void supabase.rpc("duo_queue_heartbeat").then(({ data }) => { if (data) void openChat(data as string); });
+      void supabase.rpc("duo_queue_heartbeat").then(({ data,error }) => {
+        if(search.current !== attempt) return;
+        if (error?.message.includes("duo_country_blocked")) { search.current++; setView("blocked"); }
+        else if (data) void openChat(data as string,attempt);
+      });
     }, 10000);
     return () => window.clearInterval(timer);
   }, [view]);
@@ -292,13 +283,15 @@ function Index() {
   // Maintenance switched on by the owner sends everyone back to the notice.
   useEffect(() => {
     if (!settings.maintenance) { setView((current) => current === "maintenance" ? "landing" : current); return; }
+    search.current++;
     setChat(null);
     setModal((current) => current === "owner" ? current : null);
     setView("maintenance");
   }, [settings.maintenance]);
 
   async function cancelSearch() {
-    await supabase.rpc("duo_leave_queue");
+    search.current++;
+    void supabase.rpc("duo_leave_queue").then(() => {});
     if (matchChannel.current) { void supabase.removeChannel(matchChannel.current); matchChannel.current = null; }
     setView("landing");
   }
@@ -363,7 +356,7 @@ function Index() {
         </div>
       </header>}
 
-      {view === "chat" && chat ? <main className="chat-main"><DuoChatRoom key={chat.id} initialChat={chat} userId={userId} onNext={beginChat} onExit={leaveChat} /></main> : <main className={`landing ${view === "searching" ? "no-header" : ""}`} onPointerDown={deckDown} onPointerMove={deckMove} onPointerUp={deckUp} onPointerCancel={deckUp} onWheel={(event) => { if (view === "landing" && Math.abs(event.deltaY) > 4) setDeckOpen(event.deltaY > 0); }}>
+      {view === "chat" && chat ? <main className="chat-main"><DuoChatRoom key={chat.id} initialChat={chat} userId={userId} onNext={beginChat} onExit={leaveChat} /></main> : <main className={`landing ${view === "searching" ? "no-header" : ""}`}>
         <div className="orbit orbit-one" aria-hidden="true" /><div className="orbit orbit-two" aria-hidden="true" /><div className="orbit-point point-one" aria-hidden="true" /><div className="orbit-point point-two" aria-hidden="true" />
         <section className={`landing-card ${view !== "landing" ? "status-card" : ""}`} aria-label="ابدأ مع دُو">
           <div className="brand-area"><div className="chat-mark" aria-hidden="true"><span /><span /></div><h1><button onClick={tapLogo} aria-label="شعار دُو">دُو</button></h1></div>
@@ -371,16 +364,11 @@ function Index() {
           {onlineCount > 0 && <span className="sr-only">{onlineCount} متصلون</span>}
 
           {view === "searching" && <div className="search-state"><LoaderCircle className="spin animate-spin" size={33} /><h2>ندور لك أحد صاحي الحين...</h2><p>ابقَ هنا، ستبدأ المحادثة فور توفر شخص.</p><button className="secondary-button" onClick={() => void cancelSearch()}>إلغاء البحث</button></div>}
-          {view === "blocked" && <div className="search-state"><span className="state-symbol"><Globe size={22} /></span><h2>دُو.. قريباً في دولتك</h2><p>متاح حالياً في دول الخليج فقط.</p><button className="secondary-button" onClick={() => setView("landing")}>العودة</button></div>}
+          {view === "blocked" && <div className="search-state"><span className="state-symbol"><Globe size={22} /></span><h2>دُو لأهل الخليج</h2><p>لازم نقدر نتحقق إن اتصالك من إحدى دول الخليج الست.</p><button className="secondary-button" onClick={() => setView("landing")}>العودة</button></div>}
           {view === "maintenance" && <div className="search-state"><span className="state-symbol"><Wrench size={22} /></span><h2>دُو في صيانة قصيرة</h2><p>نرجع لك قريباً. المحادثات متوقفة مؤقتاً.</p></div>}
           {view === "error" && <div className="search-state"><span className="state-symbol"><CloudOff size={22} /></span><h2>تعذر الاتصال بالخدمة</h2><p>لم تدخل قائمة الانتظار. تحقق من اتصالك وحاول مجدداً.</p><button className="start-button" onClick={() => void beginChat()}>حاول مرة أخرى</button><button className="secondary-button" onClick={() => setView("landing")}>العودة</button></div>}
           {view === "landing" && <>
-            <button type="button" className={`deck ${deckOpen ? "is-open" : ""}`} aria-expanded={deckOpen} aria-label="وش داخل دُو" ref={deckRef} onClick={toggleDeck}>
-              <span className="deck-card deck-chat"><span className="deck-head"><MessageCircle size={17} strokeWidth={2} aria-hidden="true" /><span><strong>محادثة</strong><small>شخص حقيقي</small></span></span><span className="deck-art art-chat" aria-hidden="true"><i /><i /><i /></span></span>
-              <span className="deck-card deck-envelope"><span className="deck-head"><Mail size={17} strokeWidth={2} aria-hidden="true" /><span><strong>ظرف</strong><small>ينفتح بضغطة</small></span></span><span className="deck-art art-envelope" aria-hidden="true"><i /></span></span>
-              <span className="deck-card deck-game"><span className="deck-head"><Gamepad2 size={17} strokeWidth={2} aria-hidden="true" /><span><strong>لعبة</strong><small>تحديات بينكم</small></span></span><span className="deck-art art-game" aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /><i /><i /></span></span>
-              <span className="deck-hint" aria-hidden="true">اسحب لفوق</span>
-            </button>
+            <DuoDeck />
             <div className="card-divider" />
             {ownerCity && <div className="owner-location"><LockKeyhole size={13} /> موقع المالك التقريبي: {ownerCity.name}<button onClick={() => setOwnerCity(null)} aria-label="إزالة موقع المالك"><X size={13} /></button></div>}
             <button className="start-button" onClick={openSetup}><MessageCircle size={21} strokeWidth={1.7} /><span>ابدأ الدردشة</span><ArrowLeft size={20} strokeWidth={1.8} /></button>
@@ -418,7 +406,7 @@ function Index() {
           {modal === "setup" && <>
             <div className="dialog-symbol"><Sparkles size={24} /></div>
             <Dialog.Title className="dialog-title">قبل ما نبدأ</Dialog.Title>
-            <Dialog.Description className="dialog-description">اختياران سريعان، وتقدر تتخطاهم.</Dialog.Description>
+            <Dialog.Description className="dialog-description">خلك على «الكل» للبدء بدون طلب موقعك.</Dialog.Description>
             <form className="setup-form" onSubmit={(event) => { event.preventDefault(); setModal(null); void beginChat(); }}>
               <label className="field-label" htmlFor="duo-nickname">تحب تحط اسمك؟ (اختياري)</label>
               <input id="duo-nickname" className="glass-input" maxLength={20} autoComplete="off" placeholder="متصل مجهول" value={nickname} onChange={(event) => setNickname(event.target.value)} />

@@ -2,8 +2,8 @@ import { createClient } from "@supabase/supabase-js";
 
 // The owner's own Supabase project (not Lovable Cloud). These are public browser credentials:
 // row-level security and server-verified checks protect the data. Never add a service-role key here.
-export const DUO_SUPABASE_URL = "https://ipdigxeqqzwetlvxddpk.supabase.co";
-export const DUO_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_jCA9zXqpZ5ISgH9vCbqbXw_qvvoLsn6";
+export const DUO_SUPABASE_URL = "https://eoxdpyngzvxmtomhnzhc.supabase.co";
+export const DUO_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_FB7Wdcj163SORX_gBh0gxg_mc5AE32K";
 
 function createDuoClient() {
   return createClient(DUO_SUPABASE_URL, DUO_SUPABASE_PUBLISHABLE_KEY, {
@@ -21,7 +21,12 @@ export const supabase = new Proxy({} as ReturnType<typeof createDuoClient>, {
 });
 
 // Duo has no accounts: each visitor gets an anonymous session that row-level security keys on.
-export async function requireAnonymousUser() {
+let pendingLogin: ReturnType<typeof getAnonymousUser> | undefined;
+export function requireAnonymousUser() {
+  if (!pendingLogin) pendingLogin = getAnonymousUser().finally(() => { pendingLogin = undefined; });
+  return pendingLogin;
+}
+async function getAnonymousUser() {
   const { data: sessionData } = await supabase.auth.getSession();
   if (sessionData.session?.user) return sessionData.session.user;
 

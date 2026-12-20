@@ -4,12 +4,29 @@ import { rockPaperScissorsWinner } from "./duo";
 // Games travel over the chat itself: an invite, an accept and a decline are ordinary chat messages that start
 // with one of these markers, and round answers are broadcast on the chat's realtime channel. No game tables.
 export type GameKind = "quiz" | "match" | "word" | "rps" | "number" | "xo" | "truth";
-export type GameId = "cities" | "dialects" | "compat" | "word" | "rps" | "xo" | "would" | "number" | "truth" | "proverbs" | "emoji" | "thisthat";
+export type GameId = "spot" | "mind" | "cities" | "dialects" | "compat" | "word" | "rps" | "xo" | "would" | "number" | "truth" | "proverbs" | "emoji" | "thisthat";
 export type GameInfo = { id: GameId; name: string; desc: string; kind: GameKind; rounds: number; seconds: number; pool: number };
 
+const associations = [
+  ["طلعة بر", "نار", "شاهي", "نجوم", "خيمة"],
+  ["البحر", "غروب", "سمك", "سباحة", "موج"],
+  ["أول يوم إجازة","نوم","طلعة","سفر","مسلسل"],
+  ["الجوع آخر الليل","شاورما","نودلز","فطيرة","بقايا الغدا"],
+  ["صوت المطر","كتاب","بطانية","قهوة","مشوار"],
+  ["رحلة بالسيارة","سوالف","أغاني","سناك","نوم"],
+  ["ليلة العيد","حلا","لبس جديد","عطر","عيدية"],
+  ["الشتاء","هودي","حطب","كشتة","كرك"],
+  ["شيء لونه أحمر","تفاح","وردة","فراولة","فلفل"],
+  ["الاستراحة","كورة","بلايستيشن","بلوت","شوي"],
+  ["قهوة عربية","تمر","هيل","دلة","مجلس"],
+  ["أول شي بالصباح","المنبّه","الفطور","الجوال","شمس"],
+] as const;
+const symbols = [["◐","◑"],["٦","٩"],["◔","◕"],["✳","✴"],["▤","▥"],["◤","◢"],["↖","↗"],["8","B"],["ض","ص"],["ج","خ"]];
 export const GAMES: readonly GameInfo[] = [
-  { id: "cities", name: "تحدي المدن", desc: "80 سؤال مدن الخليج", kind: "quiz", rounds: 5, seconds: 12, pool: CITY_GUESS_QUESTIONS.length + CITY_FAME_QUESTIONS.length },
-  { id: "dialects", name: "تحدي اللهجات", desc: `${DIALECT_QUESTIONS.length} كلمة خليجية`, kind: "quiz", rounds: 5, seconds: 12, pool: DIALECT_QUESTIONS.length },
+  {id:"spot",name:"لقّط المختلف",desc:"دوروا على الرمز الشاذ خلال ٧ ثواني",kind:"quiz",rounds:5,seconds:7,pool:0},
+  {id:"mind",name:"على بالي",desc:"أول شيء يجي ببالكم، هل هو نفسه؟",kind:"match",rounds:5,seconds:9,pool:associations.length},
+  { id: "cities", name: "تحدي المدن", desc: `${CITY_GUESS_QUESTIONS.length + CITY_FAME_QUESTIONS.length} سؤال عن الخليج`, kind: "quiz", rounds: 5, seconds: 12, pool: CITY_GUESS_QUESTIONS.length + CITY_FAME_QUESTIONS.length },
+  { id: "dialects", name: "تحدي اللهجات", desc: `${DIALECT_QUESTIONS.length} كلمة في سياقها`, kind: "quiz", rounds: 5, seconds: 12, pool: DIALECT_QUESTIONS.length },
   { id: "compat", name: "تحدي التوافق", desc: "شوفوا وش كثر تتشابهون", kind: "match", rounds: 5, seconds: 12, pool: COMPATIBILITY_QUESTIONS.length },
   { id: "proverbs", name: "كمّل المثل", desc: "أمثال شعبية تعرفها؟", kind: "quiz", rounds: 5, seconds: 12, pool: PROVERB_QUESTIONS.length },
   { id: "emoji", name: "خمّن من الإيموجي", desc: "وش تقصد هالرموز", kind: "quiz", rounds: 5, seconds: 12, pool: EMOJI_QUESTIONS.length },
@@ -26,7 +43,7 @@ export function gameInfo(id: string) {
   return GAMES.find((game) => game.id === id) ?? null;
 }
 
-const MARKERS = { invite: "::GAME_INVITE::", accept: "::GAME_ACCEPT::", decline: "::GAME_DECLINE::" } as const;
+const MARKERS = { invite: "::GAME2_INVITE::", accept: "::GAME2_ACCEPT::", decline: "::GAME2_DECLINE::" } as const;
 export type GameMessageKind = keyof typeof MARKERS;
 export type GameMessage = { kind: GameMessageKind; game: GameInfo; inviteId: string; data: string };
 
@@ -39,7 +56,12 @@ export function parseGameMessage(body: string): GameMessage | null {
     if (!body.startsWith(MARKERS[kind])) continue;
     const [gameId = "", inviteId = "", data = ""] = body.slice(MARKERS[kind].length).split("::");
     const game = gameInfo(gameId);
-    return game && inviteId ? { kind, game, inviteId, data } : null;
+    if (!game || !/^[a-zA-Z0-9_-]{1,64}$/.test(inviteId)) return null;
+    if (kind==="accept") {
+      const fields=data.split(".");
+      if(fields.length!==(game.pool?game.rounds:0)+1 || fields.some(v=>!/^\d{1,10}$/.test(v)) || fields.slice(0,-1).some(v=>Number(v)>=game.pool)) return null;
+    }
+    return {kind,game,inviteId,data};
   }
   return null;
 }
@@ -47,7 +69,7 @@ export function parseGameMessage(body: string): GameMessage | null {
 // What the accepting phone decides for the game: which unseen questions to use and a shuffle seed.
 // It rides inside the accept message, so both phones build exactly the same rounds.
 export function newGameData(game: GameInfo) {
-  const picks = game.pool ? pickUnused(game.id, game.pool, game.rounds) : [];
+  const picks = game.pool ? pickUnused("v2_"+game.id, game.pool, game.rounds) : [];
   return [...picks, Math.floor(Math.random() * 1_000_000_000)].join(".");
 }
 
@@ -57,17 +79,25 @@ export function buildRounds(game: GameInfo, data: string): Round[] {
   const numbers = data.split(".").map((item) => Number.parseInt(item, 10)).filter((item) => Number.isFinite(item));
   const random = seededRandom(numbers.pop() ?? 1);
   const picks = numbers.slice(0, game.rounds);
+  if (game.id==="spot") return shuffle(symbols,random).slice(0,game.rounds).map(([same,odd])=>{
+    const correct=Math.floor(random()*9);
+    return {prompt:"وين المختلف؟",options:Array.from({length:9},(_,i)=>(i===correct?odd:same)!),correct};
+  });
   if (game.kind === "rps") return Array.from({ length: game.rounds }, () => ({ prompt: "اختر بسرّية", options: ["✊", "✋", "✌️"], correct: null }));
   if (game.kind === "number") return Array.from({ length: game.rounds }, () => ({ prompt: "رقم سرّي من 1 إلى 9 — الأقرب ياخذ النقطة", options: ["1", "2", "3", "4", "5", "6", "7", "8", "9"], correct: Math.floor(random() * 9) }));
   if (game.kind === "xo") return [];
   return picks.map((pick, index): Round => {
+    if (game.id==="mind"){
+      const [topic,...options]=associations[pick] ?? associations[0];
+      return {prompt:"وش يذكّرك فيه «"+topic+"»؟",options,correct:null};
+    }
     if (game.id === "cities") {
       const fame = pick >= CITY_GUESS_QUESTIONS.length;
       const bank = fame ? CITY_FAME_QUESTIONS : CITY_GUESS_QUESTIONS;
       const at = fame ? pick - CITY_GUESS_QUESTIONS.length : pick;
       return { prompt: bank[at]?.[0] ?? "", ...quizOptions(bank, at, random) };
     }
-    if (game.id === "dialects") return { prompt: `وش معنى «${DIALECT_QUESTIONS[pick]?.[0] ?? ""}»؟`, ...quizOptions(DIALECT_QUESTIONS, pick, random) };
+    if (game.id === "dialects") return { prompt: `وش يقصد؟ ${DIALECT_QUESTIONS[pick]?.[0] ?? ""}`, ...quizOptions(DIALECT_QUESTIONS, pick, random) };
     if (game.id === "proverbs") return { prompt: `كمّل المثل: «${PROVERB_QUESTIONS[pick]?.[0] ?? ""}…»`, ...quizOptions(PROVERB_QUESTIONS, pick, random) };
     if (game.id === "emoji") return { prompt: `وش المقصود؟ ${EMOJI_QUESTIONS[pick]?.[0] ?? ""}`, ...quizOptions(EMOJI_QUESTIONS, pick, random) };
     if (game.kind === "match") {
