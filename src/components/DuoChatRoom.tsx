@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, ArrowUp, Check, ChevronDown, Clock, Gamepad2, Heart, Mail, Reply, ShieldAlert, SkipForward, SmilePlus, Sparkles, Volume2, VolumeX, X } from "lucide-react";
+import { ArrowLeft, ArrowUp, Check, ChevronDown, Clock, Gamepad2, Heart, Mail, Reply, ShieldAlert, SkipForward, SmilePlus, Sparkles, Volume2, VolumeX, X, UserRound, MessageCircle } from "lucide-react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { supabase } from "@/lib/duo-supabase";
 import { REACTIONS, chatDistance, nicknameLabel, type Reaction } from "@/lib/duo-upgrades";
@@ -11,6 +11,7 @@ import { DuoPostalEnvelope } from "@/components/DuoPostalEnvelope";
 import { envelopeText, isEnvelope, previewText, wrapEnvelope } from "@/lib/duo-envelope";
 import { buildRounds, gameMessage, newGameData, parseGameMessage, type GameInfo, type Round } from "@/lib/duo-games";
 import { SALFA_PROMPTS, markUsed, pickUnused } from "@/data/gulfData";
+import "./ichat-chat.css";
 
 type ReactionRow = { message_id: string; user_id: string; emoji: string };
 type GameSession = { inviteId: string; game: GameInfo; rounds: Round[]; inviterId: string; answers: Record<number, Record<string, number>> };
@@ -35,7 +36,7 @@ export function DuoChatRoom({ initialChat, userId, onNext, onExit }: {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [reported, setReported] = useState(false);
-  const [touchStart, setTouchStart] = useState<number | null>(null);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
   const [reactions, setReactions] = useState<ReactionRow[]>([]);
   const [pickerFor, setPickerFor] = useState<string | null>(null);
   const [peerTyping, setPeerTyping] = useState(false);
@@ -366,11 +367,15 @@ export function DuoChatRoom({ initialChat, userId, onNext, onExit }: {
   }
 
   const status = chat.ended_at ? (reported ? "تم البلاغ والحظر." : "انتهت المحادثة.") : peerTyping ? "يكتب الآن..." : peerAway ? "غاب لحظة… ننتظره" : "متصل الآن";
-  return <section className="chat-shell" aria-label="محادثة دُو">
+  return <section className="chat-shell ichat-chat" aria-label="محادثة دُو">
     <header className="chat-header">
-      <div className="peer-info">
-        <strong className={`peer-status ${chat.ended_at ? "is-ended" : peerTyping ? "is-typing" : peerAway ? "is-away" : ""}`} role="status"><i aria-hidden="true" />{status}</strong>
-        <span className="peer-distance">{distance === null ? peerName : `يبعد عنك ${distance} كم`}</span>
+      <div className="ichat-identity">
+        <div className="ichat-avatar" aria-hidden="true"><UserRound size={22} strokeWidth={1.7} /></div>
+        <div className="peer-info">
+          <strong className="ichat-peer-name" title={peerName}>{peerName}</strong>
+          <span className={`peer-status ${chat.ended_at ? "is-ended" : peerTyping ? "is-typing" : peerAway ? "is-away" : ""}`} role="status"><i aria-hidden="true" />{status}</span>
+          {distance !== null && <span className="peer-distance">يبعد عنك {distance} كم</span>}
+        </div>
       </div>
       <div className="chat-actions">
         <button disabled={busy} aria-label="التالي" title="التالي" onClick={() => void nextChat()}><SkipForward size={17} /></button>
@@ -386,6 +391,12 @@ export function DuoChatRoom({ initialChat, userId, onNext, onExit }: {
     </div>}
 
     <div className="messages" ref={messagesRef} aria-live="polite" onScroll={(event) => { const box = event.currentTarget; atBottom.current = box.scrollHeight - box.scrollTop - box.clientHeight < 80; if (atBottom.current && unread) setUnread(0); }} onClick={() => { if (longPressed.current) { longPressed.current = false; return; } if (pickerFor) setPickerFor(null); }}>
+      {messages.length === 0 && !peerTyping && !chat.ended_at && <div className="ichat-empty">
+        <div className="ichat-empty-mark" aria-hidden="true"><MessageCircle size={32} strokeWidth={1.55} /><span>✳</span></div>
+        <strong>هلا! وش سالفتكم اليوم؟</strong>
+        <p>ابدأ برسالة، أو خلنا نقترح لك سالفة.</p>
+        <button type="button" onClick={openSalfa}><Sparkles size={16} /> اقترح سالفة</button>
+      </div>}
       {messages.map((message, index) => {
         const own = message.sender_id === userId;
         const before = messages[index - 1];
@@ -408,7 +419,7 @@ export function DuoChatRoom({ initialChat, userId, onNext, onExit }: {
         const quoted = message.reply_to ? messages.find((item) => item.id === message.reply_to) : null;
         const messageReactions = reactions.filter((item) => item.message_id === message.id);
         const myReaction = messageReactions.find((item) => item.user_id === userId)?.emoji;
-        return <article key={message.id} className={`message-row ${own ? "own" : "peer"} ${grouped ? "is-grouped" : ""}`} onPointerDown={(event) => setTouchStart(event.clientX)} onPointerUp={(event) => { if (touchStart !== null && Math.abs(event.clientX - touchStart) > 45) setReply(message); setTouchStart(null); }}>
+        return <article key={message.id} className={`message-row ${own ? "own" : "peer"} ${grouped ? "is-grouped" : ""}`} onPointerDown={(event) => { touchStart.current = { x: event.clientX, y: event.clientY }; }} onPointerUp={(event) => { const start = touchStart.current; touchStart.current = null; if (!chat.ended_at && start && Math.abs(event.clientX - start.x) > 50 && Math.abs(event.clientX - start.x) > Math.abs(event.clientY - start.y) * 1.4) setReply(message); }} onPointerCancel={() => { touchStart.current = null; }}>
           {isEnvelope(message.body) ? <div className="postal-wrap">
             <DuoPostalEnvelope text={envelopeText(message.body)} />
             <div className="postal-meta"><time dateTime={message.created_at}>{new Date(message.created_at).toLocaleTimeString("ar", { hour: "2-digit", minute: "2-digit" })}</time></div>
@@ -428,11 +439,15 @@ export function DuoChatRoom({ initialChat, userId, onNext, onExit }: {
       {reply && <div className="reply-preview"><Reply size={15} /><span>{previewText(reply.body)}</span><button aria-label="إلغاء الرد" onClick={() => setReply(null)}><X size={15} /></button></div>}
       {envelopeMode && <div className="envelope-mode-pill" role="status">ظرف بريدي ✉️</div>}
       <form className="message-composer" onSubmit={(event) => void sendMessage(event)}>
-        <button type="button" className={`games-button ${gamesOpen ? "active" : ""}`} aria-label="ألعاب وتحديات" aria-expanded={gamesOpen} onClick={() => { inputRef.current?.blur(); setGamesOpen(true); }}><Gamepad2 size={20} /></button>
-        <button type="button" className={`envelope-toggle ${envelopeMode ? "active" : ""}`} aria-label="إرسال كظرف بريدي" aria-pressed={envelopeMode} onPointerDown={(event) => event.preventDefault()} onClick={() => setEnvelopeMode(!envelopeMode)}><Mail size={19} /></button>
-        <button type="button" className="games-button salfa-button" aria-label="افتح سالفة" title="افتح سالفة" onPointerDown={(event) => event.preventDefault()} onClick={openSalfa}><Sparkles size={18} /></button>
-        <input ref={inputRef} value={text} maxLength={1000} onChange={(event) => changeText(event.target.value)} placeholder={envelopeMode ? "اكتب رسالتك داخل الظرف..." : "اكتب رسالة…"} aria-label="نص الرسالة" autoComplete="off" enterKeyHint="send" onFocus={() => { if (atBottom.current) window.setTimeout(toBottom, 320); }} />
-        <button className="send-button" disabled={!text.trim()} aria-label="إرسال" onPointerDown={(event) => event.preventDefault()}><ArrowUp size={20} strokeWidth={2.4} /></button>
+        <div className="ichat-quick-tools">
+          <button type="button" className={`games-button ${gamesOpen ? "active" : ""}`} aria-label="ألعاب وتحديات" aria-expanded={gamesOpen} onClick={() => { inputRef.current?.blur(); setGamesOpen(true); }}><Gamepad2 size={18} /><span>الألعاب</span></button>
+          <button type="button" className={`envelope-toggle ${envelopeMode ? "active" : ""}`} aria-label="إرسال كظرف بريدي" aria-pressed={envelopeMode} onPointerDown={(event) => event.preventDefault()} onClick={() => setEnvelopeMode(!envelopeMode)}><Mail size={18} /><span>ظرف</span></button>
+          <button type="button" className="games-button salfa-button" aria-label="افتح سالفة" title="افتح سالفة" onPointerDown={(event) => event.preventDefault()} onClick={openSalfa}><Sparkles size={17} /><span>افتح سالفة</span></button>
+        </div>
+        <div className="ichat-input-row">
+          <input ref={inputRef} value={text} maxLength={1000} onChange={(event) => changeText(event.target.value)} placeholder={envelopeMode ? "اكتب رسالتك داخل الظرف..." : "اكتب رسالة…"} aria-label="نص الرسالة" autoComplete="off" enterKeyHint="send" onFocus={() => { if (atBottom.current) window.setTimeout(toBottom, 320); }} />
+          <button type="submit" className="send-button" disabled={!text.trim()} aria-label="إرسال" onPointerDown={(event) => event.preventDefault()}><ArrowUp size={22} strokeWidth={2.3} /></button>
+        </div>
       </form>
     </div>}
     {gamesOpen && !chat.ended_at && <DuoGamesSheet wins={totalWins} onInvite={invite} onClose={() => setGamesOpen(false)} />}
