@@ -1708,3 +1708,61 @@ html.dark, html.dark body { background-color: #1C2029; color-scheme: dark; }
  .duo-app .chat-header .chat-actions button { width: 29px; }
  .duo-app .chat-header .chat-end-glass { width: 40px; }
 }
+
+/* Compact chat header and independent group mode */
+.duo-app .chat-header { gap:5px; margin-inline:10px; align-items:center; }
+.duo-app .chat-header .peer-profile,.duo-app .chat-header .chat-actions,.duo-app .chat-header .chat-end-glass { min-height:44px;height:44px;box-sizing:border-box; }
+.duo-app .chat-header .peer-profile { padding:4px 7px;gap:6px; }
+.duo-app .chat-header .peer-avatar { width:30px;height:30px; }
+.duo-app .chat-header .peer-avatar svg { width:16px;height:16px; }
+.duo-app .chat-header .peer-name { font-size:13px;line-height:1.25; }
+.duo-app .chat-header .peer-info { display:flex;flex-direction:column;align-items:flex-start;gap:2px;overflow:hidden; }
+.duo-app .chat-header .peer-meta-line { display:flex;align-items:center;gap:5px;max-width:100%;overflow:hidden; }
+.duo-app .chat-header .peer-status,.duo-app .chat-header .peer-distance { font-size:10px;line-height:1.2; }
+.duo-app .chat-header .peer-distance { padding-inline-start:4px;border-inline-start:1px solid var(--line); }
+.duo-app .chat-header .chat-actions { padding:0 2px; }
+.duo-app .chat-header .chat-actions button { width:34px;height:42px; }
+.duo-app .chat-header .chat-end-glass { width:44px; }
+.solf-mode-picker { display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:4px;border:1px solid var(--line);border-radius:18px;background:color-mix(in srgb,var(--surface) 72%,transparent);margin-bottom:8px; }
+.solf-mode-picker button { display:flex;align-items:center;justify-content:center;gap:7px;min-height:42px;border-radius:14px;color:var(--subtle-ink);font-weight:650;font-size:13px;border:1px solid transparent;transition:background .2s,transform .2s; }
+.solf-mode-picker button[aria-pressed=true] { background:color-mix(in srgb,var(--glow) 16%, var(--surface));color:var(--ink);border-color:color-mix(in srgb,var(--glow) 25%,transparent); }
+.solf-mode-picker button:active { transform:scale(.97); }
+.group-shell { display:flex;flex-direction:column; }
+.group-wait { flex:1;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;text-align:center;padding:24px; }
+.group-wait h2 { font-size:20px;font-weight:700; }
+.group-wait p { color:var(--subtle-ink);font-size:13px;max-width:260px; }
+.group-wait .secondary-button { margin-top:12px; }
+.group-header { display:flex;gap:8px;margin:8px 10px 4px;align-items:center; }
+.group-header .group-title { flex:1;display:flex;flex-direction:column;gap:2px;min-width:0;padding:8px 13px;border:1px solid var(--lg-line);border-radius:24px;background:var(--lg-bg);backdrop-filter:blur(18px); }
+.group-title strong {font-size:14px}.group-title small {color:var(--subtle-ink);font-size:11px}
+.group-header button { display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--lg-line);background:var(--lg-bg);color:var(--ink); }
+.group-members { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:5px 10px 8px; }
+.group-member { min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:7px 2px;border:1px solid var(--line);border-radius:13px;background:color-mix(in srgb,var(--surface) 75%,transparent);font-size:10px; }
+.group-member:not(.is-active) { opacity:.52; }
+.group-member .member-dot {width:9px;height:9px;border-radius:50%;background:var(--member-color);box-shadow:0 0 0 3px color-mix(in srgb,var(--member-color) 16%,transparent)}
+.group-member strong,.group-member span { max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+.group-shell .group-message-name { font-size:11px;font-weight:700;color:var(--member-color);margin-bottom:4px; }
+.group-shell .message-row.peer .message-bubble { border-inline-start:3px solid var(--member-color); }
+.group-shell .message-composer input { flex:1;min-width:0; }
+.group-shell .group-send { width:42px;height:42px;display:grid;place-items:center;border-radius:50%;color:var(--button-ink);background:var(--glow);flex-shrink:0; }
+.group-shell .group-send:disabled { opacity:.45; }
+.group-report-panel { padding:10px 12px;display:flex;flex-direction:column;gap:7px;border:1px solid var(--line);border-radius:16px;margin:5px 10px;background:var(--surface); }
+.group-report-panel button { padding:7px 10px;text-align:right;border-radius:10px;background:color-mix(in srgb,var(--ink) 7%,transparent); }
+.group-error { color:#eb6b75;font-size:12px;text-align:center;padding:5px 10px; }
+@media (max-width:365px){.duo-app .chat-header {gap:3px;margin-inline:6px}.duo-app .chat-header .peer-avatar{width:25px;height:25px}.duo-app .chat-header .chat-actions button{width:30px}.duo-app .chat-header .chat-end-glass{width:40px}.duo-app .chat-header .peer-name{font-size:12px}.duo-app .chat-header .peer-status,.duo-app .chat-header .peer-distance{font-size:9px}}
+
+/* Private owner dashboard: compact metrics and moderation controls. */
+.owner-dashboard-split { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px; }
+.owner-metric { display:flex;flex-direction:column;gap:6px;border:1px solid var(--card-line,var(--line));border-radius:14px;background:var(--card-bg,var(--surface));padding:10px;text-align:center; }
+.owner-metric span { font-size:10px;color:var(--subtle-ink); }
+.owner-metric strong { font-size:19px;font-weight:700;font-variant-numeric:tabular-nums; }
+.owner-week-chart { display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;align-items:end;min-height:110px; }
+.owner-week-chart>div { display:flex;flex-direction:column;align-items:center;justify-content:end;gap:4px; }
+.owner-week-chart i { display:block;width:70%;max-width:36px;background:var(--glow);border-radius:7px 7px 2px 2px; }
+.owner-week-chart strong,.owner-week-chart small { font-size:10px;font-variant-numeric:tabular-nums; }
+.owner-week-chart small { color:var(--subtle-ink); }
+.owner-report-filter { display:flex;gap:5px; }
+.owner-report-filter button { border:1px solid var(--line);border-radius:999px;padding:6px 10px;font-size:11px;color:var(--subtle-ink); }
+.owner-report-filter button[aria-pressed=true] { background:color-mix(in srgb,var(--glow) 16%,var(--surface));color:var(--ink);border-color:var(--glow); }
+.owner-section h3 { display:flex;align-items:center;gap:6px; }
+.solf-mode-picker button:disabled { opacity:.45;cursor:not-allowed; }

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowUp, Check, ChevronDown, Clock, Gamepad2, Heart, Mail, Reply, ShieldAlert, SkipForward, SmilePlus, Sparkles, UserRound, Volume2, VolumeX, X } from "lucide-react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { supabase } from "@/lib/duo-supabase";
-import { REACTIONS, chatDistance, nicknameLabel, type Reaction } from "@/lib/duo-upgrades";
+import { COUNTRY_LABELS, REACTIONS, chatDistance, nicknameLabel, type Reaction } from "@/lib/duo-upgrades";
 import { distanceKm, type DuoChat, type DuoMessage } from "@/lib/duo";
 import { gentleNotification } from "@/lib/notify";
 import { isMuted, playTick, playWin, setMuted } from "@/lib/duo-sound";
@@ -40,6 +40,7 @@ export function DuoChatRoom({ initialChat, userId, onNext, onExit }: {
   const [pickerFor, setPickerFor] = useState<string | null>(null);
   const [peerTyping, setPeerTyping] = useState(false);
   const [peerAway, setPeerAway] = useState(false);
+  const [peerPresent, setPeerPresent] = useState(false);
   const [muted, setMutedState] = useState(false);
   const [rejoin, setRejoin] = useState(0);
   const [envelopeMode, setEnvelopeMode] = useState(false);
@@ -62,6 +63,23 @@ export function DuoChatRoom({ initialChat, userId, onNext, onExit }: {
   const peerId = initialChat.user_one === userId ? initialChat.user_two : initialChat.user_one;
 
   useEffect(() => setChat(initialChat), [initialChat]);
+  useEffect(() => {
+    if (chat.ended_at) return;
+    let active = true; let running = false;
+    async function beat() {
+      if (running || !active) return; running = true;
+      try {
+        const { data } = await supabase.rpc("duo_heartbeat", { p_chat_id: chat.id });
+        const row = Array.isArray(data) ? data[0] : data;
+        if (active && row) setChat(row as DuoChat);
+      } finally { running = false; }
+    }
+    void beat();
+    const interval = window.setInterval(() => void beat(), 8000);
+    const onVisible = () => { if (!document.hidden) void beat(); };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => { active = false; window.clearInterval(interval); document.removeEventListener("visibilitychange", onVisible); };
+  }, [chat.id, chat.ended_at]);
 
   // One door for every message, whichever way it arrives (typed here, live broadcast, database event):
   // it is shown once, and a game or a sound it triggers happens once.
@@ -155,6 +173,7 @@ export function DuoChatRoom({ initialChat, userId, onNext, onExit }: {
     const peerHere = () => Object.keys(channel.presenceState()).some((key) => key !== userId);
     channel
       .on("presence", { event: "sync" }, () => {
+        setPeerPresent(peerHere());
         if (peerHere()) { peerJoined.current = true; clearLeave(); setPeerAway(false); return; }
         if (!peerJoined.current || ended || leaveTimer.current) return;
         setPeerAway(true);
@@ -225,7 +244,10 @@ export function DuoChatRoom({ initialChat, userId, onNext, onExit }: {
   useEffect(() => { if (peerTyping && atBottom.current) toBottom(); }, [peerTyping, toBottom]);
 
   const isFirst = chat.user_one === userId;
-  const peerName = nicknameLabel(isFirst ? chat.nickname_two : chat.nickname_one);
+  const nickname = nicknameLabel(isFirst ? chat.nickname_two : chat.nickname_one);
+  const countryCode = isFirst ? chat.country_two : chat.country_one;
+  const country = countryCode ? COUNTRY_LABELS[countryCode] : undefined;
+  const peerName = country || (nickname === "متصل مجهول" ? "دولة غير متاحة" : nickname);
   const distance = chatDistance(chat.lat_one, chat.lng_one, chat.lat_two, chat.lng_two, distanceKm);
   const totalWins = wins + localWins;
   // What became of each game invite: accepted, or declined (and by whom).
@@ -370,13 +392,12 @@ export function DuoChatRoom({ initialChat, userId, onNext, onExit }: {
     await supabase.rpc("duo_like_chat", { p_chat_id: chat.id });
   }
 
-  const status = chat.ended_at ? (reported ? "تم البلاغ والحظر." : "انتهت المحادثة.") : peerTyping ? "يكتب الآن..." : peerAway ? "غاب لحظة… ننتظره" : "متصل الآن";
+  const status = chat.ended_at ? (reported ? "تم البلاغ والحظر." : "انتهت المحادثة.") : peerTyping ? "يكتب الآن..." : peerAway ? "غاب لحظة… ننتظره" : peerPresent ? "متصل الآن" : "بانتظار الاتصال";
   return <section className="chat-shell" aria-label="محادثة سولف">
     <header className="chat-header">
       <div className="peer-profile"><span className="peer-avatar" aria-hidden="true"><UserRound size={19} strokeWidth={1.7} /></span><div className="peer-info">
-        <span className="peer-name">{peerName}</span>
-        <strong className={`peer-status ${chat.ended_at ? "is-ended" : peerTyping ? "is-typing" : peerAway ? "is-away" : ""}`} role="status"><i aria-hidden="true" />{status}</strong>
-        <span className="peer-distance">{distance === null ? "المسافة غير متاحة" : distance < 1 ? "أقل من 1 كم" : `حوالي ${distance} كم`}</span>
+        <span className="peer-name" title={country ? `دولة الاتصال الخليجية: ${country}${nickname !== "متصل مجهول" ? ` — ${nickname}` : ""}` : peerName}>{peerName}</span>
+        <div className="peer-meta-line"><strong className={`peer-status ${chat.ended_at ? "is-ended" : peerTyping ? "is-typing" : peerAway || !peerPresent ? "is-away" : ""}`} role="status"><i aria-hidden="true" />{status}</strong>{distance !== null && !chat.ended_at && !peerTyping && <span className="peer-distance">{distance < 1 ? "< 1 كم" : `~${distance} كم`}</span>}</div>
       </div></div>
       <div className="chat-actions">
         <button disabled={busy} aria-label="التالي" title="التالي" onClick={() => void nextChat()}><SkipForward size={17} /></button>

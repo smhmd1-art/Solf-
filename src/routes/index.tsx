@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, Check, CloudOff, FileText, Gamepad2, Globe, Mail, Megaphone, Wrench, Lightbulb, LockKeyhole, LoaderCircle, MessageCircle, Moon, ShieldCheck, Sparkles, Sun, X } from "lucide-react";
+import { ArrowLeft, Check, CloudOff, FileText, Gamepad2, Globe, Mail, Megaphone, Wrench, Lightbulb, LockKeyhole, LoaderCircle, MessageCircle, Users, Moon, ShieldCheck, Sparkles, Sun, X } from "lucide-react";
 import * as Dialog from "@radix-ui/react-dialog";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { supabase, requireAnonymousUser } from "@/lib/duo-supabase";
@@ -8,6 +8,7 @@ import { DUO_CITIES, type DuoChat, type DuoCity } from "@/lib/duo";
 import { duoOwnerLogin, duoOwnerLogout, joinDuoQueue } from "@/lib/duo-api";
 import { gentleNotification } from "@/lib/notify";
 import { DuoChatRoom } from "@/components/DuoChatRoom";
+import { DuoGroupRoom } from "@/components/DuoGroupRoom";
 import { DuoPostalEnvelope } from "@/components/DuoPostalEnvelope";
 import { DuoOwnerPanel } from "@/components/DuoOwnerPanel";
 import { PREFERENCE_OPTIONS, SUGGESTION_MAX, type DuoSettings, type MatchPreference } from "@/lib/duo-upgrades";
@@ -15,7 +16,7 @@ import { PREFERENCE_OPTIONS, SUGGESTION_MAX, type DuoSettings, type MatchPrefere
 export const Route = createFileRoute("/")({
   head: () => ({ meta: [
     { title: "سولف — محادثة مجهولة" },
-    { name: "description", content: "سولف، مساحة بسيطة للدردشة المجهولة بين شخصين في دول الخليج." },
+    { name: "description", content: "سولف، مساحة للدردشة المجهولة الثنائية والرباعية في دول الخليج." },
     { property: "og:title", content: "سولف — محادثة مجهولة" },
     { property: "og:description", content: "سولف مع شخص من الخليج، بدون اسم ولا حساب." },
     { property: "og:type", content: "website" },
@@ -24,7 +25,7 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-type View = "landing" | "searching" | "chat" | "blocked" | "error" | "maintenance";
+type View = "landing" | "searching" | "chat" | "group" | "blocked" | "error" | "maintenance";
 type Modal = "owner" | "privacy" | "terms" | "setup" | "suggest" | null;
 type OwnerStatus = "idle" | "checking" | "denied" | "verified" | "unavailable";
 type SuggestStatus = "idle" | "sending" | "sent" | "failed";
@@ -43,8 +44,8 @@ type Wave = (typeof WAVE_OPTIONS)[number]["id"];
 type LegalPoint = { title: string; text: string };
 const PRIVACY_POINTS: LegalPoint[] = [
   { title: "بدون حساب", text: "هويتك مجهولة تماماً: بدون بريد، بدون رقم، بدون تسجيل." },
-  { title: "رسائل مؤقتة", text: "تُحذف الرسائل نهائياً فور انتهاء المحادثة، ولا أحد يقدر يرجع لها." },
-  { title: "موقع تقريبي فقط", text: "نستخدمه لحساب المسافة بينكم، ولا تظهر إحداثياتك لأحد." },
+  { title: "رسائل مؤقتة", text: "الرسائل مؤقتة وتُحذف عند إغلاق المحادثة من الخادم." },
+  { title: "موقع تقريبي فقط", text: "تظهر دولة اتصالك الخليجية (أو آخر دولة خليجية تحققت منها جلستك أثناء السفر)، والمسافة التقريبية إذا كانت متاحة. لا نطلب عنوانك أو جنسيتك." },
   { title: "اسمك اختيارك", text: "الاسم المستعار اختياري، ويظهر للطرف الآخر خلال المحادثة فقط." },
   { title: "داخل الخليج", text: "سولف يتيح بدء الاستخدام داخل الخليج. يُحفظ إذن مجهول مرتبط بجلستك لتقدر تكمل استخدامه أثناء السفر، دون حفظ عنوانك أو طلب هويتك." },
 ];
@@ -83,6 +84,7 @@ function Index() {
   const [onlineCount, setOnlineCount] = useState(0);
   const [chattingCount, setChattingCount] = useState(0);
   const [nickname, setNickname] = useState("");
+  const [mode, setMode] = useState<"duo" | "group">("duo");
   const [preference, setPreference] = useState<MatchPreference>("all");
   const [settings, setSettings] = useState<DuoSettings>({ announcement: "", maintenance: false });
   const [suggestion, setSuggestion] = useState("");
@@ -120,7 +122,7 @@ function Index() {
     };
   }, [colorsOpen]);
 
-  useEffect(() => { if (view === "chat" || view === "searching") setColorsOpen(false); }, [view]);
+  useEffect(() => { if (view === "chat" || view === "group" || view === "searching") setColorsOpen(false); }, [view]);
 
   function chooseWave(next: Wave) {
     setColorsOpen(false);
@@ -191,7 +193,7 @@ function Index() {
     let active = true;
     let settingsChannel: RealtimeChannel | null = null;
     async function loadSettings() {
-      const { data } = await supabase.from("duo_settings").select("announcement,maintenance").eq("id", 1).maybeSingle();
+      const { data } = await supabase.from("duo_settings").select("announcement,maintenance,group_enabled").eq("id", 1).maybeSingle();
       if (active && data) setSettings(data as DuoSettings);
     }
     async function connectPresence() {
@@ -236,7 +238,7 @@ function Index() {
 
   async function openChat(chatId: string) {
     const { data, error } = await supabase.from("duo_chats").select("*").eq("id", chatId).single();
-    if (error || !data) { setView("error"); return; }
+    if (error || !data || data.ended_at) { setView("error"); return; }
     if (matchChannel.current) { void supabase.removeChannel(matchChannel.current); matchChannel.current = null; }
     setChat(data as DuoChat);
     setView("chat");
@@ -251,6 +253,7 @@ function Index() {
 
   async function beginChat() {
     if (settings.maintenance) { setChat(null); setView("maintenance"); return; }
+    if (mode === "group") { if (settings.group_enabled === false) { setMode("duo"); setView("landing"); return; } setView("group"); return; }
     setView("searching");
     try {
       const user = await requireAnonymousUser();
@@ -325,6 +328,7 @@ function Index() {
   }
 
   function ownerLogout() {
+    setOwnerCity(null);
     void duoOwnerLogout();
     setOwnerToken("");
     setOwnerStatus("idle");
@@ -347,13 +351,13 @@ function Index() {
 
   function openSuggest() { setSuggestStatus("idle"); setModal("suggest"); }
 
-  const landingVisible = view !== "chat";
+  const landingVisible = view !== "chat" && view !== "group";
   const ownerOpen = modal === "owner" && ownerStatus === "verified" && Boolean(ownerToken);
   return (
-    <div className={`duo-app ${dark ? "dark" : ""} ${view === "chat" ? "is-chat-view" : ""}`} dir="rtl" data-ready={ready} data-wave={wave}>
+    <div className={`duo-app ${dark ? "dark" : ""} ${view === "chat" || view === "group" ? "is-chat-view" : ""}`} dir="rtl" data-ready={ready} data-wave={wave}>
       <div className="ambient ambient-one" aria-hidden="true" /><div className="ambient ambient-two" aria-hidden="true" /><div className="ambient ambient-three" aria-hidden="true" />
       {settings.announcement && <div className="duo-banner" role="status"><Megaphone size={15} aria-hidden="true" /><span>{settings.announcement}</span></div>}
-      {view !== "chat" && view !== "searching" && <header className="duo-header">
+      {view !== "chat" && view !== "group" && view !== "searching" && <header className="duo-header">
         <button className="header-wordmark" aria-label="سولف" onClick={tapLogo}><span className="wordmark-text">سولف</span><span className="brand-dot" /></button>
         <div className="header-controls menu-pill" ref={colorMenuRef}>
           <div className={`solf-color-stack ${colorsOpen ? "is-open" : ""}`}>
@@ -369,7 +373,7 @@ function Index() {
         </div>
       </header>}
 
-      {view === "chat" && chat ? <main className="chat-main"><DuoChatRoom key={chat.id} initialChat={chat} userId={userId} onNext={beginChat} onExit={leaveChat} /></main> : <main className={`landing ${view === "landing" ? "home-landing" : view === "searching" ? "no-header" : ""}`}>
+      {view === "group" ? <main className="chat-main"><DuoGroupRoom nickname={nickname} onExit={leaveChat} onPresence={(chatting) => { if (presenceChannel.current) void presenceChannel.current.track({ chatting }); }} /></main> : view === "chat" && chat ? <main className="chat-main"><DuoChatRoom key={chat.id} initialChat={chat} userId={userId} onNext={beginChat} onExit={leaveChat} /></main> : <main className={`landing ${view === "landing" ? "home-landing" : view === "searching" ? "no-header" : ""}`}>
         <div className="orbit orbit-one" aria-hidden="true" /><div className="orbit orbit-two" aria-hidden="true" /><div className="orbit-point point-one" aria-hidden="true" /><div className="orbit-point point-two" aria-hidden="true" />
         <section className={`landing-card ${view !== "landing" ? "status-card" : ""}`} aria-label="ابدأ مع سولف">
           <div className="brand-area"><div className="chat-mark" aria-hidden="true"><span /><span /></div><h1><button onClick={tapLogo} aria-label="شعار سولف">سولف</button></h1></div>
@@ -383,8 +387,7 @@ function Index() {
           {view === "landing" && <>
             <p className="home-intro">سوالف وألعاب وتحديات مع ناس من الخليج.</p>
             <div className="card-divider" />
-            {ownerCity && <div className="owner-location"><LockKeyhole size={13} /> موقع المالك التقريبي: {ownerCity.name}<button onClick={() => setOwnerCity(null)} aria-label="إزالة موقع المالك"><X size={13} /></button></div>}
-            <button className="start-button" onClick={openSetup}><MessageCircle size={21} strokeWidth={1.7} /><span>ابدأ الدردشة</span><ArrowLeft size={20} strokeWidth={1.8} /></button>
+            <div className="solf-mode-picker" role="group" aria-label="نوع المحادثة"><button type="button" aria-pressed={mode === "duo"} onClick={() => setMode("duo")}><MessageCircle size={18}/><span>ثنائية</span></button><button type="button" aria-pressed={mode === "group"} disabled={settings.group_enabled === false} onClick={() => setMode("group")}><Users size={18}/><span>{settings.group_enabled === false ? "رباعية (متوقفة)" : "رباعية"}</span></button></div><button className="start-button" onClick={openSetup}>{mode === "group" ? <Users size={21} strokeWidth={1.7}/> : <MessageCircle size={21} strokeWidth={1.7}/>}<span>{mode === "group" ? "ابدأ الرباعية" : "ابدأ الدردشة"}</span><ArrowLeft size={20} strokeWidth={1.8} /></button>
           </>}
         </section>
         {view === "landing" && <HomeFeatures />}
@@ -413,29 +416,30 @@ function Index() {
           {(modal === "privacy" || modal === "terms") && <>
             <div className="dialog-symbol">{modal === "privacy" ? <ShieldCheck size={24} /> : <FileText size={24} />}</div>
             <Dialog.Title className="dialog-title">{modal === "privacy" ? "الخصوصية" : "السياسة"}</Dialog.Title>
-            <Dialog.Description className="dialog-description">{modal === "privacy" ? "محادثة مجهولة ومؤقتة بين شخصين في الخليج." : "سولف مساحة محترمة للمحادثة المجهولة في الخليج."}</Dialog.Description>
+            <Dialog.Description className="dialog-description">{modal === "privacy" ? "محادثات مجهولة ومؤقتة في الخليج." : "سولف مساحة محترمة للمحادثة المجهولة في الخليج."}</Dialog.Description>
             <ol className="legal-list">{(modal === "privacy" ? PRIVACY_POINTS : TERMS_POINTS).map((point, index) => <li key={point.title}><span aria-hidden="true">{index + 1}</span><div><strong>{point.title}</strong><p>{point.text}</p></div></li>)}</ol>
             <button className="dialog-button" onClick={() => setModal(null)}>فهمت</button>
           </>}
           {modal === "setup" && <>
             <div className="dialog-symbol"><Sparkles size={24} /></div>
             <Dialog.Title className="dialog-title">قبل ما نبدأ</Dialog.Title>
-            <Dialog.Description className="dialog-description">اختياران سريعان، وتقدر تتخطاهم.</Dialog.Description>
+            <Dialog.Description className="dialog-description">اختيارات سريعة وتقدر تتخطاها.</Dialog.Description>
             <form className="setup-form" onSubmit={(event) => { event.preventDefault(); setModal(null); void beginChat(); }}>
               <label className="field-label" htmlFor="duo-nickname">تحب تحط اسمك؟ (اختياري)</label>
               <input id="duo-nickname" className="glass-input" maxLength={20} autoComplete="off" placeholder="متصل مجهول" value={nickname} onChange={(event) => setNickname(event.target.value)} />
-              <span className="field-label" id="duo-preference-label">مع من تحب تتكلم؟</span>
+              {mode === "duo" && <><span className="field-label" id="duo-preference-label">مع من تحب تتكلم؟</span>
               <div className="preference-pills" role="group" aria-labelledby="duo-preference-label">
                 {PREFERENCE_OPTIONS.map((option) => <button key={option.id} type="button" className={preference === option.id ? "selected" : ""} aria-pressed={preference === option.id} onClick={() => setPreference(option.id)}>{option.label}</button>)}
               </div>
+              </>}
               <button type="submit" className="dialog-button">يلا نبدأ</button>
             </form>
           </>}
           {modal === "suggest" && <>
             <div className="dialog-symbol"><Lightbulb size={24} /></div>
             <Dialog.Title className="dialog-title">اقتراحات</Dialog.Title>
-            <Dialog.Description className="dialog-description">عندك فكرة تحلّي سولف؟ اكتبها وتوصل للمؤسس مباشرة.</Dialog.Description>
-            {suggestStatus === "sent" ? <p className="suggest-thanks" role="status">شكراً! وصل اقتراحك لمؤسس سولف</p> : <form className="setup-form" onSubmit={(event) => void submitSuggestion(event)}>
+            <Dialog.Description className="dialog-description">عندك فكرة تحلّي سولف؟ اكتب اقتراحك هنا.</Dialog.Description>
+            {suggestStatus === "sent" ? <p className="suggest-thanks" role="status">شكراً! وصل اقتراحك.</p> : <form className="setup-form" onSubmit={(event) => void submitSuggestion(event)}>
               <textarea className="glass-input glass-textarea" aria-label="اقتراحك" placeholder="اكتب اقتراحك هنا…" maxLength={SUGGESTION_MAX} value={suggestion} onChange={(event) => setSuggestion(event.target.value)} />
               <div className="field-foot"><small>{suggestion.length}/{SUGGESTION_MAX}</small></div>
               {suggestStatus === "failed" && <p className="owner-notice" role="alert">تعذر إرسال الاقتراح. حاول مرة ثانية.</p>}

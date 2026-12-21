@@ -28,6 +28,8 @@ export type DuoChat = {
   ended_at: string | null;
   like_one: boolean;
   like_two: boolean;
+  country_one?: string | null;
+  country_two?: string | null;
   nickname_one?: string | null;
   nickname_two?: string | null;
   continued_one?: boolean;

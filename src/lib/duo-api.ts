@@ -42,7 +42,7 @@ export async function duoOwnerLogout() {
   await supabase.rpc("duo_owner_logout");
 }
 
-export type OwnerActionName = "read" | "announcement" | "maintenance" | "hide_envelope" | "delete_suggestion";
+export type OwnerActionName = "read" | "announcement" | "maintenance" | "hide_envelope" | "delete_suggestion" | "resolve_report" | "reopen_report" | "group_enabled" | "cleanup";
 
 export async function duoOwnerAction(action: OwnerActionName, value = ""): Promise<OwnerSnapshot | null> {
   const { data, error } = await supabase.rpc("duo_owner_action", { p_action: action, p_value: value });
