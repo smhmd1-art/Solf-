@@ -143,6 +143,7 @@ function Index() {
     let lastTop = -1;
     let tallest = 0;
     let width = 0;
+    let keyboardOpen = false;
     // Once per frame, and only when the height really changed, so typing never stutters.
     const apply = () => {
       frame = 0;
@@ -153,11 +154,14 @@ function Index() {
       if (top !== lastTop) { lastTop = top; document.documentElement.style.setProperty("--app-top", `${top}px`); }
       // Leave browser chrome resizing alone; only follow the visual viewport during keyboard use.
       // Keyboard counts as open when the visible area is clearly shorter than the tallest seen at this width.
-      if (Math.round(viewport.width) !== width) { width = Math.round(viewport.width); tallest = 0; }
+      if (Math.round(viewport.width) !== width) { width = Math.round(viewport.width); tallest = 0; keyboardOpen = false; }
       tallest = Math.max(tallest, height);
       const focused = document.activeElement;
       const editing = focused instanceof HTMLElement && (focused.matches("input, textarea, [contenteditable=true]") || focused.isContentEditable);
-      document.documentElement.classList.toggle("kb-open", editing && tallest - height > 120);
+      // Blur can occur before Safari finishes hiding the keyboard. Keep the same sizing mode until the viewport actually recovers.
+      const deficit = tallest - height;
+      keyboardOpen = keyboardOpen ? deficit > 75 : editing && deficit > 120;
+      document.documentElement.classList.toggle("kb-open", keyboardOpen);
     };
     const sync = () => { if (!frame) frame = window.requestAnimationFrame(apply); };
     // iPhone ignores the no-zoom page setting for pinch: stop the gesture so the chat never gets stuck zoomed in.
@@ -345,7 +349,7 @@ function Index() {
   const landingVisible = view !== "chat";
   const ownerOpen = modal === "owner" && ownerStatus === "verified" && Boolean(ownerToken);
   return (
-    <div className={`duo-app ${dark ? "dark" : ""}`} dir="rtl" data-ready={ready} data-wave={wave}>
+    <div className={`duo-app ${dark ? "dark" : ""} ${view === "chat" ? "is-chat-view" : ""}`} dir="rtl" data-ready={ready} data-wave={wave}>
       <div className="ambient ambient-one" aria-hidden="true" /><div className="ambient ambient-two" aria-hidden="true" /><div className="ambient ambient-three" aria-hidden="true" />
       {settings.announcement && <div className="duo-banner" role="status"><Megaphone size={15} aria-hidden="true" /><span>{settings.announcement}</span></div>}
       {view !== "chat" && view !== "searching" && <header className="duo-header">

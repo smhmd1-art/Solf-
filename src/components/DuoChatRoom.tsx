@@ -48,6 +48,7 @@ export function DuoChatRoom({ initialChat, userId, onNext, onExit }: {
   const [unread, setUnread] = useState(0);
   const messagesRef = useRef<HTMLDivElement>(null);
   const atBottom = useRef(true);
+  const listHeight = useRef(0);
   const seen = useRef(new Set<string>());
   const lastSent = useRef({ body: "", at: 0 });
   const inputRef = useRef<HTMLInputElement>(null);
@@ -84,8 +85,8 @@ export function DuoChatRoom({ initialChat, userId, onNext, onExit }: {
 
   const toBottom = useCallback(() => {
     const box = messagesRef.current;
-    if (box) box.scrollTop = box.scrollHeight;
     atBottom.current = true;
+    if (box) { listHeight.current = box.clientHeight; box.scrollTop = box.scrollHeight; }
     setUnread(0);
   }, []);
 
@@ -99,9 +100,13 @@ export function DuoChatRoom({ initialChat, userId, onNext, onExit }: {
       else if (hiddenAt && Date.now() - hiddenAt > 4000) { hiddenAt = 0; setRejoin((count) => count + 1); }
     };
     document.addEventListener("visibilitychange", onVisibility);
-    // When the keyboard opens the list gets shorter: keep the newest message in view.
+    // Keep the last message anchored during every frame of keyboard opening AND closing.
     const box = messagesRef.current;
-    const observer = box && "ResizeObserver" in window ? new ResizeObserver(() => { if (atBottom.current) box.scrollTop = box.scrollHeight; }) : null;
+    if (box) listHeight.current = box.clientHeight;
+    const observer = box && "ResizeObserver" in window ? new ResizeObserver(() => {
+      listHeight.current = box.clientHeight;
+      if (atBottom.current) box.scrollTop = Math.max(0, box.scrollHeight - box.clientHeight);
+    }) : null;
     if (box && observer) observer.observe(box);
     return () => {
       observer?.disconnect();
@@ -385,7 +390,7 @@ export function DuoChatRoom({ initialChat, userId, onNext, onExit }: {
       <div className="ended-actions"><button onClick={() => void nextChat()}>شخص جديد <ArrowLeft size={17} /></button><button onClick={onExit}>العودة للرئيسية</button></div>
     </div>}
 
-    <div className="messages" ref={messagesRef} aria-live="polite" onScroll={(event) => { const box = event.currentTarget; atBottom.current = box.scrollHeight - box.scrollTop - box.clientHeight < 80; if (atBottom.current && unread) setUnread(0); }} onClick={() => { if (longPressed.current) { longPressed.current = false; return; } if (pickerFor) setPickerFor(null); }}>
+    <div className="messages" ref={messagesRef} aria-live="polite" onScroll={(event) => { const box = event.currentTarget; if (box.clientHeight !== listHeight.current) return; atBottom.current = box.scrollHeight - box.scrollTop - box.clientHeight < 80; if (atBottom.current && unread) setUnread(0); }} onClick={() => { if (longPressed.current) { longPressed.current = false; return; } if (pickerFor) setPickerFor(null); }}>
       {messages.map((message, index) => {
         const own = message.sender_id === userId;
         const before = messages[index - 1];
@@ -431,7 +436,7 @@ export function DuoChatRoom({ initialChat, userId, onNext, onExit }: {
         <button type="button" className={`games-button ${gamesOpen ? "active" : ""}`} aria-label="ألعاب وتحديات" aria-expanded={gamesOpen} onClick={() => { inputRef.current?.blur(); setGamesOpen(true); }}><Gamepad2 size={20} /></button>
         <button type="button" className={`envelope-toggle ${envelopeMode ? "active" : ""}`} aria-label="إرسال كظرف بريدي" aria-pressed={envelopeMode} onPointerDown={(event) => event.preventDefault()} onClick={() => setEnvelopeMode(!envelopeMode)}><Mail size={19} /></button>
         <button type="button" className="games-button salfa-button" aria-label="افتح سالفة" title="افتح سالفة" onPointerDown={(event) => event.preventDefault()} onClick={openSalfa}><Sparkles size={18} /></button>
-        <input ref={inputRef} value={text} maxLength={1000} onChange={(event) => changeText(event.target.value)} placeholder={envelopeMode ? "اكتب رسالتك داخل الظرف..." : "اكتب رسالة…"} aria-label="نص الرسالة" autoComplete="off" enterKeyHint="send" onFocus={() => { if (atBottom.current) window.setTimeout(toBottom, 320); }} />
+        <input ref={inputRef} value={text} maxLength={1000} onChange={(event) => changeText(event.target.value)} placeholder={envelopeMode ? "اكتب رسالتك داخل الظرف..." : "اكتب رسالة…"} aria-label="نص الرسالة" autoComplete="off" enterKeyHint="send" />
         <button className="send-button" disabled={!text.trim()} aria-label="إرسال" onPointerDown={(event) => event.preventDefault()}><ArrowUp size={20} strokeWidth={2.4} /></button>
       </form>
     </div>}

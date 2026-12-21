@@ -1597,3 +1597,21 @@ html.dark, html.dark body { background-color: #1C2029; color-scheme: dark; }
   html.kb-open .duo-app { top: var(--app-top, 0px) !important; height: var(--app-height, 100dvh) !important; bottom: auto !important; }
   .home-landing { overscroll-behavior-y: contain; }
 }
+
+/* Safari chat: do not swap between different viewport units during keyboard transitions. */
+@media (max-width: 767px) {
+  html:not(.kb-open) .duo-app.is-chat-view,
+  html.kb-open .duo-app.is-chat-view {
+    top: var(--app-top, 0px) !important;
+    bottom: auto !important;
+    height: var(--app-height, 100dvh) !important;
+    min-height: 0 !important;
+  }
+  .duo-app.is-chat-view .messages {
+    min-height: 0;
+    scroll-behavior: auto;
+    overflow-anchor: none;
+  }
+  .duo-app.is-chat-view .chat-header,
+  .duo-app.is-chat-view .composer-area { flex-shrink: 0; }
+}
