@@ -66,3 +66,8 @@ Use `bun install --frozen-lockfile` with the committed lockfile; `npm install` i
 - Treat chat content and user-supplied input as untrusted. Keep enforcement in database authorization and appropriate row-level security; client visibility is not an access-control boundary. Never log private messages, precise location, session tokens or credentials.
 - Use a separate Supabase project for integration tests. Do not execute database changes on the live project without maintainer approval. Capture and review schema changes before deployment.
 - Use focused commits and describe meaningful changes and actual verification results. Keep the published repository URL and default branch stable.
+
+## Persistent Solf rooms
+- `db/solf-persistent-rooms.sql` adds isolated, server-authorized groups; apply once after the existing Gulf-access migration. Keep legacy Duo identifiers for compatibility.
+- `src/lib/solf-rooms.ts` is the persistent room RPC boundary. Never expose auth IDs or store raw codes in the database. The browser stores invite codes only for creators; group memberships are server-verified. Preserve RTL and existing theme tokens.
+- Private and friends rooms have no fixed member cap; messages retain the latest 100 per room. Test with `bun run test` and `bun run build` before merging.

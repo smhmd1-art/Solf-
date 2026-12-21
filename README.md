@@ -75,3 +75,6 @@ Keep Arabic copy natural, preserve RTL and mobile accessibility, and use fiction
 ## License
 
 [MIT](LICENSE).
+
+## Persistent rooms / القروبات الدائمة
+Public interest rooms and invite-only friends/private rooms use anonymous Supabase sessions. Creators can choose a shared icebreaker, pin an envelope, and remove disruptive members. Groups retain only their latest 100 messages. The invite code is stored as a hash on the server; do not share private invitations publicly. Apply `db/solf-persistent-rooms.sql` after the Gulf access migration.

@@ -8,6 +8,8 @@ import { DUO_CITIES, type DuoChat, type DuoCity } from "@/lib/duo";
 import { duoOwnerLogin, duoOwnerLogout, joinDuoQueue } from "@/lib/duo-api";
 import { gentleNotification } from "@/lib/notify";
 import { DuoChatRoom } from "@/components/DuoChatRoom";
+import { SolfRooms, SolfStarLink } from "@/components/SolfRooms";
+import { inviteCode } from "@/lib/solf-rooms";
 import { DuoGroupRoom } from "@/components/DuoGroupRoom";
 import { DuoPostalEnvelope } from "@/components/DuoPostalEnvelope";
 import { DuoOwnerPanel } from "@/components/DuoOwnerPanel";
@@ -16,7 +18,7 @@ import { PREFERENCE_OPTIONS, SUGGESTION_MAX, type DuoSettings, type MatchPrefere
 export const Route = createFileRoute("/")({
   head: () => ({ meta: [
     { title: "سولف — محادثة مجهولة" },
-    { name: "description", content: "سولف، مساحة للدردشة المجهولة الثنائية والرباعية في دول الخليج." },
+    { name: "description", content: "سولف، مساحة للدردشة المجهولة والألعاب والقروبات في دول الخليج." },
     { property: "og:title", content: "سولف — محادثة مجهولة" },
     { property: "og:description", content: "سولف مع شخص من الخليج، بدون اسم ولا حساب." },
     { property: "og:type", content: "website" },
@@ -25,7 +27,7 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-type View = "landing" | "searching" | "chat" | "group" | "blocked" | "error" | "maintenance";
+type View = "rooms" | "landing" | "searching" | "chat" | "group" | "blocked" | "error" | "maintenance";
 type Modal = "owner" | "privacy" | "terms" | "setup" | "suggest" | null;
 type OwnerStatus = "idle" | "checking" | "denied" | "verified" | "unavailable";
 type SuggestStatus = "idle" | "sending" | "sent" | "failed";
@@ -44,9 +46,9 @@ type Wave = (typeof WAVE_OPTIONS)[number]["id"];
 type LegalPoint = { title: string; text: string };
 const PRIVACY_POINTS: LegalPoint[] = [
   { title: "بدون حساب", text: "هويتك مجهولة تماماً: بدون بريد، بدون رقم، بدون تسجيل." },
-  { title: "رسائل مؤقتة", text: "الرسائل مؤقتة وتُحذف عند إغلاق المحادثة من الخادم." },
+  { title: "رسائل مؤقتة", text: "رسائل المطابقة العشوائية مؤقتة. القروبات تحفظ آخر 100 رسالة لكل غرفة، وتبقى عضويتك مرتبطة بجلستك المجهولة حتى بعد إغلاق الصفحة." },
   { title: "موقع تقريبي فقط", text: "تظهر دولة اتصالك الخليجية (أو آخر دولة خليجية تحققت منها جلستك أثناء السفر)، والمسافة التقريبية إذا كانت متاحة. لا نطلب عنوانك أو جنسيتك." },
-  { title: "اسمك اختيارك", text: "الاسم المستعار اختياري، ويظهر للطرف الآخر خلال المحادثة فقط." },
+  { title: "اسمك اختيارك", text: "الاسم المستعار اختياري في المطابقة العشوائية، ومطلوب في القروبات ويظهر لأعضائها." },
   { title: "داخل الخليج", text: "سولف يتيح بدء الاستخدام داخل الخليج. يُحفظ إذن مجهول مرتبط بجلستك لتقدر تكمل استخدامه أثناء السفر، دون حفظ عنوانك أو طلب هويتك." },
 ];
 const TERMS_POINTS: LegalPoint[] = [
@@ -73,6 +75,8 @@ function Index() {
   const [ready, setReady] = useState(false);
   const [wave, setWave] = useState<Wave>("sky");
   const [view, setView] = useState<View>("landing");
+  const [roomInvite,setRoomInvite] = useState("");
+  useEffect(() => { const code = inviteCode(window.location.hash); if(code){setRoomInvite(code);setView("rooms");window.history.replaceState(window.history.state,"",window.location.pathname+window.location.search);} }, []);
   const [modal, setModal] = useState<Modal>(null);
   const [ownerStatus, setOwnerStatus] = useState<OwnerStatus>("idle");
   const [ownerToken, setOwnerToken] = useState("");
@@ -353,10 +357,11 @@ function Index() {
 
   function openSuggest() { setSuggestStatus("idle"); setModal("suggest"); }
 
-  const landingVisible = view !== "chat" && view !== "group";
+  const landingVisible = view !== "chat" && view !== "group" && view !== "rooms";
   const groupSize = mode === "trio" ? 3 : 4;
   const legalFooter = () => <footer className="legal-bar" aria-label="معلومات سولف">
     <nav className="legal-links" aria-label="روابط سولف"><button onClick={() => setModal("privacy")}><ShieldCheck size={14} aria-hidden="true" />الخصوصية</button><button onClick={() => setModal("terms")}><FileText size={14} aria-hidden="true" />السياسة</button><button onClick={() => openSuggest()}><Lightbulb size={14} aria-hidden="true" />اقتراحات</button></nav>
+    <SolfStarLink />
   </footer>;
   const searchPage = (options: { title: string; description: string; waiting: boolean; error?: string; cancel: () => void; retry?: () => void }) =>
     <main className="landing no-header">
@@ -376,11 +381,12 @@ function Index() {
     </main>;
   const ownerOpen = modal === "owner" && ownerStatus === "verified" && Boolean(ownerToken);
   return (
-    <div className={`duo-app ${dark ? "dark" : ""} ${view === "chat" || (view === "group" && groupConnected) ? "is-chat-view" : ""}`} dir="rtl" data-ready={ready} data-wave={wave}>
+    <div className={`duo-app ${dark ? "dark" : ""} ${view === "rooms" || view === "chat" || (view === "group" && groupConnected) ? "is-chat-view" : ""}`} dir="rtl" data-ready={ready} data-wave={wave}>
       <div className="ambient ambient-one" aria-hidden="true" /><div className="ambient ambient-two" aria-hidden="true" /><div className="ambient ambient-three" aria-hidden="true" />
       {settings.announcement && <div className="duo-banner" role="status"><Megaphone size={15} aria-hidden="true" /><span>{settings.announcement}</span></div>}
-      {view !== "chat" && view !== "group" && view !== "searching" && <header className="duo-header">
+      {view !== "chat" && view !== "group" && view !== "searching" && view !== "rooms" && <header className="duo-header">
         <button className="header-wordmark" aria-label="سولف" onClick={tapLogo}><span className="wordmark-text">سولف</span><span className="brand-dot" /></button>
+        <button className="solf-groups-tab" type="button" disabled={settings.group_enabled === false || settings.maintenance} onClick={()=>{setRoomInvite("");setView("rooms");}}><Users size={17}/>القروبات</button>
         <div className="header-controls menu-pill" ref={colorMenuRef}>
           <div className={`solf-color-stack ${colorsOpen ? "is-open" : ""}`}>
             <button type="button" className="solf-color-trigger" ref={colorTriggerRef} aria-label="لون سولف" aria-expanded={colorsOpen} aria-controls="solf-color-tray" onClick={() => setColorsOpen((open) => !open)} tabIndex={colorsOpen ? -1 : 0} />
@@ -395,7 +401,7 @@ function Index() {
         </div>
       </header>}
 
-      {view === "group" ? <DuoGroupRoom key={groupSize} size={groupSize} nickname={nickname} renderWaiting={searchPage} onExit={leaveChat} onPresence={(chatting) => { setGroupConnected(chatting); if (presenceChannel.current) void presenceChannel.current.track({ chatting }); }} /> : view === "searching" ? searchPage({title: "جارٍ البحث عن محادثة…", description: "ابقَ هنا، ستبدأ المحادثة فور توفر شخص آخر.", waiting: true, cancel: () => void cancelSearch()}) : view === "chat" && chat ? <main className="chat-main"><DuoChatRoom key={chat.id} initialChat={chat} userId={userId} onNext={beginChat} onExit={leaveChat} /></main> : <main className={`landing ${view === "landing" ? "home-landing" : ""}`}>
+      {view === "rooms" ? <main className="chat-main"><SolfRooms initialInvite={roomInvite} onExit={()=>{setRoomInvite("");setView("landing");}}/></main> : view === "group" ? <DuoGroupRoom key={groupSize} size={groupSize} nickname={nickname} renderWaiting={searchPage} onExit={leaveChat} onPresence={(chatting) => { setGroupConnected(chatting); if (presenceChannel.current) void presenceChannel.current.track({ chatting }); }} /> : view === "searching" ? searchPage({title: "جارٍ البحث عن محادثة…", description: "ابقَ هنا، ستبدأ المحادثة فور توفر شخص آخر.", waiting: true, cancel: () => void cancelSearch()}) : view === "chat" && chat ? <main className="chat-main"><DuoChatRoom key={chat.id} initialChat={chat} userId={userId} onNext={beginChat} onExit={leaveChat} /></main> : <main className={`landing ${view === "landing" ? "home-landing" : ""}`}>
         <div className="orbit orbit-one" aria-hidden="true" /><div className="orbit orbit-two" aria-hidden="true" /><div className="orbit-point point-one" aria-hidden="true" /><div className="orbit-point point-two" aria-hidden="true" />
         <section className={`landing-card ${view !== "landing" ? "status-card" : ""}`} aria-label="ابدأ مع سولف">
           <div className="brand-area"><div className="chat-mark" aria-hidden="true"><span /><span /></div><h1><button onClick={tapLogo} aria-label="شعار سولف">سولف</button></h1></div>
@@ -412,9 +418,7 @@ function Index() {
           </>}
         </section>
         {view === "landing" && <HomeFeatures />}
-        <footer className="legal-bar" aria-label="معلومات سولف">
-          <nav className="legal-links" aria-label="روابط سولف"><button onClick={() => setModal("privacy")}><ShieldCheck size={14} aria-hidden="true" />الخصوصية</button><button onClick={() => setModal("terms")}><FileText size={14} aria-hidden="true" />السياسة</button><button onClick={openSuggest}><Lightbulb size={14} aria-hidden="true" />اقتراحات</button></nav>
-        </footer>
+        {legalFooter()}
       </main>}
 
       <Dialog.Root open={modal !== null} onOpenChange={(open) => { if (!open) setModal(null); }}>
