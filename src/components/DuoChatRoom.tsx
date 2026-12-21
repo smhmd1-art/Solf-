@@ -376,14 +376,14 @@ export function DuoChatRoom({ initialChat, userId, onNext, onExit }: {
       <div className="peer-profile"><span className="peer-avatar" aria-hidden="true"><UserRound size={19} strokeWidth={1.7} /></span><div className="peer-info">
         <span className="peer-name">{peerName}</span>
         <strong className={`peer-status ${chat.ended_at ? "is-ended" : peerTyping ? "is-typing" : peerAway ? "is-away" : ""}`} role="status"><i aria-hidden="true" />{status}</strong>
-        <span className="peer-distance">{distance === null ? "المسافة غير متاحة" : distance < 1 ? "أقل من 1 كم منك" : `يبعد عنك ${distance} كم تقريبًا`}</span>
+        <span className="peer-distance">{distance === null ? "المسافة غير متاحة" : distance < 1 ? "أقل من 1 كم" : `حوالي ${distance} كم`}</span>
       </div></div>
       <div className="chat-actions">
         <button disabled={busy} aria-label="التالي" title="التالي" onClick={() => void nextChat()}><SkipForward size={17} /></button>
         {!chat.ended_at && <button className="report-action" aria-label="تبليغ" title="تبليغ" onClick={() => setConfirmReport(true)}><ShieldAlert size={17} /></button>}
         <button aria-label={muted ? "تشغيل الأصوات" : "كتم الأصوات"} aria-pressed={muted} title={muted ? "تشغيل الأصوات" : "كتم الأصوات"} onClick={toggleMute}>{muted ? <VolumeX size={17} /> : <Volume2 size={17} />}</button>
-        <button className="end-action" aria-label="إنهاء" title="إنهاء" disabled={Boolean(chat.ended_at)} onClick={() => void endChat()}><X size={17} /></button>
-      </div>
+        </div>
+      <button className="chat-end-glass" aria-label="إنهاء" title="إنهاء" disabled={Boolean(chat.ended_at)} onClick={() => void endChat()}><X size={19} strokeWidth={1.8} /></button>
     </header>
 
     {chat.ended_at && <div className="ended-panel">
