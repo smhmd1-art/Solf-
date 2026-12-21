@@ -1821,3 +1821,12 @@ html.dark, html.dark body { background-color: #1C2029; color-scheme: dark; }
 .solf-room-compose {flex:none;padding:4px 10px max(8px,env(safe-area-inset-bottom));}
 .solf-room-compose .envelope-toggle.active {color:var(--glow);background:color-mix(in oklch,var(--glow) 14%,transparent);}
 @media(max-width:480px){.solf-room-lobby{padding-inline:12px;gap:12px;}.solf-room-sheet .games-panel{max-height:90%;}.solf-rooms-head .group-title strong{font-size:14px;}.solf-room-compose{padding-bottom:8px;}}
+
+/* Keep the postal pocket at its real width; its absolutely positioned folds do not size flex children. */
+.solf-room-envelope {width:min(100%,340px);max-width:92%;align-items:stretch;min-width:0;}
+.solf-room-envelope .postal {width:100%;display:block;flex:none;}
+.solf-room-envelope>small,.solf-room-envelope .solf-pin-action {align-self:center;}
+.solf-room-envelope .postal-paper p {overflow-wrap:anywhere;word-break:normal;}
+.solf-room-messages {overscroll-behavior:contain;overflow-anchor:none;scroll-behavior:auto;}
+.solf-room-compose {position:relative;flex:0 0 auto;}
+@media(max-width:767px){.duo-app.is-chat-view .solf-rooms{height:100%;min-height:0;}.duo-app.is-chat-view .solf-room-messages{flex:1 1 0;min-height:0;}.kb-open .solf-room-compose{padding-bottom:5px;}}
