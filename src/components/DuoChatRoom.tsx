@@ -367,7 +367,7 @@ export function DuoChatRoom({ initialChat, userId, onNext, onExit }: {
   }
 
   const status = chat.ended_at ? (reported ? "تم البلاغ والحظر." : "انتهت المحادثة.") : peerTyping ? "يكتب الآن..." : peerAway ? "غاب لحظة… ننتظره" : "متصل الآن";
-  return <section className="chat-shell ichat-chat" aria-label="محادثة دُو">
+  return <section className="chat-shell ichat-chat" aria-label="محادثة سولف">
     <header className="chat-header">
       <div className="ichat-identity">
         <div className="ichat-avatar" aria-hidden="true"><UserRound size={22} strokeWidth={1.7} /></div>

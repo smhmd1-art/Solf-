@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { EyeOff, RefreshCw, Trash2 } from "lucide-react";
 import { duoOwnerAction, type OwnerActionName } from "@/lib/duo-api";
 import { DUO_CITIES, type DuoCity } from "@/lib/duo";
@@ -26,8 +26,13 @@ export function DuoOwnerPanel({ token, onlineCount, chattingCount, selectedCity,
   const [announcement, setAnnouncement] = useState("");
   const [busy, setBusy] = useState(false);
   const [updatedAt, setUpdatedAt] = useState<Date | null>(null);
+  const inFlight = useRef(false);
+  const [refreshing, setRefreshing] = useState(false);
 
   async function run(name: OwnerActionName, value = "") {
+    if (inFlight.current) return;
+    inFlight.current = true;
+    setRefreshing(true);
     if (name !== "read") setBusy(true);
     try {
       const result = await duoOwnerAction(name, value);
@@ -36,14 +41,14 @@ export function DuoOwnerPanel({ token, onlineCount, chattingCount, selectedCity,
       setUpdatedAt(new Date());
       setNotice(name === "read" ? "" : "تم حفظ التغيير.");
     } catch { setNotice("تعذر الاتصال أو انتهت جلسة المالك. أعد الدخول وحاول مجدداً."); }
-    finally { setBusy(false); }
+    finally { setBusy(false); setRefreshing(false); inFlight.current = false; }
   }
 
   useEffect(() => {
     let active = true;
-    const refresh = () => { if (active) void run("read"); };
+    const refresh = () => { if (active && !document.hidden) void run("read"); };
     refresh();
-    const timer = window.setInterval(refresh, 10000);
+    const timer = window.setInterval(refresh, 15000);
     return () => { active = false; window.clearInterval(timer); };
   }, [token]);
 
@@ -53,7 +58,7 @@ export function DuoOwnerPanel({ token, onlineCount, chattingCount, selectedCity,
   return <div className="owner-panel">
     <div className="owner-panel-top">
       <span className="owner-live"><i className={snapshot ? "is-live" : ""} />{updatedAt ? `آخر تحديث ${updatedAt.toLocaleTimeString("ar", { hour: "numeric", minute: "2-digit", second: "2-digit" })}` : "جارٍ التحميل…"}</span>
-      <span className="owner-top-actions"><button className="text-button" aria-label="تحديث الآن" onClick={() => void run("read")}><RefreshCw size={14} /> تحديث</button><button className="text-button" onClick={onLogout}>خروج المالك</button></span>
+      <span className="owner-top-actions"><button className="text-button" disabled={refreshing} aria-label="تحديث الآن" onClick={() => void run("read")}><RefreshCw size={14} /> {refreshing ? "يحدّث…" : "تحديث"}</button><button className="text-button" onClick={onLogout}>خروج المالك</button></span>
     </div>
     <div className="owner-stats">
       <div><strong>{show(onlineCount)}</strong><span>متصل الآن</span></div>
@@ -72,7 +77,7 @@ export function DuoOwnerPanel({ token, onlineCount, chattingCount, selectedCity,
           <div><dt>الإشعار العام</dt><dd>{snapshot?.settings.announcement || "لا يوجد"}</dd></div>
           <div><dt>موقعك للتجربة</dt><dd>{selectedCity ?? "موقعك الحقيقي"}</dd></div>
         </dl>
-        <p className="dialog-note">نصوص المحادثات والألعاب لا تُحفظ ولا تظهر هنا؛ اللوحة تعرض الأعداد والبلاغات فقط. جلسة المالك تنتهي بعد ساعة.</p>
+        <p className="dialog-note">اللوحة تعرض الأعداد والبلاغات، ولا تعرض نصوص المحادثات الخاصة. جلسة المالك تنتهي بعد ساعة.</p>
       </>}
       {tab === "البلاغات" && <>
         {!snapshot && <p className="dialog-note">جارٍ التحميل…</p>}
@@ -84,7 +89,7 @@ export function DuoOwnerPanel({ token, onlineCount, chattingCount, selectedCity,
         {snapshot?.envelopes?.length === 0 && <p className="dialog-note">لا توجد ظروف منشورة.</p>}
         {snapshot?.envelopes?.map((item) => <article className="owner-suggestion" key={item.id}>
           <p>{item.body}</p>
-          <div><span>{COUNTRY_LABELS[item.country_code] ?? item.country_code} · <time dateTime={item.created_at}>{when(item.created_at)}</time></span><button className="text-button danger" disabled={busy} aria-label="إخفاء الظرف" onClick={() => void run("hide_envelope", item.id)}><EyeOff size={14} /> إخفاء</button></div>
+          <div><span>{COUNTRY_LABELS[item.country_code] ?? item.country_code} · <time dateTime={item.created_at}>{when(item.created_at)}</time></span><button className="text-button danger" disabled={busy || refreshing} aria-label="إخفاء الظرف" onClick={() => void run("hide_envelope", item.id)}><EyeOff size={14} /> إخفاء</button></div>
         </article>)}
       </>}
       {tab === "الاقتراحات" && <>

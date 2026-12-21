@@ -1222,7 +1222,7 @@ button.duo-card:active { transform: scale(.98); }
 .postal-pocket polyline { stroke: rgb(90 70 30 / 16%); }
 .postal-flap-shape { background: linear-gradient(180deg, #FDFCF9, #F1ECE1); filter: drop-shadow(0 3px 4px rgb(90 70 30 / 20%)); }
 .postal-seal { display: grid; place-items: center; width: 40px; height: 40px; margin-left: -20px; top: 61px; background: radial-gradient(circle at 34% 28%, color-mix(in oklch, var(--glow) 70%, white), var(--glow) 58%, color-mix(in oklch, var(--glow) 70%, black)); box-shadow: inset 0 0 0 3px rgb(255 255 255 / 14%), inset 0 0 0 5px rgb(0 0 0 / 10%), 0 4px 10px rgb(60 40 10 / 40%); }
-.postal-seal::after { content: "د"; color: rgb(255 255 255 / 88%); font-family: var(--font-brand); font-size: 17px; font-weight: 700; line-height: 1; text-shadow: 0 1px 0 rgb(0 0 0 / 25%); }
+.postal-seal::after { content: "س"; color: rgb(255 255 255 / 88%); font-family: var(--font-brand); font-size: 17px; font-weight: 700; line-height: 1; text-shadow: 0 1px 0 rgb(0 0 0 / 25%); }
 .postal-stamp { width: 40px; height: 48px; border: 2px dotted rgb(90 70 30 / 30%); border-radius: 4px; background: linear-gradient(160deg, #fff, color-mix(in oklch, var(--glow) 10%, white)); color: rgb(17 19 24 / 55%); box-shadow: 0 2px 5px rgb(0 0 0 / 10%); }
 .postal-stamp::after { content: ""; position: absolute; top: 8px; left: 26px; width: 34px; height: 34px; border: 1px solid rgb(17 19 24 / 22%); border-radius: 50%; box-shadow: inset 0 0 0 4px transparent, inset 0 0 0 5px rgb(17 19 24 / 14%); pointer-events: none; }
 .postal-label { bottom: 16px; color: rgb(60 45 20 / 62%); font-size: 11.5px; font-weight: 600; }
@@ -1364,3 +1364,20 @@ html, body { touch-action: manipulation; text-size-adjust: 100%; overscroll-beha
 .dark .games-panel { background: linear-gradient(170deg, rgb(30 32 42 / 76%), rgb(16 18 24 / 80%)); }
 .duo-dialog.glass-dialog { box-shadow: var(--lg-shadow), 0 30px 80px rgb(0 0 0 / 30%); }
 .reaction-picker, .new-messages, .envelope-mode-pill { border-radius: 999px; }
+
+/* Solef identity — mobile-first, lightweight glass and a readable Arabic wordmark. */
+.duo-app .brand-area h1 { font-size: clamp(64px, 20vw, 106px); line-height: 1.35; }
+.duo-app .brand-area h1 button { letter-spacing: -.035em; }
+.solef-tagline { margin: 2px 0 16px; color: var(--subtle-ink); font-size: 15px; line-height: 1.65; font-weight: 500; }
+.duo-app .landing { touch-action: pan-y; }
+.duo-app .deck { touch-action: none; margin-top: 18px; --deck-gap: 8px; }
+.duo-app .deck-card { background: linear-gradient(155deg, #fff, #f3f5f7); border-color: #fff; border-radius: 22px; box-shadow: 0 15px 28px -18px rgb(28 40 52 / 40%), inset 0 1px 0 #fff; }
+.duo-app.dark .deck-card { background: linear-gradient(155deg, #252b35, #1b2029); color: #f6f7fa; border-color: #39414e; box-shadow: 0 14px 25px -18px #000; }
+.duo-app.dark .deck-card .deck-head small { color: #b4bdcb; }
+.duo-app .deck-card .deck-head svg { width: 14px; height: 14px; padding: 5px; }
+.duo-app.dark .deck-card .deck-head svg { background: color-mix(in srgb, var(--glow) 20%, #252b35); }
+.duo-app .deck-card .deck-head small { white-space: normal; line-height: 1.3; }
+.duo-app .start-button { border-radius: 24px; min-height: 58px; }
+.duo-app .start-button:focus-visible, .duo-app .deck:focus-visible { outline: 2px solid var(--glow); outline-offset: 4px; }
+@media (max-width: 375px) { .duo-app .deck-card { padding: 7px; } .duo-app .deck-card .deck-head { gap: 4px; } .duo-app .deck-card .deck-head strong { font-size: 12px; } }
+@media (prefers-reduced-motion: reduce) { .duo-app .deck-card, .duo-app .deck-card > *, .duo-app .brand-area h1 button, .duo-app .presence-pill, .duo-app .start-button, .duo-app .deck { animation: none !important; transition: none !important; } }

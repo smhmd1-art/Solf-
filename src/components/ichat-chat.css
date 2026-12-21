@@ -173,3 +173,12 @@
   .duo-app .ichat-chat .message-row { animation:none; }
   .duo-app .ichat-chat button { transition:none; }
 }
+
+/* Solef glass: static gradients only, no expensive blur on scrolling messages. */
+.duo-app .chat-shell.ichat-chat { --chat-radius: 24px; }
+.duo-app .ichat-chat .chat-header, .duo-app .ichat-chat .message-composer { background: linear-gradient(150deg, color-mix(in srgb, var(--chat-card) 97%, var(--glow)), var(--chat-card)); border-radius: var(--chat-radius); box-shadow: 0 8px 22px -18px rgb(24 32 54 / 38%), inset 0 1px 0 color-mix(in srgb, white 14%, transparent); }
+.duo-app .ichat-chat .ichat-avatar { border-radius: 50%; }
+.duo-app .ichat-chat .message-row.own .message-bubble { background: linear-gradient(145deg, var(--chat-own), color-mix(in srgb, var(--chat-own) 90%, #101217)); }
+.duo-app .ichat-chat .ichat-quick-tools button { border-radius: 999px; min-height: 37px; }
+.duo-app .ichat-chat .send-button { border-radius: 50%; }
+.duo-app .ichat-chat .ichat-input-row { border-radius: 999px; }
