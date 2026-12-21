@@ -1770,36 +1770,54 @@ html.dark, html.dark body { background-color: #1C2029; color-scheme: dark; }
 .group-setup-note { margin: 5px 0; text-align: start; }
 @media (max-width: 360px) { .solf-mode-picker button { gap: 4px; font-size: 12px; } .solf-mode-picker button svg { width: 15px; height: 15px; } }
 
-/* Persistent Solf rooms: reuse existing theme and color tokens. */
+
+/* Persistent rooms share Solf's existing game panels, cards and message composer. */
 .solf-groups-tab,.solf-star-link {display:inline-flex;align-items:center;justify-content:center;gap:6px;color:var(--ink);font-size:13px;text-decoration:none;}
-.solf-groups-tab {border:1px solid var(--line);background:var(--glass);padding:8px 12px;border-radius:999px;min-height:38px;white-space:nowrap;}
+.solf-groups-tab {border:1px solid var(--lg-line,var(--line));background:var(--lg-bg,var(--glass));padding:8px 12px;border-radius:999px;min-height:38px;white-space:nowrap;transition:transform .2s var(--ease-spring);}
+.solf-groups-tab:active {transform:scale(.94);}
 .solf-star-link {width:100%;padding:8px 4px;color:var(--subtle-ink);font-size:12px;flex-wrap:wrap;}
-.solf-rooms {width:min(100%,700px);margin-inline:auto;flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding:12px 14px;color:var(--ink);overflow:hidden;}
-.solf-rooms-head {display:flex;align-items:center;gap:12px;flex:none;padding:6px 0;}
-.solf-rooms-head h1 {font-size:20px;margin:0;line-height:1.35;}
-.solf-rooms small {color:var(--subtle-ink);font-size:12px;}
-.solf-rooms button:not(.start-button):not(.secondary-button),.solf-rooms input,.solf-rooms select,.solf-room-tools details {border:1px solid var(--line);border-radius:14px;background:var(--glass);color:var(--ink);padding:9px 12px;min-width:0;}
-.solf-rooms button:disabled {opacity:.5;}
-.solf-rooms button[aria-pressed=true] {box-shadow:inset 0 0 0 2px var(--ink);}
-.solf-rooms label {display:grid;gap:6px;font-size:13px;}
-.solf-rooms input {font-size:16px;width:100%;box-sizing:border-box;}
-.solf-room-lobby {display:flex;flex-direction:column;gap:12px;overflow:auto;padding:0 2px 16px;}
-.solf-room-tabs {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}
-.solf-room-list {display:grid;gap:8px;}
-.solf-room-tile {display:flex;align-items:center;text-align:start;gap:10px;min-height:62px;}
-.solf-room-tile span {flex:1;display:grid;gap:2px;}
-.solf-room-tools {display:flex;flex-direction:column;gap:6px;max-height:32vh;overflow:auto;flex:none;}
-.solf-room-tools details button,.solf-room-tools details a {margin:4px;display:inline-flex;gap:5px;align-items:center;font-size:12px;color:var(--ink);}
-.solf-member,.solf-pinned {display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:5px;}
-.solf-member span {flex:1;overflow-wrap:anywhere;}
-.solf-room-notice {font-size:13px;margin:0;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--glass);}
-.solf-room-game {border:1px solid var(--line);border-radius:16px;background:var(--glass);padding:10px;display:grid;gap:8px;max-height:25vh;overflow:auto;flex:none;}
-.solf-room-game>div {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;}
-.solf-room-messages {flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px;padding:6px 0;}
-.solf-room-messages article {max-width:88%;width:fit-content;display:grid;gap:4px;align-self:flex-end;}
-.solf-room-messages article.mine {align-self:flex-start;}
-.solf-room-messages article p {margin:0;border:1px solid var(--line);background:var(--glass);padding:10px 13px;border-radius:15px;white-space:pre-wrap;overflow-wrap:anywhere;}
-.solf-room-messages article:has(.postal) {width:min(85%,340px);}
-.solf-room-messages article .postal {max-width:100%;}
-.solf-room-compose {flex:none;display:flex;align-items:center;gap:6px;padding:6px 0 max(6px,env(safe-area-inset-bottom));}
-.solf-room-compose input {flex:1;}
+.solf-rooms {max-width:700px;width:100%;margin-inline:auto;color:var(--ink);}
+.solf-rooms-head {flex:none;}
+.solf-rooms-head .group-title {overflow:hidden;}
+.solf-rooms-head .group-title strong {overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+.solf-room-lobby {flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:16px;padding:12px 14px calc(20px + env(safe-area-inset-bottom));}
+.solf-room-tabs {justify-content:stretch;gap:7px;}
+.solf-room-tabs button {flex:1;min-height:40px;}
+.solf-room-list {align-items:stretch;}
+.solf-room-list .game-tile {min-height:128px;gap:5px;overflow-wrap:anywhere;}
+.solf-room-list .game-tile-top svg:last-child {color:var(--subtle-ink);}
+.solf-room-list .game-icon svg:last-child {color:var(--glow);}
+.solf-room-empty {display:grid;justify-items:center;gap:8px;padding:32px 12px;color:var(--subtle-ink);font-size:13px;text-align:center;}
+.solf-room-notice {margin:0 12px 6px;padding:9px 13px;border:1px solid var(--line);border-radius:15px;background:color-mix(in oklch,var(--surface) 85%,transparent);font-size:13px;color:var(--ink);}
+.solf-room-sheet {z-index:20;}
+.solf-room-sheet .games-panel {height:auto;max-height:88%;min-height:0;max-width:32rem;gap:16px;}
+.solf-room-sheet .games-head {flex:none;justify-content:space-between;}
+.solf-room-sheet .games-head .round-close {margin-inline-start:auto;}
+.solf-room-sheet .games-panel .solf-room-notice {margin:0;}
+.solf-room-fields {display:flex;flex-direction:column;gap:15px;}
+.solf-room-fields label {display:grid;gap:7px;font-weight:600;font-size:13px;}
+.solf-room-fields input {min-width:0;width:100%;min-height:48px;padding:12px 15px;font:inherit;font-size:16px;color:var(--ink);border:1px solid var(--lg-line,var(--line));border-radius:16px;background:color-mix(in oklch,var(--surface) 76%,transparent);outline:none;}
+.solf-room-fields input:focus {border-color:var(--glow);}
+.solf-room-fields .start-button,.solf-room-fields .secondary-button {margin:0;width:100%;}
+.solf-room-fields a {text-decoration:none;color:inherit;}
+.solf-member {flex-wrap:wrap;}
+.solf-member .game-row-text {overflow-wrap:anywhere;}
+.solf-member-actions {display:flex;gap:6px;flex-wrap:wrap;}
+.solf-member-actions button,.solf-pin-action {border:1px solid var(--line);border-radius:999px;padding:7px 10px;color:var(--subtle-ink);font-size:12px;background:color-mix(in oklch,var(--surface) 85%,transparent);}
+.solf-member-actions button:last-child {color:var(--ink);}
+.solf-room-sheet button:disabled {opacity:.5;}
+.solf-pinned {display:flex;align-items:center;gap:9px;margin:4px 12px;padding:6px 12px;border-radius:18px;color:var(--glow);flex:none;}
+.solf-pinned>button:not(.round-close) {flex:1;text-align:start;font-size:13px;}
+.solf-room-envelope {width:min(100%,340px);max-width:100%;display:flex;flex-direction:column;align-items:center;gap:5px;}
+.solf-room-envelope small {color:var(--subtle-ink);}
+.solf-pin-action {display:inline-flex;align-items:center;gap:5px;}
+.solf-room-messages {min-height:0;}
+.solf-room-messages .group-message-name {color:inherit;opacity:.78;}
+.solf-room-messages .message-bubble {overflow-wrap:anywhere;}
+.solf-room-game {flex:none;max-height:30%;display:grid;gap:8px;margin:0 10px 6px;overflow:auto;}
+.solf-round-options {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;}
+.solf-round-options button {min-height:40px;padding:7px;border:1px solid var(--line);border-radius:14px;background:color-mix(in oklch,var(--surface) 76%,transparent);}
+.solf-round-options button[aria-pressed=true] {border-color:var(--glow);color:var(--glow);}
+.solf-room-compose {flex:none;padding:4px 10px max(8px,env(safe-area-inset-bottom));}
+.solf-room-compose .envelope-toggle.active {color:var(--glow);background:color-mix(in oklch,var(--glow) 14%,transparent);}
+@media(max-width:480px){.solf-room-lobby{padding-inline:12px;gap:12px;}.solf-room-sheet .games-panel{max-height:90%;}.solf-rooms-head .group-title strong{font-size:14px;}.solf-room-compose{padding-bottom:8px;}}
