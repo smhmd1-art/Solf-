@@ -84,7 +84,8 @@ function Index() {
   const [onlineCount, setOnlineCount] = useState(0);
   const [chattingCount, setChattingCount] = useState(0);
   const [nickname, setNickname] = useState("");
-  const [mode, setMode] = useState<"duo" | "group">("duo");
+  const [mode, setMode] = useState<"duo" | "trio" | "group">("duo");
+  const [groupConnected, setGroupConnected] = useState(false);
   const [preference, setPreference] = useState<MatchPreference>("all");
   const [settings, setSettings] = useState<DuoSettings>({ announcement: "", maintenance: false });
   const [suggestion, setSuggestion] = useState("");
@@ -253,7 +254,7 @@ function Index() {
 
   async function beginChat() {
     if (settings.maintenance) { setChat(null); setView("maintenance"); return; }
-    if (mode === "group") { if (settings.group_enabled === false) { setMode("duo"); setView("landing"); return; } setView("group"); return; }
+    if (mode !== "duo") { if (settings.group_enabled === false) { setMode("duo"); setView("landing"); return; } setGroupConnected(false); setView("group"); return; }
     setView("searching");
     try {
       const user = await requireAnonymousUser();
@@ -308,6 +309,7 @@ function Index() {
 
   function leaveChat() {
     setChat(null);
+    setGroupConnected(false);
     setView("landing");
     if (presenceChannel.current) void presenceChannel.current.track({ chatting: false });
   }
@@ -351,10 +353,29 @@ function Index() {
 
   function openSuggest() { setSuggestStatus("idle"); setModal("suggest"); }
 
-  const landingVisible = view !== "chat" && view !== "group";
+  const groupSize = mode === "trio" ? 3 : 4;
+  const legalFooter = () => <footer className="legal-bar" aria-label="معلومات سولف">
+    <nav className="legal-links" aria-label="روابط سولف"><button onClick={() => setModal("privacy")}><ShieldCheck size={14} aria-hidden="true" />الخصوصية</button><button onClick={() => setModal("terms")}><FileText size={14} aria-hidden="true" />السياسة</button><button onClick={() => openSuggest()}><Lightbulb size={14} aria-hidden="true" />اقتراحات</button></nav>
+  </footer>;
+  const searchPage = (options: { title: string; description: string; waiting: boolean; error?: string; cancel: () => void; retry?: () => void }) =>
+    <main className="landing no-header">
+      <div className="orbit orbit-one" aria-hidden="true" /><div className="orbit orbit-two" aria-hidden="true" /><div className="orbit-point point-one" aria-hidden="true" /><div className="orbit-point point-two" aria-hidden="true" />
+      <section className="landing-card status-card" aria-label="حالة المحادثة">
+        <div className="brand-area"><div className="chat-mark" aria-hidden="true"><span /><span /></div><h1><button onClick={tapLogo} aria-label="شعار سولف">سولف</button></h1></div>
+        <div className="presence-pill" role="status"><span className={`presence-dot ${presence === "online" ? "is-live" : ""}`} /><span>{presence === "online" ? "متصل الآن" : presence === "offline" ? "الخدمة غير متاحة" : "بانتظار الاتصال"}</span>{presence === "online" && <><span className="presence-divider">•</span><span className="presence-secondary">{chattingCount} يدردشون حالياً</span></>}</div>
+        <div className="search-state" aria-live="polite">
+          {options.waiting ? <LoaderCircle className="spin animate-spin" size={33} /> : <span className="state-symbol"><MessageCircle size={24} /></span>}
+          <h2>{options.title}</h2><p>{options.description}</p>
+          {options.error && <p className="group-error" role="alert">{options.error}</p>}
+          {options.retry && <button className="start-button" onClick={options.retry}>حاول مرة أخرى</button>}
+          <button className="secondary-button" onClick={options.cancel}>{options.waiting ? "إلغاء البحث" : "العودة للرئيسية"}</button>
+        </div>
+      </section>
+      {legalFooter()}
+    </main>;
   const ownerOpen = modal === "owner" && ownerStatus === "verified" && Boolean(ownerToken);
   return (
-    <div className={`duo-app ${dark ? "dark" : ""} ${view === "chat" || view === "group" ? "is-chat-view" : ""}`} dir="rtl" data-ready={ready} data-wave={wave}>
+    <div className={`duo-app ${dark ? "dark" : ""} ${view === "chat" || (view === "group" && groupConnected) ? "is-chat-view" : ""}`} dir="rtl" data-ready={ready} data-wave={wave}>
       <div className="ambient ambient-one" aria-hidden="true" /><div className="ambient ambient-two" aria-hidden="true" /><div className="ambient ambient-three" aria-hidden="true" />
       {settings.announcement && <div className="duo-banner" role="status"><Megaphone size={15} aria-hidden="true" /><span>{settings.announcement}</span></div>}
       {view !== "chat" && view !== "group" && view !== "searching" && <header className="duo-header">
@@ -373,21 +394,20 @@ function Index() {
         </div>
       </header>}
 
-      {view === "group" ? <main className="chat-main"><DuoGroupRoom nickname={nickname} onExit={leaveChat} onPresence={(chatting) => { if (presenceChannel.current) void presenceChannel.current.track({ chatting }); }} /></main> : view === "chat" && chat ? <main className="chat-main"><DuoChatRoom key={chat.id} initialChat={chat} userId={userId} onNext={beginChat} onExit={leaveChat} /></main> : <main className={`landing ${view === "landing" ? "home-landing" : view === "searching" ? "no-header" : ""}`}>
+      {view === "group" ? <DuoGroupRoom key={groupSize} size={groupSize} nickname={nickname} renderWaiting={searchPage} onExit={leaveChat} onPresence={(chatting) => { setGroupConnected(chatting); if (presenceChannel.current) void presenceChannel.current.track({ chatting }); }} /> : view === "searching" ? searchPage({title: "جارٍ البحث عن محادثة…", description: "ابقَ هنا، ستبدأ المحادثة فور توفر شخص آخر.", waiting: true, cancel: () => void cancelSearch()}) : view === "chat" && chat ? <main className="chat-main"><DuoChatRoom key={chat.id} initialChat={chat} userId={userId} onNext={beginChat} onExit={leaveChat} /></main> : <main className={`landing ${view === "landing" ? "home-landing" : ""}`}>
         <div className="orbit orbit-one" aria-hidden="true" /><div className="orbit orbit-two" aria-hidden="true" /><div className="orbit-point point-one" aria-hidden="true" /><div className="orbit-point point-two" aria-hidden="true" />
         <section className={`landing-card ${view !== "landing" ? "status-card" : ""}`} aria-label="ابدأ مع سولف">
           <div className="brand-area"><div className="chat-mark" aria-hidden="true"><span /><span /></div><h1><button onClick={tapLogo} aria-label="شعار سولف">سولف</button></h1></div>
           <div className="presence-pill" role="status"><span className={`presence-dot ${presence === "online" ? "is-live" : ""}`} /><span>{presence === "online" ? "متصل الآن" : presence === "offline" ? "الخدمة غير متاحة" : "بانتظار الاتصال"}</span>{presence === "online" && <><span className="presence-divider">•</span><span className="presence-secondary">{chattingCount} يدردشون حالياً</span></>}</div>
           {onlineCount > 0 && <span className="sr-only">{onlineCount} متصلون</span>}
 
-          {view === "searching" && <div className="search-state"><LoaderCircle className="spin animate-spin" size={33} /><h2>ندور لك أحد صاحي الحين...</h2><p>ابقَ هنا، ستبدأ المحادثة فور توفر شخص.</p><button className="secondary-button" onClick={() => void cancelSearch()}>إلغاء البحث</button></div>}
           {view === "blocked" && <div className="search-state"><span className="state-symbol"><Globe size={22} /></span><h2>سولف.. قريباً في دولتك</h2><p>الدخول الجديد متاح داخل الخليج. إذا كنت مسافراً، استخدم نفس المتصفح والجلسة التي سبق لك استخدامها داخل الخليج.</p><button className="secondary-button" onClick={() => setView("landing")}>العودة</button></div>}
           {view === "maintenance" && <div className="search-state"><span className="state-symbol"><Wrench size={22} /></span><h2>سولف في صيانة قصيرة</h2><p>نرجع لك قريباً. المحادثات متوقفة مؤقتاً.</p></div>}
           {view === "error" && <div className="search-state"><span className="state-symbol"><CloudOff size={22} /></span><h2>تعذر الاتصال بالخدمة</h2><p>لم تدخل قائمة الانتظار. تحقق من اتصالك وحاول مجدداً.</p><button className="start-button" onClick={() => void beginChat()}>حاول مرة أخرى</button><button className="secondary-button" onClick={() => setView("landing")}>العودة</button></div>}
           {view === "landing" && <>
-            <p className="home-intro">سوالف وألعاب وتحديات مع ناس من الخليج.</p>
+            <p className="home-intro">محادثات عفوية وألعاب تفاعلية.</p>
             <div className="card-divider" />
-            <div className="solf-mode-picker" role="group" aria-label="نوع المحادثة"><button type="button" aria-pressed={mode === "duo"} onClick={() => setMode("duo")}><MessageCircle size={18}/><span>ثنائية</span></button><button type="button" aria-pressed={mode === "group"} disabled={settings.group_enabled === false} onClick={() => setMode("group")}><Users size={18}/><span>{settings.group_enabled === false ? "رباعية (متوقفة)" : "رباعية"}</span></button></div><button className="start-button" onClick={openSetup}>{mode === "group" ? <Users size={21} strokeWidth={1.7}/> : <MessageCircle size={21} strokeWidth={1.7}/>}<span>{mode === "group" ? "ابدأ الرباعية" : "ابدأ الدردشة"}</span><ArrowLeft size={20} strokeWidth={1.8} /></button>
+            <div className="solf-mode-picker" role="group" aria-label="نوع المحادثة"><button type="button" aria-pressed={mode === "duo"} onClick={() => setMode("duo")}><MessageCircle size={18}/><span>ثنائية</span></button><button type="button" aria-pressed={mode === "trio"} disabled={settings.group_enabled === false} onClick={() => setMode("trio")}><Users size={18}/><span>ثلاثية</span></button><button type="button" aria-pressed={mode === "group"} disabled={settings.group_enabled === false} onClick={() => setMode("group")}><Users size={18}/><span>{settings.group_enabled === false ? "رباعية (متوقفة)" : "رباعية"}</span></button></div><button className="start-button" onClick={openSetup}>{mode !== "duo" ? <Users size={21} strokeWidth={1.7}/> : <MessageCircle size={21} strokeWidth={1.7}/>}<span>{mode === "group" ? "ابدأ الرباعية" : mode === "trio" ? "ابدأ الثلاثية" : "ابدأ الدردشة"}</span><ArrowLeft size={20} strokeWidth={1.8} /></button>
           </>}
         </section>
         {view === "landing" && <HomeFeatures />}
@@ -432,6 +452,7 @@ function Index() {
                 {PREFERENCE_OPTIONS.map((option) => <button key={option.id} type="button" className={preference === option.id ? "selected" : ""} aria-pressed={preference === option.id} onClick={() => setPreference(option.id)}>{option.label}</button>)}
               </div>
               </>}
+              {mode !== "duo" && <p className="dialog-description group-setup-note">تبدأ المحادثة عند اكتمال {mode === "trio" ? "ثلاثة" : "أربعة"} أشخاص.</p>}
               <button type="submit" className="dialog-button">يلا نبدأ</button>
             </form>
           </>}

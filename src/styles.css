@@ -1723,7 +1723,7 @@ html.dark, html.dark body { background-color: #1C2029; color-scheme: dark; }
 .duo-app .chat-header .chat-actions { padding:0 2px; }
 .duo-app .chat-header .chat-actions button { width:34px;height:42px; }
 .duo-app .chat-header .chat-end-glass { width:44px; }
-.solf-mode-picker { display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:4px;border:1px solid var(--line);border-radius:18px;background:color-mix(in srgb,var(--surface) 72%,transparent);margin-bottom:8px; }
+.solf-mode-picker { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:4px;border:1px solid var(--line);border-radius:18px;background:color-mix(in srgb,var(--surface) 72%,transparent);margin-bottom:8px; }
 .solf-mode-picker button { display:flex;align-items:center;justify-content:center;gap:7px;min-height:42px;border-radius:14px;color:var(--subtle-ink);font-weight:650;font-size:13px;border:1px solid transparent;transition:background .2s,transform .2s; }
 .solf-mode-picker button[aria-pressed=true] { background:color-mix(in srgb,var(--glow) 16%, var(--surface));color:var(--ink);border-color:color-mix(in srgb,var(--glow) 25%,transparent); }
 .solf-mode-picker button:active { transform:scale(.97); }
@@ -1766,3 +1766,6 @@ html.dark, html.dark body { background-color: #1C2029; color-scheme: dark; }
 .owner-report-filter button[aria-pressed=true] { background:color-mix(in srgb,var(--glow) 16%,var(--surface));color:var(--ink);border-color:var(--glow); }
 .owner-section h3 { display:flex;align-items:center;gap:6px; }
 .solf-mode-picker button:disabled { opacity:.45;cursor:not-allowed; }
+
+.group-setup-note { margin: 5px 0; text-align: start; }
+@media (max-width: 360px) { .solf-mode-picker button { gap: 4px; font-size: 12px; } .solf-mode-picker button svg { width: 15px; height: 15px; } }

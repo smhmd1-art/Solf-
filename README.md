@@ -7,11 +7,13 @@
 
 [Open Solf](https://solf-sa.vercel.app) · [Report an issue](https://github.com/smhmd1-art/Solf-/issues)
 
+[![CI](https://github.com/smhmd1-art/Solf-/actions/workflows/ci.yml/badge.svg)](https://github.com/smhmd1-art/Solf-/actions/workflows/ci.yml)
+
 ## Features
 
 | Feature | What it does |
 | --- | --- |
-| Anonymous conversations | Real-time one-to-one chat and a separate four-person matching experience. |
+| Anonymous conversations | Real-time one-to-one chat and separate three- and four-person matching experiences. |
 | Postal envelopes | Send a message inside an interactive sealed envelope that the recipient taps to reveal. The seal is a visual interaction, not encryption. |
 | Gulf cities and dialects | Cultural quizzes about familiar places and everyday Gulf Arabic expressions. |
 | Icebreaker games | 17 games, including word guessing, proverbs, trivia, rock-paper-scissors, and conversation starters. |
@@ -22,7 +24,7 @@ Screenshots of the current release can be added under `docs/screenshots/`. Use s
 
 ## عن سولف
 
-سولف منصة عربية مفتوحة المصدر للسوالف المجهولة، موجهة لمستخدمي الخليج. توفر محادثات ثنائية ورباعية، ورسائل على هيئة ظروف تفاعلية، وألعاب وتحديات تساعد على فتح السوالف، مثل تحدي المدن واللهجات.
+سولف منصة عربية مفتوحة المصدر للسوالف المجهولة، موجهة لمستخدمي الخليج. توفر محادثات ثنائية وثلاثية ورباعية، ورسائل على هيئة ظروف تفاعلية، وألعاب وتحديات تساعد على فتح السوالف، مثل تحدي المدن واللهجات.
 
 الواجهة تدعم اتجاه الكتابة من اليمين إلى اليسار، وتصميمًا ملائمًا للجوال، مع خيارات الألوان والإبلاغ والحظر. نرحب بالمساهمات التي تحسن جودة المحتوى العربي وتجربة الاستخدام والأمان.
 
@@ -34,6 +36,7 @@ Screenshots of the current release can be added under `docs/screenshots/`. Use s
 - `src/data/` — Gulf Arabic content and versioned game banks.
 - `src/test/` — Vitest unit and UI tests.
 - `db/duo-supabase.sql` — baseline Supabase SQL.
+- `db/solf-group-size.sql` — additive three/four-person matching update for an existing group-enabled database.
 - `public/` — static icons and web manifest.
 
 ## Local development
@@ -49,7 +52,7 @@ bun run dev
 
 You can also use Node.js with npm (`npm install`, then `npm run dev`); the Bun lockfile is the reproducible installation path.
 
-For backend development use an **isolated Supabase project**, enable anonymous authentication, and configure your local copy of `src/lib/duo-supabase.ts` with its project URL and publishable key. Do not run tests against the live service or commit local credentials. The SQL in this repository is a baseline; the live deployment also has newer database changes (including four-person matching) which still need to be captured as reproducible migrations before full self-hosting parity.
+For backend development use an **isolated Supabase project**, enable anonymous authentication, and configure your local copy of `src/lib/duo-supabase.ts` with its project URL and publishable key. Do not run tests against the live service or commit local credentials. The SQL in this repository is a baseline; the live deployment also has newer database changes (including the baseline group/travel schema) which still need to be captured as reproducible migrations before full self-hosting parity.
 
 ### Checks
 

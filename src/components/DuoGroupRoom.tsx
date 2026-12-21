@@ -1,18 +1,21 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
-import { ArrowUp, LoaderCircle, ShieldAlert, Users, X } from "lucide-react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { ArrowUp, ShieldAlert, Users, X } from "lucide-react";
 import { requireAnonymousUser, supabase } from "@/lib/duo-supabase";
 import { COUNTRY_LABELS } from "@/lib/duo-upgrades";
 import { gentleNotification } from "@/lib/notify";
 
 type Member = { slot: number; nickname: string; country: string | null; active: boolean };
 type GroupMessage = { id: string; sender_slot: number; body: string; created_at: string };
-type Matched = { status: "matched"; roomId: string; mySlot: number; members: Member[]; messages: GroupMessage[] };
+type Matched = { status: "matched"; capacity?: number; roomId: string; mySlot: number; members: Member[]; messages: GroupMessage[] };
 type GroupState = Matched | { status: "waiting" | "ended" };
 const COLORS = ["#38a8b0", "#c18cfa", "#e8a85d", "#ef7f9a"];
 const color = (slot: number) => COLORS[slot - 1] ?? COLORS[0];
 const label = (member?: Member) => member?.nickname?.trim() || (member ? "شخص " + member.slot : "مشارك");
 const country = (member?: Member) => member?.country ? COUNTRY_LABELS[member.country] || "غير محددة" : "غير محددة";
-export function DuoGroupRoom({ nickname, onExit, onPresence }: { nickname: string; onExit: () => void; onPresence: (chatting: boolean) => void }) {
+type WaitingView = { title: string; description: string; waiting: boolean; error?: string; cancel: () => void; retry?: () => void };
+export function DuoGroupRoom({ size, nickname, onExit, onPresence, renderWaiting }: { size: 3 | 4; nickname: string; onExit: () => void; onPresence: (chatting: boolean) => void; renderWaiting: (options: WaitingView) => ReactNode }) {
+ const roomName = size === 3 ? "الثلاثية" : "الرباعية";
+ const roomLabel = size === 3 ? "محادثة ثلاثية" : "محادثة رباعية";
  const [state,setState] = useState<GroupState>({status:"waiting"});
  const [ready,setReady] = useState(false);
  const [starting,setStarting] = useState(true);
@@ -64,12 +67,12 @@ export function DuoGroupRoom({ nickname, onExit, onPresence }: { nickname: strin
   try {
    await requireAnonymousUser();
    if(!active.current || closing.current || currentGeneration!==generation.current) return;
-   const {data,error:failure}=await supabase.rpc("duo_group_join",{p_nickname:nickname.trim().slice(0,20)});
+   const {data,error:failure}=await supabase.rpc("duo_group_join_v2",{p_nickname:nickname.trim().slice(0,20),p_size:size});
    if(closing.current || !active.current || generation.current!==currentGeneration) {
     await supabase.rpc("duo_group_leave",{p_room:data??null});return;
    }
    if(failure) {
-    setError(failure.message.includes("duo_country_blocked") ? "المحادثة متاحة للجلسات الخليجية فقط." : failure.message.includes("Group disabled") ? "المحادثة الرباعية متوقفة مؤقتًا." : failure.message.includes("Maintenance") ? "سولف في صيانة مؤقتة." : "تعذر بدء البحث، حاول مرة أخرى.");
+    setError(failure.message.includes("duo_country_blocked") ? "المحادثة متاحة للجلسات الخليجية فقط." : failure.message.includes("Group disabled") ? "المحادثات الجماعية متوقفة مؤقتًا." : failure.message.includes("Maintenance") ? "سولف في صيانة مؤقتة." : "تعذر بدء البحث، حاول مرة أخرى.");
     return;
    }
    room.current=typeof data==="string"?data:null;
@@ -77,7 +80,7 @@ export function DuoGroupRoom({ nickname, onExit, onPresence }: { nickname: strin
    await refresh();
   } catch { if(active.current&&!closing.current) setError("تعذر الاتصال. حاول مرة أخرى."); }
   finally { joining.current=false; if(active.current&&!closing.current) setStarting(false); }
- },[nickname,refresh]);
+ },[nickname,refresh,size]);
  useEffect(()=>{
   active.current=true; closing.current=false; void join();
   const handlePageHide = (e:PageTransitionEvent)=>{if(!e.persisted){ void supabase.rpc("duo_group_leave",{p_room:room.current}); }};
@@ -119,16 +122,19 @@ export function DuoGroupRoom({ nickname, onExit, onPresence }: { nickname: strin
   if(failure){setError("تعذر إرسال البلاغ. حاول مرة أخرى.");return;}
   closing.current=true;presenceRef.current(false);setReportOpen(false);setState({status:"ended"});setError("تم التبليغ والحظر.");
  }
- if(state.status!=="matched")return <section className="chat-shell group-shell" aria-label="محادثة رباعية"><div className="group-wait">
-  {starting||ready&&state.status==="waiting"?<LoaderCircle className="spin animate-spin" size={35}/>:<Users size={32}/>}
-  <h2>{state.status==="ended"?"انتهت الرباعية":starting?"جارٍ البحث...":ready?"نجمع أربعة للسوالف":"تعذر بدء الرباعية"}</h2>
-  {state.status!=="ended"&&<p>تبدأ المحادثة عندما يكتمل العدد: أنت وثلاثة أشخاص.</p>}
-  {error&&<p role="alert" className="group-error">{error}</p>}
-  {(!starting&&!ready||state.status==="ended")&&<button className="start-button" onClick={()=>{closing.current=false;void join();}}>ابدأ من جديد</button>}
-  <button className="secondary-button" onClick={()=>void leave()}>العودة للرئيسية</button>
- </div></section>;
- return <section className="chat-shell group-shell" aria-label="المحادثة الرباعية">
-  <header className="group-header"><div className="group-title"><strong>سوالف رباعية</strong><small>{state.members.filter(m=>m.active).length} من ٤ متصلين</small></div>
+ if(state.status!=="matched"){
+  const waiting = starting || (ready && state.status==="waiting");
+  return renderWaiting({
+   waiting,
+   title: waiting ? "جارٍ البحث عن محادثة…" : state.status==="ended" ? `انتهت ${roomName}` : "تعذر بدء المحادثة",
+   description: waiting ? `ابقَ هنا، ستبدأ المحادثة فور اكتمال ${size === 3 ? "ثلاثة" : "أربعة"} أشخاص.` : "يمكنك بدء محادثة جديدة أو العودة للرئيسية.",
+   error: error || undefined,
+   cancel: () => void leave(),
+   retry: waiting ? undefined : () => { closing.current=false;void join(); },
+  });
+ }
+ return <main className="chat-main"><section className="chat-shell group-shell" aria-label={roomLabel}>
+  <header className="group-header"><div className="group-title"><strong>{roomLabel}</strong><small>{state.members.filter(m=>m.active).length} من {state.capacity ?? state.members.length} متصلين</small></div>
     <button aria-label="التبليغ والحظر" onClick={()=>setReportOpen(!reportOpen)} aria-expanded={reportOpen}><ShieldAlert size={19} color="#ef6f77"/></button>
     <button aria-label="إنهاء المحادثة" onClick={()=>void leave()}><X size={20}/></button></header>
   <div className="group-members">{state.members.map(member=><div key={member.slot} className={"group-member "+(member.active?"is-active":"")} style={{"--member-color":color(member.slot)} as CSSProperties} title={country(member)}>
@@ -141,5 +147,5 @@ export function DuoGroupRoom({ nickname, onExit, onPresence }: { nickname: strin
   </div>
   {error&&<div className="group-error" role="alert">{error}</div>}
   <form className="message-composer" onSubmit={send}><input value={text} onChange={event=>setText(event.target.value)} maxLength={1000} placeholder="اكتب رسالة..." aria-label="رسالتك" autoComplete="off"/><button className="group-send" type="submit" disabled={sending||!text.trim()} aria-label="إرسال"><ArrowUp size={22}/></button></form>
- </section>
+ </section></main>
 }

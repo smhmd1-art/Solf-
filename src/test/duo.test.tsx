@@ -21,6 +21,17 @@ describe("Duo landing preferences", () => {
     expect(screen.getByRole("button", { name: "ابدأ الدردشة" })).toBeEnabled();
   });
 
+  it("offers a three-person room without pretending to support distance preferences", () => {
+    const Landing = Route.options.component as ComponentType;
+    render(<Landing />);
+    const trio = screen.getByRole("button", { name: "ثلاثية" });
+    fireEvent.click(trio);
+    expect(trio).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(screen.getByRole("button", { name: "ابدأ الثلاثية" }));
+    expect(screen.getByText("تبدأ المحادثة عند اكتمال ثلاثة أشخاص.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "القريب مني" })).not.toBeInTheDocument();
+  });
+
   it("changes the ambient wave from the header selector", () => {
     const Landing = Route.options.component as ComponentType;
     const { container } = render(<Landing />);
