@@ -78,3 +78,5 @@ Keep Arabic copy natural, preserve RTL and mobile accessibility, and use fiction
 
 ## Persistent rooms / القروبات الدائمة
 Public interest rooms and invite-only friends/private rooms use anonymous Supabase sessions. Creators can choose a shared icebreaker, pin an envelope, and remove disruptive members. Groups retain only their latest 100 messages. The invite code is stored as a hash on the server; do not share private invitations publicly. Apply `db/solf-persistent-rooms.sql` after the Gulf access migration.
+
+Room creators can also choose message expiry (24 hours, 7 days, 30 days, or the last 100 only); scheduled cleanup retains room memberships. Apply `db/solf-room-message-expiry.sql` after the persistent rooms migration. Public rooms default to last 100.

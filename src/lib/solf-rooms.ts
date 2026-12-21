@@ -3,7 +3,7 @@ export type RoomKind = "public" | "private" | "friends";
 export type RoomSummary = {id:string;title:string;kind:RoomKind;joined:boolean;owner:boolean};
 export type RoomMember = {id:string;nickname:string;owner:boolean};
 export type RoomMessage = {id:string;member:string;nickname:string;body:string;kind:"text"|"envelope";createdAt:string};
-export type RoomSnapshot = {id:string;title:string;kind:RoomKind;owner:boolean;me:string;game:string|null;seed:number|null;pinned:string|null;members:RoomMember[];messages:RoomMessage[]};
+export type RoomSnapshot = {id:string;title:string;kind:RoomKind;owner:boolean;me:string;game:string|null;seed:number|null;pinned:string|null;retentionDays:number|null;members:RoomMember[];messages:RoomMessage[]};
 export async function roomRpc<T>(action:string,data:Record<string,unknown>={}):Promise<T>{
  await requireAnonymousUser();
  const {data:result,error}=await supabase.rpc("solf_rooms_rpc",{p_action:action,p_data:data});

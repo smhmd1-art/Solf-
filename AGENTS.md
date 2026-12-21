@@ -71,3 +71,5 @@ Use `bun install --frozen-lockfile` with the committed lockfile; `npm install` i
 - `db/solf-persistent-rooms.sql` adds isolated, server-authorized groups; apply once after the existing Gulf-access migration. Keep legacy Duo identifiers for compatibility.
 - `src/lib/solf-rooms.ts` is the persistent room RPC boundary. Never expose auth IDs or store raw codes in the database. The browser stores invite codes only for creators; group memberships are server-verified. Preserve RTL and existing theme tokens.
 - Private and friends rooms have no fixed member cap; messages retain the latest 100 per room. Test with `bun run test` and `bun run build` before merging.
+
+- `db/solf-room-message-expiry.sql` adds creator-controlled message retention and a 15-minute cron cleanup; never delete the room or membership during message expiry.
