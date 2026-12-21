@@ -1830,3 +1830,41 @@ html.dark, html.dark body { background-color: #1C2029; color-scheme: dark; }
 .solf-room-messages {overscroll-behavior:contain;overflow-anchor:none;scroll-behavior:auto;}
 .solf-room-compose {position:relative;flex:0 0 auto;}
 @media(max-width:767px){.duo-app.is-chat-view .solf-rooms{height:100%;min-height:0;}.duo-app.is-chat-view .solf-room-messages{flex:1 1 0;min-height:0;}.kb-open .solf-room-compose{padding-bottom:5px;}}
+
+/* Mobile owner/setup dialogs follow the visible viewport, even when Safari pans it. */
+@media(max-width:767px){
+ .duo-dialog.glass-dialog,.duo-dialog.glass-dialog.owner-dialog{top:calc(var(--app-top,0px) + var(--app-height,100dvh));max-height:calc(var(--app-height,100dvh) - 12px);overflow-y:auto;overscroll-behavior:contain;}
+ html.kb-open .duo-dialog.glass-dialog{padding-bottom:14px;max-height:calc(var(--app-height,100dvh) - 8px);}
+ html.kb-open .duo-dialog input{font-size:16px;}
+ .solf-random-group .composer-area{padding:6px 10px max(8px,env(safe-area-inset-bottom))!important;}
+}
+.solf-random-head{margin:8px 10px 5px;}
+.solf-random-head .group-profile-button{display:flex;flex:1 1 auto;flex-direction:row;align-items:center;justify-content:flex-start;width:auto;height:auto;min-height:54px;min-width:0;padding:8px 11px;gap:10px;border-radius:24px;text-align:start;}
+.solf-member-stack{display:flex;align-items:center;flex:none;padding-inline-start:5px;}
+.solf-member-stack>span{display:grid;place-items:center;width:31px;height:31px;margin-inline-start:-5px;border:2px solid var(--surface);border-radius:50%;color:var(--member-color);background:color-mix(in oklch,var(--surface) 76%,var(--member-color));}
+.solf-group-profile-copy{display:flex;flex-direction:column;gap:2px;min-width:0;}
+.solf-group-profile-copy strong,.solf-group-profile-copy small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.solf-random-head .chat-actions{flex:none;padding:4px;gap:2px;}
+.solf-random-head .chat-actions button{border:0;background:transparent;box-shadow:none;width:35px;height:35px;}
+.solf-random-group .messages{min-height:0;flex:1 1 0;}
+.solf-random-group .group-message-name{font-size:11px;display:flex;gap:4px;flex-wrap:wrap;line-height:1.5;}
+.solf-random-group .group-message-name span{font-weight:400;color:inherit;opacity:.76;}
+.solf-random-group .message-row.own .group-message-name{color:inherit;opacity:.85;}
+.solf-random-empty{min-height:180px;}
+.solf-random-empty .secondary-button{display:inline-flex;align-items:center;gap:7px;}
+.solf-random-compose{flex:none;padding:6px 10px 10px;}
+.solf-random-compose .envelope-toggle.active{color:var(--glow);background:color-mix(in oklch,var(--glow) 15%,transparent);}
+.solf-group-game-invite{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:18px;max-width:95%;min-width:230px;}
+.solf-group-game-invite>div{flex:1;display:grid;gap:3px;}
+.solf-group-game-invite small{font-size:11px;color:var(--subtle-ink);}
+@media(max-width:420px){.solf-member-stack>span{width:26px;height:26px;}.solf-member-stack>span svg{width:13px;height:13px;}.solf-random-head .group-profile-button{gap:6px;padding-inline:8px;}.solf-random-compose .games-button,.solf-random-compose .envelope-toggle{width:33px;height:36px;}.solf-random-compose .message-composer{gap:3px;}}
+/* A read envelope folds into a paper plane and docks as a small reopenable chip. */
+.postal.is-locked {cursor:default;}
+.postal.is-flying {pointer-events:none;}
+.postal.is-flying .postal-body,.postal.is-flying .postal-flap,.postal.is-flying .postal-pocket,.postal.is-flying .postal-paper {animation:solf-paper-fold .28s ease-in both;}
+.postal-flight{position:absolute;z-index:20;inset-inline-start:calc(50% - 29px);top:calc(50% - 22px);width:58px;height:44px;clip-path:polygon(0 12%,100% 0,66% 100%,48% 57%,20% 86%,31% 43%);background:linear-gradient(140deg,#fffdf8 0 42%,#e3d6b9 43% 64%,#fbf5e6 65%);filter:drop-shadow(0 5px 5px rgb(0 0 0 / 22%));animation:solf-plane-flight .65s cubic-bezier(.22,.8,.25,1) both;}
+@keyframes solf-paper-fold{from{opacity:1;scale:1;}to{opacity:0;scale:.14 .28;}}
+@keyframes solf-plane-flight{0%{opacity:0;transform:translate(0,0) rotate(0) scale(.4);}25%{opacity:1;transform:translate(8px,-3px) rotate(-16deg) scale(1);}100%{opacity:0;transform:translate(130px,-95px) rotate(-34deg) scale(.55);}}
+.postal-archived{display:flex;align-items:center;gap:8px;margin-inline-start:auto;border:1px solid var(--line);border-radius:20px;background:var(--glass);padding:9px 13px;font-size:12px;color:var(--subtle-ink);max-width:100%;width:fit-content;}
+.postal-archived span{color:var(--glow);font-size:15px;}
+@media(prefers-reduced-motion:reduce){.postal-flight,.postal.is-flying>*{animation:none!important;}}

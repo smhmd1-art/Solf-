@@ -1,8 +1,12 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { ArrowUp, ShieldAlert, Users, X } from "lucide-react";
+import { ArrowUp, ShieldAlert, Users, X, Gamepad2, Mail, Sparkles, UserRound, ChevronLeft } from "lucide-react";
 import { requireAnonymousUser, supabase } from "@/lib/duo-supabase";
 import { COUNTRY_LABELS } from "@/lib/duo-upgrades";
 import { gentleNotification } from "@/lib/notify";
+import {DuoPostalEnvelope} from "@/components/DuoPostalEnvelope";
+import {isEnvelope,envelopeText,wrapEnvelope} from "@/lib/duo-envelope";
+import {GROUP_GAMES,groupGameStart,groupGameAnswer,parseGroupGame,groupGameState} from "@/lib/solf-group-games";
+import {SALFA_PROMPTS,pickUnused} from "@/data/gulfData";
 
 type Member = { slot: number; nickname: string; country: string | null; active: boolean };
 type GroupMessage = { id: string; sender_slot: number; body: string; created_at: string };
@@ -23,6 +27,10 @@ export function DuoGroupRoom({ size, nickname, onExit, onPresence, renderWaiting
  const [text,setText] = useState("");
  const [sending,setSending] = useState(false);
  const [reportOpen,setReportOpen] = useState(false);
+ const [membersOpen,setMembersOpen]=useState(false);
+ const [gamesOpen,setGamesOpen]=useState(false);
+ const [envelope,setEnvelope]=useState(false);
+ const [gameHidden,setGameHidden]=useState<string|null>(null);
  const room = useRef<string|null>(null);
  const active = useRef(false);
  const joining = useRef(false);
@@ -107,15 +115,16 @@ export function DuoGroupRoom({ size, nickname, onExit, onPresence, renderWaiting
   closing.current=true;generation.current++;
   try{await supabase.rpc("duo_group_leave",{p_room:room.current});} finally {presenceRef.current(false);exitRef.current();}
  }
- async function send(event:React.FormEvent){
-  event.preventDefault();if(!room.current||!text.trim()||sending)return;
-  const body=text.trim();setSending(true);
+ async function sendBody(body:string,clear=false){
+  if(!room.current||!body.trim()||sending)return;
+  setSending(true);
   try{
    const{error:failure}=await supabase.rpc("duo_group_send",{p_room:room.current,p_body:body});
    if(failure){setError("تعذر إرسال الرسالة. حاول مرة أخرى.");return;}
-   bottom.current=true;setText(current=>current.trim()===body?"":current);await refresh();
+   bottom.current=true;if(clear){setText("");setEnvelope(false);}await refresh();
   }finally{setSending(false);}
  }
+ async function send(event:React.FormEvent){event.preventDefault();if(text.trim())await sendBody(envelope?wrapEnvelope(text):text.trim(),true);}
  async function report(slot:number){
   if(!room.current||closing.current)return;
   const {error:failure}=await supabase.rpc("duo_group_report",{p_room:room.current,p_slot:slot});
@@ -133,19 +142,28 @@ export function DuoGroupRoom({ size, nickname, onExit, onPresence, renderWaiting
    retry: waiting ? undefined : () => { closing.current=false;void join(); },
   });
  }
- return <main className="chat-main"><section className="chat-shell group-shell" aria-label={roomLabel}>
-  <header className="group-header"><div className="group-title"><strong>{roomLabel}</strong><small>{state.members.filter(m=>m.active).length} من {state.capacity ?? state.members.length} متصلين</small></div>
-    <button aria-label="التبليغ والحظر" onClick={()=>setReportOpen(!reportOpen)} aria-expanded={reportOpen}><ShieldAlert size={19} color="#ef6f77"/></button>
-    <button aria-label="إنهاء المحادثة" onClick={()=>void leave()}><X size={20}/></button></header>
-  <div className="group-members">{state.members.map(member=><div key={member.slot} className={"group-member "+(member.active?"is-active":"")} style={{"--member-color":color(member.slot)} as CSSProperties} title={country(member)}>
-    <i className="member-dot"/><strong>{member.slot===state.mySlot?"أنت":label(member)}</strong><span>{country(member)}</span>
-  </div>)}</div>
+
+ const session=groupGameState(state.messages);
+ const current=session&&gameHidden!==session.id?session:null;
+ const myChoice=current?.answers[state.mySlot];
+ const visibleMessages=state.messages.filter(message=>parseGroupGame(message.body)?.kind!=="answer");
+ return <main className="chat-main"><section className="chat-shell group-shell solf-random-group" aria-label={roomLabel}>
+  <header className="group-header solf-random-head">
+   <button type="button" className="group-title group-profile-button" onClick={()=>setMembersOpen(true)} aria-label="أعضاء المحادثة"><span className="solf-member-stack">{state.members.map(member=><span key={member.slot} style={{"--member-color":color(member.slot)} as CSSProperties}><UserRound size={16}/></span>)}</span><span className="solf-group-profile-copy"><strong>{roomLabel}</strong><small>{state.members.filter(m=>m.active).length} من {state.capacity??state.members.length} متصلين</small></span></button>
+   <div className="chat-actions"><button aria-label="التبليغ والحظر" onClick={()=>setReportOpen(!reportOpen)} aria-expanded={reportOpen}><ShieldAlert size={19} color="#ef6f77"/></button><button aria-label="إنهاء المحادثة" onClick={()=>void leave()}><X size={20}/></button></div>
+  </header>
   {reportOpen&&<div className="group-report-panel"><strong>اختر الشخص للتبليغ والحظر</strong><small>سيتم إنهاء مشاركتك في هذه الغرفة.</small>{state.members.filter(m=>m.slot!==state.mySlot).map(member=><button key={member.slot} onClick={()=>void report(member.slot)}>{label(member)} · {country(member)}</button>)}<button onClick={()=>setReportOpen(false)}>إلغاء</button></div>}
   <div ref={box} className="messages" aria-live="polite" onScroll={event=>{const e=event.currentTarget;bottom.current=e.scrollHeight-e.scrollTop-e.clientHeight<80;}}>
-   {state.messages.length===0&&<div className="group-wait"><Users size={27}/><p>هلا فيكم! افتحوا أول سالفة.</p></div>}
-   {state.messages.map(message=>{const member=state.members.find(m=>m.slot===message.sender_slot);const mine=message.sender_slot===state.mySlot;return <div key={message.id} className={"message-row "+(mine?"own":"peer")} style={{"--member-color":color(message.sender_slot)} as CSSProperties}><div className="message-bubble">{!mine&&<div className="group-message-name">{label(member)} · {country(member)}</div>}<p>{message.body}</p><small style={{opacity:.72,fontSize:10}}>{new Date(message.created_at).toLocaleTimeString("ar-SA",{hour:"2-digit",minute:"2-digit"})}</small></div></div>;})}
+   {visibleMessages.length===0&&<div className="group-wait solf-random-empty"><Users size={27}/><p>هلا فيكم! افتحوا أول سالفة.</p><button className="secondary-button" onClick={()=>setGamesOpen(true)}><Gamepad2 size={17}/> العبوا سوا</button></div>}
+   {visibleMessages.map(message=>{const member=state.members.find(m=>m.slot===message.sender_slot);const mine=message.sender_slot===state.mySlot;const event=parseGroupGame(message.body);const name=mine?"أنت":label(member);return <div key={message.id} className={"message-row "+(mine?"own":"peer")} style={{"--member-color":color(message.sender_slot)} as CSSProperties}>
+    {isEnvelope(message.body)?<div className="postal-wrap solf-room-envelope"><small>{name} · {country(member)}</small><DuoPostalEnvelope text={envelopeText(message.body)}/></div>:event?.kind==="start"?<div className="duo-card solf-group-game-invite"><span className="game-icon"><Gamepad2 size={19}/></span><div><strong>{event.game.name}</strong><small>{name} بدأ تحديًا</small></div>{session?.id===message.id&&<button className="invite-pill" onClick={()=>setGameHidden(null)}>العب</button>}</div>:<div className="message-bubble"><div className="group-message-name">{name} <span>· {country(member)}</span></div><p>{message.body}</p><small style={{opacity:.72,fontSize:10}}>{new Date(message.created_at).toLocaleTimeString("ar-SA",{hour:"2-digit",minute:"2-digit"})}</small></div>}
+   </div>;})}
   </div>
+  {current&&<div className="duo-card game-stage-card solf-room-game"><div className="stage-head"><strong>{current.game.name}</strong><span className="stage-meta">{Object.keys(current.answers).length}/{state.members.filter(m=>m.active).length}</span><button className="round-close" aria-label="إخفاء اللعبة" onClick={()=>setGameHidden(current.id)}><X size={15}/></button></div><strong>{current.round.prompt}</strong><div className="solf-round-options">{current.round.options.map((option,i)=><button key={i} aria-pressed={myChoice===i} disabled={sending||myChoice!==undefined} onClick={()=>void sendBody(groupGameAnswer(current.id,i))}>{option}</button>)}</div>{myChoice!==undefined&&current.round.correct!==null&&<small>{myChoice===current.round.correct?"إجابة صحيحة!":"الإجابة: "+current.round.options[current.round.correct]}</small>}{current.host===state.mySlot&&<button className="stage-primary" disabled={sending} onClick={()=>void sendBody(groupGameStart(current.game.id,Math.floor(Math.random()*1000000000)))}>تحدٍ جديد</button>}</div>}
   {error&&<div className="group-error" role="alert">{error}</div>}
-  <form className="message-composer" onSubmit={send}><input value={text} onChange={event=>setText(event.target.value)} maxLength={1000} placeholder="اكتب رسالة..." aria-label="رسالتك" autoComplete="off"/><button className="group-send" type="submit" disabled={sending||!text.trim()} aria-label="إرسال"><ArrowUp size={22}/></button></form>
+  <div className="composer-area solf-random-compose"><form className="message-composer" onSubmit={send}><button className="games-button" type="button" aria-label="الألعاب" onClick={()=>setGamesOpen(true)}><Gamepad2 size={20}/></button><button className={"envelope-toggle"+(envelope?" active":"")} type="button" aria-label="ظرف" aria-pressed={envelope} onClick={()=>setEnvelope(v=>!v)}><Mail size={20}/></button><button className="games-button solf-random-salfa" type="button" aria-label="افتح سالفة" onClick={()=>{const i=pickUnused("solf_group_salfa",SALFA_PROMPTS.length,1)[0];setText(SALFA_PROMPTS[i]??"وش أكثر شيء تحبه؟");}}><Sparkles size={19}/></button><input value={text} onChange={event=>setText(event.target.value)} maxLength={envelope?988:1000} placeholder={envelope?"اكتب رسالة الظرف…":"اكتب رسالة…"} aria-label="رسالتك" autoComplete="off"/><button className="send-button" type="submit" disabled={sending||!text.trim()} aria-label="إرسال"><ArrowUp size={20}/></button></form></div>
+  {(membersOpen||gamesOpen)&&<div className="games-sheet" role="dialog" aria-modal="true" aria-label={membersOpen?"الأعضاء":"الألعاب"} onClick={()=>{setMembersOpen(false);setGamesOpen(false);}}><div className="games-panel" onClick={e=>e.stopPropagation()}><div className="games-head"><strong>{membersOpen?"الأعضاء":"الألعاب"}</strong><button type="button" className="round-close" aria-label="إغلاق القائمة" onClick={()=>{setMembersOpen(false);setGamesOpen(false);}}><X size={18}/></button></div>
+   {membersOpen?<div className="games-rows">{state.members.map(m=><div className="duo-card game-row" key={m.slot}><span className="game-icon" style={{color:color(m.slot)}}><UserRound size={20}/></span><span className="game-row-text"><strong>{m.slot===state.mySlot?"أنت":label(m)} · {country(m)}</strong><small>{m.active?"متصل":"غادر"}</small></span></div>)}</div>:<div className="games-grid">{GROUP_GAMES.map(game=><button key={game.id} className="duo-card game-tile" disabled={sending} onClick={()=>{void sendBody(groupGameStart(game.id,Math.floor(Math.random()*1000000000)));setGamesOpen(false);setGameHidden(null);}}><span className="game-tile-top"><span className="game-icon"><Gamepad2 size={20}/></span><span className="invite-pill">العب</span></span><strong>{game.name}</strong><small>{game.desc}</small></button>)}</div>}
+  </div></div>}
  </section></main>
 }
