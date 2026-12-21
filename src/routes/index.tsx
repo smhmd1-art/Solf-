@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, Check, ChevronDown, CloudOff, FileText, Gamepad2, Globe, Mail, Megaphone, Wrench, Lightbulb, LockKeyhole, LoaderCircle, MessageCircle, Moon, ShieldCheck, Sparkles, Sun, X } from "lucide-react";
+import { ArrowLeft, Check, CloudOff, FileText, Gamepad2, Globe, Mail, Megaphone, Wrench, Lightbulb, LockKeyhole, LoaderCircle, MessageCircle, Moon, ShieldCheck, Sparkles, Sun, X } from "lucide-react";
 import * as Dialog from "@radix-ui/react-dialog";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { supabase, requireAnonymousUser } from "@/lib/duo-supabase";
@@ -29,6 +29,7 @@ type OwnerStatus = "idle" | "checking" | "denied" | "verified" | "unavailable";
 type SuggestStatus = "idle" | "sending" | "sent" | "failed";
 type CoarseLocation = { latitude: number; longitude: number } | null;
 const WAVE_OPTIONS = [
+  { id: "sky", label: "سولف — سماوي" },
   { id: "green", label: "أخضر" },
   { id: "blue", label: "أزرق" },
   { id: "purple", label: "بنفسجي" },
@@ -68,7 +69,7 @@ function getCoarseLocation(): Promise<CoarseLocation> {
 function Index() {
   const [dark, setDark] = useState(false);
   const [ready, setReady] = useState(false);
-  const [wave, setWave] = useState<Wave>("purple");
+  const [wave, setWave] = useState<Wave>("sky");
   const [view, setView] = useState<View>("landing");
   const [modal, setModal] = useState<Modal>(null);
   const [ownerStatus, setOwnerStatus] = useState<OwnerStatus>("idle");
@@ -113,6 +114,7 @@ function Index() {
     const escape = (event: KeyboardEvent) => {
       if (event.key === "Escape") { setColorsOpen(false); colorTriggerRef.current?.focus(); }
     };
+    colorMenuRef.current?.querySelector<HTMLButtonElement>(".solf-color-orb.active")?.focus({ preventScroll: true });
     document.addEventListener("pointerdown", outside);
     document.addEventListener("keydown", escape);
     return () => {
@@ -376,16 +378,16 @@ function Index() {
       {view !== "chat" && view !== "searching" && <header className="duo-header">
         <button className="header-wordmark" aria-label="سولف" onClick={tapLogo}><span className="wordmark-text">سولف</span><span className="brand-dot" /></button>
         <div className="header-controls menu-pill" ref={colorMenuRef}>
-          <button type="button" ref={colorTriggerRef} className="wave-trigger" aria-label="لون سولف" aria-expanded={colorsOpen} aria-controls={colorsOpen ? "solf-wave-picker" : undefined} onClick={() => setColorsOpen((open) => !open)}>
-            <span className="wave-trigger-swatch" aria-hidden="true" /><ChevronDown size={14} aria-hidden="true" className={colorsOpen ? "is-open" : ""} />
-          </button>
-          <button type="button" className="theme-toggle" onClick={() => { setColorsOpen(false); setDark(!dark); }} aria-label={dark ? "الوضع الفاتح" : "الوضع الداكن"}>{dark ? <Sun size={16} /> : <Moon size={16} />}</button>
-          {colorsOpen && <section className="wave-picker" id="solf-wave-picker" aria-label="ألوان سولف">
-            <div className="wave-picker-head"><strong>لون سولف</strong><button type="button" className="wave-picker-close" aria-label="إغلاق الألوان" onClick={() => { setColorsOpen(false); colorTriggerRef.current?.focus(); }}><X size={16} /></button></div>
-            <div className="wave-picker-grid" role="group" aria-label="اختر اللون">
-              {WAVE_OPTIONS.map((option) => <button key={option.id} type="button" className={`wave-choice wave-choice-${option.id}`} aria-pressed={wave === option.id} onClick={() => chooseWave(option.id)}><span className="wave-choice-swatch" aria-hidden="true">{wave === option.id && <Check size={16} strokeWidth={2.5} />}</span><span>{option.label}</span></button>)}
+          <div className={`solf-color-stack ${colorsOpen ? "is-open" : ""}`}>
+            <button type="button" className="solf-color-trigger" ref={colorTriggerRef} aria-label="لون سولف" aria-expanded={colorsOpen} aria-controls="solf-color-tray" onClick={() => setColorsOpen((open) => !open)} tabIndex={colorsOpen ? -1 : 0} />
+            <div className="solf-color-tray" id="solf-color-tray" role="group" aria-label="اختر لون سولف" aria-hidden={!colorsOpen}>
+              {WAVE_OPTIONS.map((option, index) => {
+                const rank = option.id === wave ? 0 : WAVE_OPTIONS.filter((item) => item.id !== wave).findIndex((item) => item.id === option.id) + 1;
+                return <button key={option.id} type="button" className={`solf-color-orb wave-choice-${option.id} ${option.id === wave ? "active" : ""} ${rank <= 2 ? "is-peek" : ""}`} style={{ "--slot": index, "--rank": rank } as React.CSSProperties} aria-label={option.label} aria-pressed={wave === option.id} title={option.label} tabIndex={colorsOpen ? 0 : -1} disabled={!colorsOpen} onClick={() => chooseWave(option.id)}>{wave === option.id && <Check size={13} strokeWidth={2.5} aria-hidden="true" />}</button>;
+              })}
             </div>
-          </section>}
+          </div>
+          <button type="button" className="theme-toggle" onClick={() => { setColorsOpen(false); setDark(!dark); }} aria-label={dark ? "الوضع الفاتح" : "الوضع الداكن"}>{dark ? <Sun size={16} /> : <Moon size={16} />}</button>
         </div>
       </header>}
 

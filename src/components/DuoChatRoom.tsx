@@ -401,7 +401,7 @@ export function DuoChatRoom({ initialChat, userId, onNext, onExit }: {
               <div className="invite-text"><strong>{own ? `دعوة لعبة • ${control.game.name}` : `يدعوك تلعب: ${control.game.name}`}</strong>{note && <small role="status">{note}</small>}</div>
               {!outcome && !chat.ended_at && <div className="invite-actions">{own
                 ? <button type="button" onClick={() => void sendControl(gameMessage("decline", control.game.id, control.inviteId))}>إلغاء</button>
-                : <><button type="button" className="invite-accept" onClick={() => void sendControl(gameMessage("accept", control.game.id, control.inviteId, newGameData(control.game, control.data === GAME_BANK_VERSION)))}>قبول وبدء اللعب</button><button type="button" onClick={() => void sendControl(gameMessage("decline", control.game.id, control.inviteId))}>تجاهل</button></>}</div>}
+                : <><button type="button" className="invite-accept" onClick={() => void sendControl(gameMessage("accept", control.game.id, control.inviteId, newGameData(control.game, control.data)))}>قبول وبدء اللعب</button><button type="button" onClick={() => void sendControl(gameMessage("decline", control.game.id, control.inviteId))}>تجاهل</button></>}</div>}
             </div>
           </article>;
         }

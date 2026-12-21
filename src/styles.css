@@ -1484,3 +1484,26 @@ html, body { touch-action: manipulation; text-size-adjust: 100%; overscroll-beha
 .postal-label { bottom: 13px; }
 .postal-wrap { margin: 8px auto; }
 .postal-meta { margin-top: 5px; font-size: 11px; line-height: 1.4; font-variant-numeric: tabular-nums; }
+
+/* Original expanding colour orbs, with a fixed anchor so the moon never moves. */
+.duo-app[data-wave="sky"], .duo-dialog[data-wave="sky"] { --glow: #237a9f; --wave-fill: #237293; --button-ink: #fff; }
+.duo-app.dark[data-wave="sky"], .duo-dialog.dark[data-wave="sky"] { --glow: #72c7ec; --wave-fill: #246f90; --button-ink: #fff; }
+.wave-choice-sky { --swatch: #237293; }
+.dark .wave-choice-sky { --swatch: #246f90; }
+.solf-color-stack { --orb-size: 26px; --orb-step: 30px; position: relative; flex: 0 0 47px; width: 47px; height: 38px; }
+.solf-color-trigger { position: absolute; inset: 0; z-index: 12; border-radius: 999px; border: 0; padding: 0; background: transparent; }
+.solf-color-stack.is-open .solf-color-trigger { pointer-events: none; }
+.solf-color-tray { position: absolute; left: 0; top: 0; width: 47px; height: 38px; direction: ltr; pointer-events: none; }
+.solf-color-stack.is-open .solf-color-tray { width: calc(6 * var(--orb-step) + var(--orb-size)); pointer-events: auto; }
+.solf-color-orb { position: absolute; top: 6px; left: 0; width: var(--orb-size); height: var(--orb-size); z-index: calc(10 - var(--rank)); display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--surface); background: var(--swatch); color: #fff; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 15%); padding: 0; transform: translateX(calc(18px - min(var(--rank), 2) * 8px)) scale(.88); opacity: 0; transition: transform .28s cubic-bezier(.22,.75,.3,1), opacity .18s ease; pointer-events: none; }
+.solf-color-orb.active { transform: translateX(18px) scale(1); opacity: 1; }
+.solf-color-orb.is-peek { opacity: 1; }
+.solf-color-orb svg { opacity: 0; }
+.solf-color-stack.is-open .solf-color-orb { transform: translateX(calc(var(--slot) * var(--orb-step))); opacity: 1; pointer-events: auto; z-index: 2; }
+.solf-color-stack.is-open .solf-color-orb.active { box-shadow: 0 0 0 1.5px var(--swatch), inset 0 0 0 1px rgb(255 255 255 / 18%); }
+.solf-color-stack.is-open .solf-color-orb.active svg { opacity: 1; }
+.solf-color-stack.is-open .solf-color-orb:active { scale: .92; }
+.solf-color-orb:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+@media(max-width: 420px) { .solf-color-stack { --orb-size: 24px; --orb-step: 28px; } .solf-color-orb { top: 7px; } }
+@media(max-width: 360px) { .solf-color-stack { --orb-size: 22px; --orb-step: 25px; } .solf-color-orb { top: 8px; } }
+@media(prefers-reduced-motion: reduce) { .solf-color-orb { transition: none; } }
