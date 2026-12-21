@@ -1381,3 +1381,71 @@ html, body { touch-action: manipulation; text-size-adjust: 100%; overscroll-beha
 .duo-app .start-button:focus-visible, .duo-app .deck:focus-visible { outline: 2px solid var(--glow); outline-offset: 4px; }
 @media (max-width: 375px) { .duo-app .deck-card { padding: 7px; } .duo-app .deck-card .deck-head { gap: 4px; } .duo-app .deck-card .deck-head strong { font-size: 12px; } }
 @media (prefers-reduced-motion: reduce) { .duo-app .deck-card, .duo-app .deck-card > *, .duo-app .brand-area h1 button, .duo-app .presence-pill, .duo-app .start-button, .duo-app .deck { animation: none !important; transition: none !important; } }
+
+/* Solef v2 — an editorial, tactile interface with real miniature previews. */
+.duo-app,.duo-dialog {--font-brand:-apple-system,BlinkMacSystemFont,"SF Arabic","Tahoma",system-ui,sans-serif;}
+.duo-app .header-wordmark {font-family:var(--font-brand);font-size:27px;font-weight:750;letter-spacing:0;}
+.duo-app .brand-area h1 {font-size:clamp(76px,24vw,118px);line-height:1.15;margin:0 0 15px;}
+.duo-app .brand-area h1 button {font-family:var(--font-brand);font-weight:800;letter-spacing:0;color:var(--ink);line-height:1.12;}
+.duo-app .brand-area h1 button::after {width:.09em;height:.09em;margin-inline-start:.1em;}
+.duo-app .chat-mark {display:none;}
+.duo-app .landing {touch-action:pan-y;}
+.duo-app .landing-card .brand-area {margin-top:auto;}
+.duo-app .landing-card .presence-pill {font-size:12px;}
+.duo-app .deck {--p:0;--deck-width:48%;height:calc(158px + 88px * var(--p));margin:18px 0 13px;touch-action:none;transition:height .55s cubic-bezier(.2,.8,.2,1);animation:none;}
+.duo-app .deck.is-open {--p:1;}
+.duo-app .deck.is-dragging {transition:none;}
+.duo-app .deck .deck-card {width:var(--deck-width);height:139px;top:0;inset-inline-start:26%;padding:10px;gap:7px;border:1px solid #0001;border-radius:17px;background:#f9fbfa;color:#202724;box-shadow:0 16px 27px -15px #0007,0 2px 4px #0001;transform-origin:50% 50%;transition:transform .66s cubic-bezier(.18,.9,.3,1.15),opacity .3s,box-shadow .3s;}
+.duo-app .deck .deck-chat {z-index:3;transform:translate(0,calc(-1px * var(--p))) rotate(calc(-2deg * var(--p)));background:#edf4f1;}
+.duo-app .deck .deck-envelope {z-index:2;transform:translate(calc(8px + (48% - 8px)*var(--p)),calc(7px + 94px*var(--p))) rotate(calc(6deg - 3deg*var(--p)));background:#f8f5ed;}
+.duo-app .deck .deck-game {z-index:1;transform:translate(calc(-8px - (48% - 8px)*var(--p)),calc(12px + 89px*var(--p))) rotate(calc(-8deg + 4deg*var(--p)));background:#f0f1f7;}
+.duo-app .deck .deck-head {gap:7px;align-items:center;}
+.duo-app .deck .deck-head svg {width:16px;height:16px;padding:5px;background:transparent;color:#48615b;}
+.duo-app .deck .deck-head strong {font-size:14px;line-height:1.4;color:#212927;}
+.duo-app .deck .deck-head small {font-size:10px;color:#606b67;white-space:normal;line-height:1.25;}
+.duo-app .deck .deck-envelope>* , .duo-app .deck .deck-game>* {opacity:calc(.35 + .65*var(--p));}
+.duo-app .deck .solef-mini {position:relative;display:flex;min-height:0;flex:1;border-radius:10px;overflow:hidden;}
+.duo-app .deck .mini-conversation {background:#d8eae5;padding:6px 7px;flex-direction:column;gap:4px;}
+.duo-app .deck .mini-conversation span {align-self:flex-start;font-size:9px;color:white;padding:4px 9px;background:#457e72;border-radius:8px 8px 2px 8px;line-height:1.35;white-space:nowrap;}
+.duo-app .deck .mini-conversation span:nth-child(2) {align-self:flex-end;background:white;color:#475650;border-radius:8px 8px 8px 2px;}
+.duo-app .deck .mini-mail {background:#e9e4d7;justify-content:center;align-items:center;}
+.duo-app .deck .mini-mail i {position:absolute;width:68%;height:65%;border-radius:4px;background:#fffefa;box-shadow:0 5px 10px #0002;rotate:-6deg;}
+.duo-app .deck .mini-mail i::after {content:"";position:absolute;inset:0;border-radius:4px;background:linear-gradient(155deg,#e7e1d4,#fffefa);clip-path:polygon(0 0,100% 0,50% 64%);}
+.duo-app .deck .mini-mail b {z-index:1;font-size:9px;color:#5d766e;rotate:-6deg;margin-top:15px;}
+.duo-app .deck .mini-game {display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:6px 24px;gap:2px;background:#e1e4ef;}
+.duo-app .deck .mini-game span {display:grid;place-items:center;background:#fff9;color:#405376;font:600 13px system-ui;border-radius:3px;}
+.duo-app .deck.is-open .deck-card {box-shadow:0 19px 32px -17px #0006,0 2px 4px #0001;}
+.duo-app .deck:active .deck-card {filter:brightness(.98);}
+.duo-app .deck.is-dragging .deck-card {transition:none;}
+.duo-app .landing-card .start-button {border-radius:18px;min-height:56px;background:var(--glow);box-shadow:0 10px 24px -13px var(--glow);font-size:16px;}
+/* A dashboard, not a settings popup. */
+.duo-dialog.glass-dialog.owner-dialog {width:min(620px,calc(100% - 24px));padding:24px 20px;background:var(--surface);backdrop-filter:none;border-radius:24px;}
+.duo-dialog.owner-dialog .dialog-title{text-align:start;margin:0 0 18px;font-size:25px;line-height:1.5;}
+.owner-dialog .owner-panel {gap:13px;}
+.owner-dialog .owner-panel-top {gap:8px;}
+.owner-dialog .owner-live {font-size:10px;}
+.owner-dialog .owner-live i.is-live {animation:none;}
+.owner-dialog .owner-top-actions {gap:9px;}
+.owner-dialog .owner-top-actions button {font-size:11px;white-space:nowrap;}
+.owner-service {display:flex;justify-content:space-between;align-items:center;border-radius:14px;background:color-mix(in srgb,#2cb879 10%,var(--surface));padding:12px 14px;border:1px solid color-mix(in srgb,#2cb879 20%,transparent);}
+.owner-service span {display:flex;align-items:center;gap:8px;font-size:13px;font-weight:650;}
+.owner-service i {width:8px;height:8px;background:#2cb879;border-radius:100%;}
+.owner-service i.service-paused {background:#df8a2c;}
+.owner-service small {font-size:11px;color:var(--subtle-ink);}
+.owner-dialog .owner-stats {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+.owner-dialog .owner-stats div {min-height:86px;align-items:flex-start;justify-content:space-between;background:var(--card-bg,var(--surface));padding:12px 13px;border-radius:14px;gap:7px;}
+.owner-dialog .owner-stats div span {display:flex;align-items:center;gap:6px;font-size:12px;}
+.owner-dialog .owner-stats div span svg {color:var(--glow);}
+.owner-dialog .owner-stats strong {font-size:29px;font-weight:650;line-height:1.1;}
+.owner-dialog .owner-tabs {display:flex;overflow-x:auto;background:transparent;padding:0;border-radius:0;border-bottom:1px solid var(--line);gap:0;}
+.owner-dialog .owner-tabs button {flex:1 0 auto;padding:10px 10px;font-size:12px;border-radius:0;border-bottom:2px solid transparent;}
+.owner-dialog .owner-tabs button[aria-selected=true] {background:none;box-shadow:none;color:var(--glow);border-bottom-color:var(--glow);}
+.owner-dialog .owner-tab-body {max-height:40dvh;overflow-y:auto;}
+.owner-dialog .owner-rows {border-radius:14px;}
+.owner-dialog .owner-rows>div {padding:12px 14px;}
+.owner-dialog .owner-section {padding:15px;}
+@media(max-width:767px){.duo-dialog.glass-dialog.owner-dialog{top:var(--app-height,100dvh);left:0;right:0;width:100%;max-height:calc(var(--app-height,100dvh) - 16px);padding:24px 15px max(16px,env(safe-area-inset-bottom));border-radius:24px 24px 0 0;}.owner-dialog .owner-tab-body{max-height:40dvh;}}
+@media(max-height:650px){.duo-app .deck {height:calc(125px + 67px*var(--p));margin:10px 0;}.duo-app .deck .deck-card{height:108px;}.duo-app .deck .deck-envelope{transform:translate(calc(8px + (48% - 8px)*var(--p)),calc(7px + 74px*var(--p))) rotate(4deg);}.duo-app .deck .deck-game{transform:translate(calc(-8px - (48% - 8px)*var(--p)),calc(12px + 69px*var(--p))) rotate(-4deg);}.duo-app .brand-area h1{font-size:68px;}.duo-app .deck .mini-conversation span{font-size:8px;padding:2px 6px;}.duo-app .deck .mini-game{padding:3px 20px;}}
+@media(prefers-reduced-motion:reduce){.duo-app .deck,.duo-app .deck .deck-card,.duo-app .deck .deck-card>*{transition:none!important;animation:none!important;}}
+
+.owner-service i.service-unknown{background:var(--subtle-ink);}

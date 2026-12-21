@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, ArrowUp, Check, ChevronDown, Clock, Gamepad2, Heart, Mail, Reply, ShieldAlert, SkipForward, SmilePlus, Sparkles, Volume2, VolumeX, X, UserRound, MessageCircle } from "lucide-react";
+import { ArrowLeft, ArrowUp, Check, ChevronDown, Clock, Gamepad2, Heart, Mail, Reply, ShieldAlert, SkipForward, SmilePlus, Sparkles, Volume2, VolumeX, X, UserRound, MessageCircle, Ellipsis } from "lucide-react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { supabase } from "@/lib/duo-supabase";
 import { REACTIONS, chatDistance, nicknameLabel, type Reaction } from "@/lib/duo-upgrades";
@@ -33,6 +33,7 @@ export function DuoChatRoom({ initialChat, userId, onNext, onExit }: {
   const [text, setText] = useState("");
   const [reply, setReply] = useState<DuoMessage | null>(null);
   const [gamesOpen, setGamesOpen] = useState(false);
+  const [chatMenu, setChatMenu] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [reported, setReported] = useState(false);
@@ -378,10 +379,12 @@ export function DuoChatRoom({ initialChat, userId, onNext, onExit }: {
         </div>
       </div>
       <div className="chat-actions">
-        <button disabled={busy} aria-label="التالي" title="التالي" onClick={() => void nextChat()}><SkipForward size={17} /></button>
-        {!chat.ended_at && <button className="report-action" aria-label="تبليغ" title="تبليغ" onClick={() => setConfirmReport(true)}><ShieldAlert size={17} /></button>}
-        <button aria-label={muted ? "تشغيل الأصوات" : "كتم الأصوات"} aria-pressed={muted} title={muted ? "تشغيل الأصوات" : "كتم الأصوات"} onClick={toggleMute}>{muted ? <VolumeX size={17} /> : <Volume2 size={17} />}</button>
-        <button className="end-action" aria-label="إنهاء" title="إنهاء" disabled={Boolean(chat.ended_at)} onClick={() => void endChat()}><X size={17} /></button>
+        <button className="next-chat-action" disabled={busy} aria-label="التالي" title="التالي" onClick={() => void nextChat()}><SkipForward size={18} /><span>التالي</span></button>
+        <button className="chat-menu-toggle" type="button" aria-label="خيارات المحادثة" aria-expanded={chatMenu} onClick={() => setChatMenu(!chatMenu)}><Ellipsis size={21} /></button>
+        {chatMenu && <div className="chat-menu-pop">
+        {!chat.ended_at && <button className="report-action" aria-label="تبليغ" title="تبليغ" onClick={() => { setChatMenu(false); setConfirmReport(true); }}><ShieldAlert size={17} /><span>تبليغ</span></button>}
+        <button aria-label={muted ? "تشغيل الأصوات" : "كتم الأصوات"} aria-pressed={muted} title={muted ? "تشغيل الأصوات" : "كتم الأصوات"} onClick={toggleMute}>{muted ? <VolumeX size={17} /> : <Volume2 size={17} />}<span>{muted ? "تشغيل الأصوات" : "كتم الأصوات"}</span></button>
+        <button className="end-action" aria-label="إنهاء" title="إنهاء" disabled={Boolean(chat.ended_at)} onClick={() => { setChatMenu(false); void endChat(); }}><X size={17} /><span>إنهاء المحادثة</span></button></div>}
       </div>
     </header>
 
@@ -390,7 +393,7 @@ export function DuoChatRoom({ initialChat, userId, onNext, onExit }: {
       <div className="ended-actions"><button onClick={() => void nextChat()}>شخص جديد <ArrowLeft size={17} /></button><button onClick={onExit}>العودة للرئيسية</button></div>
     </div>}
 
-    <div className="messages" ref={messagesRef} aria-live="polite" onScroll={(event) => { const box = event.currentTarget; atBottom.current = box.scrollHeight - box.scrollTop - box.clientHeight < 80; if (atBottom.current && unread) setUnread(0); }} onClick={() => { if (longPressed.current) { longPressed.current = false; return; } if (pickerFor) setPickerFor(null); }}>
+    <div className="messages" ref={messagesRef} aria-live="polite" onScroll={(event) => { const box = event.currentTarget; atBottom.current = box.scrollHeight - box.scrollTop - box.clientHeight < 80; if (atBottom.current && unread) setUnread(0); }} onClick={() => { setChatMenu(false); if (longPressed.current) { longPressed.current = false; return; } if (pickerFor) setPickerFor(null); }}>
       {messages.length === 0 && !peerTyping && !chat.ended_at && <div className="ichat-empty">
         <div className="ichat-empty-mark" aria-hidden="true"><MessageCircle size={32} strokeWidth={1.55} /><span>✳</span></div>
         <strong>هلا! وش سالفتكم اليوم؟</strong>
@@ -442,7 +445,7 @@ export function DuoChatRoom({ initialChat, userId, onNext, onExit }: {
         <div className="ichat-quick-tools">
           <button type="button" className={`games-button ${gamesOpen ? "active" : ""}`} aria-label="ألعاب وتحديات" aria-expanded={gamesOpen} onClick={() => { inputRef.current?.blur(); setGamesOpen(true); }}><Gamepad2 size={18} /><span>الألعاب</span></button>
           <button type="button" className={`envelope-toggle ${envelopeMode ? "active" : ""}`} aria-label="إرسال كظرف بريدي" aria-pressed={envelopeMode} onPointerDown={(event) => event.preventDefault()} onClick={() => setEnvelopeMode(!envelopeMode)}><Mail size={18} /><span>ظرف</span></button>
-          <button type="button" className="games-button salfa-button" aria-label="افتح سالفة" title="افتح سالفة" onPointerDown={(event) => event.preventDefault()} onClick={openSalfa}><Sparkles size={17} /><span>افتح سالفة</span></button>
+          <button type="button" className="games-button salfa-button" aria-label="افتح سالفة" title="افتح سالفة" onPointerDown={(event) => event.preventDefault()} onClick={openSalfa}><Sparkles size={17} /><span>سالفة</span></button>
         </div>
         <div className="ichat-input-row">
           <input ref={inputRef} value={text} maxLength={1000} onChange={(event) => changeText(event.target.value)} placeholder={envelopeMode ? "اكتب رسالتك داخل الظرف..." : "اكتب رسالة…"} aria-label="نص الرسالة" autoComplete="off" enterKeyHint="send" onFocus={() => { if (atBottom.current) window.setTimeout(toBottom, 320); }} />

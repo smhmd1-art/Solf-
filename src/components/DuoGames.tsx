@@ -13,26 +13,18 @@ const GROUPS: readonly { title: string; note: string; ids: readonly GameId[] }[]
 
 // The games list: two large cards on top, the rest as rows. Picking one only sends an invite.
 export function DuoGamesSheet({ wins, onInvite, onClose }: { wins: number; onInvite: (game: GameInfo) => void; onClose: () => void }) {
+  const [category, setCategory] = useState("الكل");
+  const visible = category === "الكل" ? GROUPS : GROUPS.filter((group) => group.title === category);
   return <div className="games-sheet" role="dialog" aria-modal="true" aria-labelledby="duo-games-title" onClick={onClose}>
-    <div className="games-panel" onClick={(event) => event.stopPropagation()}>
-      <div className="games-head">
-        <strong id="duo-games-title">الألعاب</strong>
-        <span className="wins-chip">🏆 {wins} فوز</span>
-        <button type="button" className="round-close" aria-label="إغلاق الألعاب" onClick={onClose}><X size={17} /></button>
-      </div>
-      {GROUPS.map((group, groupIndex) => { const games = GAMES.filter((game) => group.ids.includes(game.id)); const big = groupIndex === 0 ? games.slice(0, 2) : []; return <section key={group.title} className="games-group" aria-label={group.title}>
-        <h3 className="games-group-title">{group.title}<small>{group.note}</small></h3>
-        {big.length > 0 && <div className="games-big">
-          {big.map((game) => { const Icon = ICONS[game.id]; return <button type="button" key={game.id} className="duo-card game-big" onClick={() => onInvite(game)}>
-            <span className="game-icon"><Icon size={21} strokeWidth={1.8} /></span><strong>{game.name}</strong><small>{game.desc}</small><span className="invite-pill">دعوة</span>
-          </button>; })}
-        </div>}
-        <div className="games-rows">
-          {games.slice(big.length).map((game) => { const Icon = ICONS[game.id]; return <button type="button" key={game.id} className="duo-card game-row" onClick={() => onInvite(game)}>
-            <span className="game-icon"><Icon size={20} strokeWidth={1.8} /></span><span className="game-row-text"><strong>{game.name}</strong><small>{game.desc}</small></span><span className="invite-pill">دعوة</span>
-          </button>; })}
-        </div>
-      </section>; })}
+    <div className="games-panel solef-games" onClick={(event) => event.stopPropagation()}>
+      <div className="games-head"><div><strong id="duo-games-title">العبوا سوا</strong><small>اختر لعبة وأرسل دعوة للطرف الثاني</small></div><span className="wins-chip">{wins} فوز</span><button type="button" className="round-close" aria-label="إغلاق الألعاب" onClick={onClose}><X size={19} /></button></div>
+      <div className="game-filters" role="group" aria-label="تصنيف الألعاب">{["الكل", ...GROUPS.map(group => group.title)].map(name => <button type="button" key={name} aria-pressed={name === category} onClick={() => setCategory(name)}>{name}</button>)}</div>
+      {visible.map(group => <section key={group.title} className="games-group" aria-label={group.title}>
+        <h3 className="games-group-title">{group.title}</h3>
+        <div className="solef-game-grid">{GAMES.filter(game => group.ids.includes(game.id)).map(game => { const Icon = ICONS[game.id]; return <button type="button" key={game.id} className="solef-game-tile" data-game={game.id} onClick={() => onInvite(game)}>
+          <span className="tile-art"><Icon size={34} strokeWidth={1.6} /></span><span className="tile-copy"><strong>{game.name}</strong><small>{game.desc}</small></span><span className="tile-arrow" aria-hidden="true">↖</span>
+        </button>; })}</div>
+      </section>)}
     </div>
   </div>;
 }

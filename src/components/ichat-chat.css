@@ -174,11 +174,88 @@
   .duo-app .ichat-chat button { transition:none; }
 }
 
-/* Solef glass: static gradients only, no expensive blur on scrolling messages. */
-.duo-app .chat-shell.ichat-chat { --chat-radius: 24px; }
-.duo-app .ichat-chat .chat-header, .duo-app .ichat-chat .message-composer { background: linear-gradient(150deg, color-mix(in srgb, var(--chat-card) 97%, var(--glow)), var(--chat-card)); border-radius: var(--chat-radius); box-shadow: 0 8px 22px -18px rgb(24 32 54 / 38%), inset 0 1px 0 color-mix(in srgb, white 14%, transparent); }
-.duo-app .ichat-chat .ichat-avatar { border-radius: 50%; }
-.duo-app .ichat-chat .message-row.own .message-bubble { background: linear-gradient(145deg, var(--chat-own), color-mix(in srgb, var(--chat-own) 90%, #101217)); }
-.duo-app .ichat-chat .ichat-quick-tools button { border-radius: 999px; min-height: 37px; }
-.duo-app .ichat-chat .send-button { border-radius: 50%; }
-.duo-app .ichat-chat .ichat-input-row { border-radius: 999px; }
+
+/* Solef conversation: compact floating controls, quiet surfaces and motion on demand. */
+.duo-app .chat-shell.ichat-chat { --chat-paper:#f4f5f3; --chat-card:#fff; --chat-own:color-mix(in srgb,var(--glow) 80%,#183a41); --chat-action:#edf0ef; --chat-line:rgb(21 35 35 / 9%); border-radius:28px; }
+.duo-app.dark .chat-shell.ichat-chat { --chat-paper:#101415; --chat-card:#1c2224; --chat-text:#f4f6f5; --chat-muted:#a6b2b3; --chat-own:color-mix(in srgb,var(--glow) 73%,#123c43); --chat-action:#293234; --chat-line:rgb(255 255 255 / 9%); }
+.duo-app .ichat-chat .chat-header { margin:8px 12px 0; padding:8px 10px; border-radius:20px; background:color-mix(in srgb,var(--chat-card) 94%,var(--chat-paper)); box-shadow:0 6px 20px -13px #0005,inset 0 1px 0 #fff1; z-index:5; }
+.ichat-chat .ichat-avatar { width:38px;height:38px;border-radius:50%;background:color-mix(in srgb,var(--chat-accent) 12%,var(--chat-card)); }
+.ichat-chat .ichat-peer-name { font-size:14px;font-weight:700; }
+.duo-app .ichat-chat .chat-actions { gap:5px;position:relative;align-items:center; }
+.duo-app .ichat-chat .chat-actions button { border-radius:50%;width:36px;height:36px; background:transparent;border:1px solid var(--chat-line); }
+.duo-app .ichat-chat .chat-actions .next-chat-action { width:auto;padding:0 11px;display:flex;gap:5px;border-radius:999px;background:var(--chat-action);font-size:12px;font-weight:650; }
+.duo-app .ichat-chat .chat-menu-pop { position:absolute;top:calc(100% + 12px);inset-inline-end:0;min-width:184px;padding:5px;background:var(--chat-card);color:var(--chat-text);border:1px solid var(--chat-line);border-radius:15px;box-shadow:0 15px 40px #0003;animation:solef-menu .22s cubic-bezier(.2,.8,.2,1) both; }
+.duo-app .ichat-chat .chat-menu-pop button { width:100%;height:42px;display:flex;justify-content:flex-start;gap:10px;padding:0 10px;border:0;border-radius:9px;color:var(--chat-text);font-size:13px;background:transparent;white-space:nowrap; }
+.duo-app .ichat-chat .chat-menu-pop .end-action {color:#d85d6d;}
+@keyframes solef-menu {from{opacity:0;transform:translateY(-5px) scale(.97)} to{opacity:1;transform:none}}
+.duo-app .ichat-chat .messages { background:none; padding:14px 13px; }
+.duo-app .ichat-chat .message-row { margin:5px 0; }
+.duo-app .ichat-chat .message-bubble { min-width:0;max-width:min(82%,460px); padding:7px 11px 3px; border-radius:17px 17px 5px 17px; }
+.duo-app .ichat-chat .peer .message-bubble {border-radius:17px 17px 17px 5px;}
+.duo-app .ichat-chat .message-bubble p {font-size:15px;line-height:1.62;font-weight:400;}
+.duo-app .ichat-chat .message-foot {gap:3px;margin-top:0;opacity:.72;}
+.duo-app .ichat-chat .message-foot time {font-size:9px;}
+.duo-app .ichat-chat .message-foot button {min-width:20px;min-height:20px;padding:2px;}
+.duo-app .ichat-chat .composer-area {background:var(--chat-paper);padding:5px 10px max(8px,env(safe-area-inset-bottom));}
+.duo-app .ichat-chat .message-composer {border-radius:22px;padding:5px;gap:2px;background:var(--chat-card);box-shadow:0 5px 18px -12px #0004,inset 0 1px 0 #fff1;}
+.ichat-chat .ichat-quick-tools {gap:0;padding:0 3px;}
+.duo-app .ichat-chat .ichat-quick-tools button {height:34px;min-height:34px;background:transparent;border-radius:12px;color:var(--chat-muted);font-size:12px;gap:6px;flex:1;}
+.duo-app .ichat-chat .ichat-quick-tools button + button {border-inline-start:1px solid var(--chat-line);}
+.duo-app .ichat-chat .ichat-quick-tools button.active {color:var(--chat-accent);background:var(--chat-action);}
+.ichat-chat .ichat-input-row {background:var(--chat-paper);border:1px solid var(--chat-line);border-radius:18px;padding:3px;gap:4px;}
+.duo-app .ichat-chat .message-composer .ichat-input-row input,.duo-app .ichat-chat .message-composer .ichat-input-row input:focus {height:38px;}
+.duo-app .ichat-chat .send-button {width:37px;height:37px;flex-basis:37px;border-radius:50%;background:var(--chat-own);}
+.duo-app .ichat-chat .send-button:disabled {background:var(--chat-action);}
+.duo-app .ichat-chat .ichat-empty-mark {border-radius:50%;background:var(--chat-action);box-shadow:none;}
+.duo-app .ichat-chat .ichat-empty-mark span {display:none;}
+.duo-app .ichat-chat .ichat-empty button {background:var(--chat-action);border:0;}
+.duo-app .ichat-chat .postal-wrap {width: min(238px,80%);margin:8px auto;}
+/* The letter is measured by normal layout. Opening is a flap flip followed by a paper reveal. */
+.solef-letter {position:relative; isolation:isolate;--paper:#f6f4ee;--paper-shadow:#cfc9b9;}
+.letter-case {position:relative;display:block;width:100%;aspect-ratio:1.58;border:0;padding:0;background:transparent;perspective:750px;isolation:isolate;cursor:pointer;transition:transform .2s;}
+.letter-case:active {transform:scale(.98);}
+.letter-back,.letter-front,.letter-flap {position:absolute;inset:0;border-radius:9px;}
+.letter-back {background:linear-gradient(135deg,#e7e1d5,#f8f5ed);box-shadow:0 13px 25px -13px #0007,0 0 0 1px #a2988050;}
+.letter-front {z-index:3;background:linear-gradient(152deg,#faf8f2 0%,#e9e4d9 100%);clip-path:polygon(0 0,50% 60%,100% 0,100% 100%,0 100%);box-shadow:inset 0 -1px 0 #fff;}
+.letter-front:after {content:"";position:absolute;inset:0;background:linear-gradient(34deg,transparent 49.5%,#aaa18b50 50%,transparent 50.5%),linear-gradient(-34deg,transparent 49.5%,#aaa18b50 50%,transparent 50.5%);opacity:.65;}
+.letter-flap {z-index:4;height:61%;background:linear-gradient(158deg,#fffdf8 0%,#e7e1d5 100%);clip-path:polygon(0 0,100% 0,52% 99%,48% 99%);transform-origin:top;transition:transform .52s cubic-bezier(.2,.7,.2,1),z-index 0s .24s;filter:drop-shadow(0 1px 1px #857d6650);}
+.letter-clasp {position:absolute;z-index:5;top:51%;left:50%;translate:-50% -10%;width:29px;height:29px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#a4b9b3,#527d78);color:#fff;font:700 16px system-ui;box-shadow:inset 0 0 0 1px #fff5,0 2px 4px #0004;transition:opacity .2s,scale .3s;}
+.letter-caption {position:absolute;z-index:6;bottom:10px;inset-inline:10px;display:flex;align-items:center;justify-content:space-between;font-size:10px;font-weight:600;color:#635e53;}
+.letter-caption small {font-size:10px;font-weight:500;}
+.letter-reveal {display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .52s cubic-bezier(.2,.8,.2,1),opacity .2s;position:relative;z-index:2;pointer-events:none;}
+.letter-reveal-inner {overflow:hidden;min-height:0;}
+.letter-sheet {margin:5px 8px 6px;padding:14px 14px 18px;background:#fffefa;color:#282b29;border-radius:5px;box-shadow:0 5px 18px #0002;transform:translateY(14px);transition:transform .45s cubic-bezier(.2,.8,.2,1);text-align:right;}
+.letter-sheet-heading {display:flex;justify-content:space-between;align-items:center;padding-bottom:9px;border-bottom:1px solid #deddd6;color:#77776e;font-size:11px;}
+.letter-sheet-heading span {font-weight:750;color:#54756f;}
+.letter-sheet p {font-size:15px;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere;margin:13px 0 0;}
+.letter-open .letter-flap {transform:rotateX(180deg);z-index:1;}
+.letter-open .letter-clasp {opacity:0;scale:.6;}
+.letter-open .letter-reveal {grid-template-rows:1fr;opacity:1;transition:grid-template-rows .58s .12s cubic-bezier(.2,.8,.2,1),opacity .25s .2s;pointer-events:auto;}
+.letter-open .letter-sheet {transform:none;transition-delay:.2s;}
+/* Games: one consistent card system, accessible filters and unambiguous tap targets. */
+.duo-app .ichat-chat .games-panel.solef-games {background:var(--chat-paper);color:var(--chat-text);border:1px solid var(--chat-line);box-shadow:0 -20px 65px #0003;backdrop-filter:none;max-width:440px;padding:20px 15px max(16px,env(safe-area-inset-bottom));gap:18px;}
+.solef-games .games-head {gap:8px;align-items:flex-start;}
+.solef-games .games-head>div{flex:1;min-width:0;display:grid;gap:3px;}
+.solef-games .games-head strong{font-size:24px;line-height:1.25;}
+.solef-games .games-head small{font-size:11px;color:var(--chat-muted);}
+.solef-games .wins-chip{font-size:11px;color:var(--chat-muted);background:var(--chat-card);border:1px solid var(--chat-line);white-space:nowrap;}
+.solef-games .round-close{background:var(--chat-action);color:var(--chat-text);border:0;}
+.game-filters{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;flex:none;}
+.game-filters button{padding:8px 12px;white-space:nowrap;border:1px solid var(--chat-line);border-radius:999px;background:var(--chat-card);color:var(--chat-muted);font-size:12px;transition:background .2s,transform .2s;}
+.game-filters button[aria-pressed=true]{background:var(--chat-accent);color:var(--chat-paper);border-color:transparent;font-weight:650;}
+.solef-games .games-group-title{font-size:15px;color:var(--chat-text);margin:0 2px;}
+.solef-game-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;}
+.solef-game-tile{isolation:isolate;position:relative;display:flex;flex-direction:column;text-align:start;gap:0;overflow:hidden;min-height:144px;padding:7px;background:var(--chat-card);border:1px solid var(--chat-line);border-radius:15px;color:var(--chat-text);transition:transform .2s cubic-bezier(.2,.9,.2,1),box-shadow .2s;animation:solef-menu .3s both;}
+.solef-game-tile:active{transform:scale(.96);}
+.tile-art{display:grid;place-items:center;height:65px;border-radius:10px;background:linear-gradient(135deg,#d7e8e5,#b4cfc9);color:#245e56;overflow:hidden;}
+.tile-art svg{transform:rotate(-8deg);filter:drop-shadow(0 4px 4px #0001);}
+.solef-game-tile[data-game=compat] .tile-art,.solef-game-tile[data-game=truth] .tile-art,.solef-game-tile[data-game=thisthat] .tile-art{background:linear-gradient(135deg,#f4e2e8,#ddbbc8);color:#87475b;}
+.solef-game-tile[data-game=xo] .tile-art,.solef-game-tile[data-game=number] .tile-art,.solef-game-tile[data-game=word] .tile-art{background:linear-gradient(135deg,#dce3f4,#b9c6e4);color:#3c5083;}
+.solef-game-tile[data-game=proverbs] .tile-art,.solef-game-tile[data-game=dialects] .tile-art,.solef-game-tile[data-game=rps] .tile-art{background:linear-gradient(135deg,#efe7d2,#d9c9a5);color:#735a2c;}
+.tile-copy{display:grid;gap:2px;padding:7px 3px 3px 15px;}
+.tile-copy strong{font-size:13px;line-height:1.4;}
+.tile-copy small{font-size:10px;line-height:1.5;color:var(--chat-muted);}
+.tile-arrow{position:absolute;bottom:8px;inset-inline-end:8px;font-size:13px;color:var(--chat-muted);}
+.duo-app .ichat-chat .game-stage-card {background:var(--chat-card);color:var(--chat-text);border:1px solid var(--chat-line);border-radius:18px;box-shadow:none;}
+@media(max-width:767px){.duo-app .chat-shell.ichat-chat {border-radius:0;} .duo-app .ichat-chat .chat-header{margin-top:calc(6px + env(safe-area-inset-top));}}
+@media(prefers-reduced-motion:reduce){.letter-case,.letter-flap,.letter-clasp,.letter-reveal,.letter-sheet,.solef-game-tile,.chat-menu-pop{animation:none!important;transition:none!important;}}

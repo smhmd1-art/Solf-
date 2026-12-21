@@ -16,7 +16,7 @@ export const Route = createFileRoute("/")({
     { title: "سولف — محادثة مجهولة" },
     { name: "description", content: "سولف، مساحة بسيطة للدردشة المجهولة بين شخصين في دول الخليج." },
     { property: "og:title", content: "سولف — محادثة مجهولة" },
-    { property: "og:description", content: "شخص جديد. حديث مجهول. مساحة لكما." },
+    { property: "og:description", content: "محادثة مجهولة في الخليج." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
   ] }),
@@ -85,7 +85,8 @@ function Index() {
   const [settings, setSettings] = useState<DuoSettings>({ announcement: "", maintenance: false });
   const [suggestion, setSuggestion] = useState("");
   const [suggestStatus, setSuggestStatus] = useState<SuggestStatus>("idle");
-  const [deckOpen, setDeckOpen] = useState(true);
+  const [deckOpen, setDeckOpen] = useState(false);
+  useEffect(() => { const timer = window.setTimeout(() => setDeckOpen(true), window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 360); return () => window.clearTimeout(timer); }, []);
   const [colorsOpen, setColorsOpen] = useState(false);
   const deckRef = useRef<HTMLButtonElement>(null);
   const deckDrag = useRef<{ y: number; start: number; progress: number; moved: boolean } | null>(null);
@@ -366,7 +367,7 @@ function Index() {
       {view === "chat" && chat ? <main className="chat-main"><DuoChatRoom key={chat.id} initialChat={chat} userId={userId} onNext={beginChat} onExit={leaveChat} /></main> : <main className={`landing ${view === "searching" ? "no-header" : ""}`} >
         <div className="orbit orbit-one" aria-hidden="true" /><div className="orbit orbit-two" aria-hidden="true" /><div className="orbit-point point-one" aria-hidden="true" /><div className="orbit-point point-two" aria-hidden="true" />
         <section className={`landing-card ${view !== "landing" ? "status-card" : ""}`} aria-label="ابدأ مع سولف">
-          <div className="brand-area"><div className="chat-mark" aria-hidden="true"><span /><span /></div><h1><button onClick={tapLogo} aria-label="شعار سولف">سولف</button></h1><p className="solef-tagline">شخص جديد، سالفة جديدة.</p></div>
+          <div className="brand-area"><div className="chat-mark" aria-hidden="true"><span /><span /></div><h1><button onClick={tapLogo} aria-label="شعار سولف">سولف</button></h1></div>
           <div className="presence-pill" role="status"><span className={`presence-dot ${presence === "online" ? "is-live" : ""}`} /><span>{presence === "online" ? "متصل الآن" : presence === "offline" ? "الخدمة غير متاحة" : "بانتظار الاتصال"}</span>{presence === "online" && <><span className="presence-divider">•</span><span className="presence-secondary">{chattingCount} يدردشون حالياً</span></>}</div>
           {onlineCount > 0 && <span className="sr-only">{onlineCount} متصلون</span>}
 
@@ -376,10 +377,10 @@ function Index() {
           {view === "error" && <div className="search-state"><span className="state-symbol"><CloudOff size={22} /></span><h2>تعذر الاتصال بالخدمة</h2><p>لم تدخل قائمة الانتظار. تحقق من اتصالك وحاول مجدداً.</p><button className="start-button" onClick={() => void beginChat()}>حاول مرة أخرى</button><button className="secondary-button" onClick={() => setView("landing")}>العودة</button></div>}
           {view === "landing" && <>
             <button type="button" className={`deck ${deckOpen ? "is-open" : ""}`} aria-expanded={deckOpen} aria-label="وش داخل سولف" ref={deckRef} onClick={toggleDeck} onPointerDown={deckDown} onPointerMove={deckMove} onPointerUp={deckUp} onPointerCancel={deckUp}>
-              <span className="deck-card deck-chat"><span className="deck-head"><MessageCircle size={17} strokeWidth={2} aria-hidden="true" /><span><strong>محادثة</strong><small>سوالف بدون أسماء</small></span></span><span className="deck-art art-chat" aria-hidden="true"><i /><i /><i /></span></span>
-              <span className="deck-card deck-envelope"><span className="deck-head"><Mail size={17} strokeWidth={2} aria-hidden="true" /><span><strong>ظرف</strong><small>رسالة بطريقتك</small></span></span><span className="deck-art art-envelope" aria-hidden="true"><i /></span></span>
-              <span className="deck-card deck-game"><span className="deck-head"><Gamepad2 size={17} strokeWidth={2} aria-hidden="true" /><span><strong>لعبة</strong><small>العبوا سوا</small></span></span><span className="deck-art art-game" aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /><i /><i /></span></span>
-              <span className="deck-hint" aria-hidden="true">اسحب أو اضغط</span>
+              <span className="deck-card deck-chat"><span className="deck-head"><MessageCircle size={17} strokeWidth={2} aria-hidden="true" /><span><strong>محادثة</strong><small>سوالف بدون أسماء</small></span></span><span className="solef-mini mini-conversation" aria-hidden="true"><span>هلا والله</span><span>يا هلا فيك</span><span>وش أخبارك؟</span></span></span>
+              <span className="deck-card deck-envelope"><span className="deck-head"><Mail size={17} strokeWidth={2} aria-hidden="true" /><span><strong>ظرف</strong><small>رسالة بطريقتك</small></span></span><span className="solef-mini mini-mail" aria-hidden="true"><i /><b>سولف</b></span></span>
+              <span className="deck-card deck-game"><span className="deck-head"><Gamepad2 size={17} strokeWidth={2} aria-hidden="true" /><span><strong>لعبة</strong><small>العبوا سوا</small></span></span><span className="solef-mini mini-game" aria-hidden="true"><span>×</span><span>○</span><span>×</span><span>○</span><span>×</span><span>○</span><span>×</span><span>○</span><span>×</span></span></span>
+              
             </button>
             <div className="card-divider" />
             {ownerCity && <div className="owner-location"><LockKeyhole size={13} /> موقع المالك التقريبي: {ownerCity.name}<button onClick={() => setOwnerCity(null)} aria-label="إزالة موقع المالك"><X size={13} /></button></div>}

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { EyeOff, RefreshCw, Trash2 } from "lucide-react";
+import { EyeOff, RefreshCw, Trash2, Users, MessageCircle, Clock, ShieldAlert } from "lucide-react";
 import { duoOwnerAction, type OwnerActionName } from "@/lib/duo-api";
 import { DUO_CITIES, type DuoCity } from "@/lib/duo";
 import { COUNTRY_LABELS, type OwnerSnapshot } from "@/lib/duo-upgrades";
@@ -60,11 +60,11 @@ export function DuoOwnerPanel({ token, onlineCount, chattingCount, selectedCity,
       <span className="owner-live"><i className={snapshot ? "is-live" : ""} />{updatedAt ? `آخر تحديث ${updatedAt.toLocaleTimeString("ar", { hour: "numeric", minute: "2-digit", second: "2-digit" })}` : "جارٍ التحميل…"}</span>
       <span className="owner-top-actions"><button className="text-button" disabled={refreshing} aria-label="تحديث الآن" onClick={() => void run("read")}><RefreshCw size={14} /> {refreshing ? "يحدّث…" : "تحديث"}</button><button className="text-button" onClick={onLogout}>خروج المالك</button></span>
     </div>
-    <div className="owner-stats">
-      <div><strong>{show(onlineCount)}</strong><span>متصل الآن</span></div>
-      <div><strong>{show(snapshot?.active_chats)}</strong><span>محادثات نشطة</span></div>
-      <div><strong>{show(snapshot?.queued)}</strong><span>في الانتظار</span></div>
-      <div><strong>{show(snapshot?.reports?.length)}</strong><span>بلاغات</span></div>
+    <div className="owner-service"><span><i className={!snapshot ? "service-unknown" : maintenance ? "service-paused" : ""} />{snapshot ? maintenance ? "الصيانة مفعّلة" : "الخدمة تعمل" : "جارٍ التحقق"}</span><small>حالة النظام</small></div><div className="owner-stats">
+      <div><span><Users size={17} /> متصل الآن</span><strong>{show(onlineCount)}</strong></div>
+      <div><span><MessageCircle size={17} /> محادثات نشطة</span><strong>{show(snapshot?.active_chats)}</strong></div>
+      <div><span><Clock size={17} /> في الانتظار</span><strong>{show(snapshot?.queued)}</strong></div>
+      <div><span><ShieldAlert size={17} /> بلاغات</span><strong>{show(snapshot?.reports?.length)}</strong></div>
     </div>
     <div className="owner-tabs" role="tablist" aria-label="أقسام لوحة المالك">{TABS.map((name) => <button role="tab" aria-selected={tab === name} key={name} onClick={() => { setTab(name); setNotice(""); }}>{name}{counts[name] ? <em>{counts[name]}</em> : null}</button>)}</div>
     <div className="owner-tab-body" role="tabpanel" aria-label={tab}>
