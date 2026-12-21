@@ -71,7 +71,7 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Arabic", "IBM Plex Sans Arabic", "Segoe UI", Roboto, sans-serif;
-  --font-brand: "Readex Pro", sans-serif;
+  --font-brand: "Aref Ruqaa", "Readex Pro", serif;
   --color-glass: var(--glass);
   --color-glow: var(--glow);
 }
@@ -1222,7 +1222,7 @@ button.duo-card:active { transform: scale(.98); }
 .postal-pocket polyline { stroke: rgb(90 70 30 / 16%); }
 .postal-flap-shape { background: linear-gradient(180deg, #FDFCF9, #F1ECE1); filter: drop-shadow(0 3px 4px rgb(90 70 30 / 20%)); }
 .postal-seal { display: grid; place-items: center; width: 40px; height: 40px; margin-left: -20px; top: 61px; background: radial-gradient(circle at 34% 28%, color-mix(in oklch, var(--glow) 70%, white), var(--glow) 58%, color-mix(in oklch, var(--glow) 70%, black)); box-shadow: inset 0 0 0 3px rgb(255 255 255 / 14%), inset 0 0 0 5px rgb(0 0 0 / 10%), 0 4px 10px rgb(60 40 10 / 40%); }
-.postal-seal::after { content: "د"; color: rgb(255 255 255 / 88%); font-family: var(--font-brand); font-size: 17px; font-weight: 700; line-height: 1; text-shadow: 0 1px 0 rgb(0 0 0 / 25%); }
+.postal-seal::after { content: "س"; color: rgb(255 255 255 / 88%); font-family: var(--font-brand); font-size: 17px; font-weight: 700; line-height: 1; text-shadow: 0 1px 0 rgb(0 0 0 / 25%); }
 .postal-stamp { width: 40px; height: 48px; border: 2px dotted rgb(90 70 30 / 30%); border-radius: 4px; background: linear-gradient(160deg, #fff, color-mix(in oklch, var(--glow) 10%, white)); color: rgb(17 19 24 / 55%); box-shadow: 0 2px 5px rgb(0 0 0 / 10%); }
 .postal-stamp::after { content: ""; position: absolute; top: 8px; left: 26px; width: 34px; height: 34px; border: 1px solid rgb(17 19 24 / 22%); border-radius: 50%; box-shadow: inset 0 0 0 4px transparent, inset 0 0 0 5px rgb(17 19 24 / 14%); pointer-events: none; }
 .postal-label { bottom: 16px; color: rgb(60 45 20 / 62%); font-size: 11.5px; font-weight: 600; }
@@ -1364,3 +1364,15 @@ html, body { touch-action: manipulation; text-size-adjust: 100%; overscroll-beha
 .dark .games-panel { background: linear-gradient(170deg, rgb(30 32 42 / 76%), rgb(16 18 24 / 80%)); }
 .duo-dialog.glass-dialog { box-shadow: var(--lg-shadow), 0 30px 80px rgb(0 0 0 / 30%); }
 .reaction-picker, .new-messages, .envelope-mode-pill { border-radius: 999px; }
+
+/* ===== Solef wordmark: calligraphic face needs joined letters and a smaller size than the old two-letter name ===== */
+.header-wordmark, .brand-area h1 button { letter-spacing: 0; }
+.header-wordmark { font-size: 34px; line-height: 1.5; }
+.brand-area h1 { font-size: clamp(88px, 27vw, 132px); line-height: 1.55; }
+.status-card .brand-area h1 { font-size: 68px; }
+/* Safari: no leftover home-bar gap above the keyboard, and no zoom on any field */
+.duo-app select, .duo-dialog select { font-size: 16px !important; }
+@media (max-width: 767px) {
+  .kb-open .duo-app .composer-area { padding-bottom: 8px !important; }
+  html, body { background: var(--surface, Canvas); }
+}

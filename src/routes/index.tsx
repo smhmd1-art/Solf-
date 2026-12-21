@@ -13,10 +13,10 @@ import { PREFERENCE_OPTIONS, SUGGESTION_MAX, type DuoSettings, type MatchPrefere
 
 export const Route = createFileRoute("/")({
   head: () => ({ meta: [
-    { title: "دُو — محادثة مجهولة" },
-    { name: "description", content: "دُو، مساحة بسيطة للدردشة المجهولة بين شخصين في دول الخليج." },
-    { property: "og:title", content: "دُو — محادثة مجهولة" },
-    { property: "og:description", content: "شخص جديد. حديث مجهول. مساحة لكما." },
+    { title: "سولف — محادثة مجهولة" },
+    { name: "description", content: "سولف، مساحة بسيطة للدردشة المجهولة بين شخصين في دول الخليج." },
+    { property: "og:title", content: "سولف — محادثة مجهولة" },
+    { property: "og:description", content: "سولف مع شخص من الخليج، بدون اسم ولا حساب." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
   ] }),
@@ -44,7 +44,7 @@ const PRIVACY_POINTS: LegalPoint[] = [
   { title: "رسائل مؤقتة", text: "تُحذف الرسائل نهائياً فور انتهاء المحادثة، ولا أحد يقدر يرجع لها." },
   { title: "موقع تقريبي فقط", text: "نستخدمه لحساب المسافة بينكم، ولا تظهر إحداثياتك لأحد." },
   { title: "اسمك اختيارك", text: "الاسم المستعار اختياري، ويظهر للطرف الآخر خلال المحادثة فقط." },
-  { title: "داخل الخليج", text: "دُو متاح داخل دول الخليج فقط، ونعرف الدولة من الاتصال بدون حفظ عنوانك." },
+  { title: "داخل الخليج", text: "سولف متاح داخل دول الخليج فقط، ونعرف الدولة من الاتصال بدون حفظ عنوانك." },
 ];
 const TERMS_POINTS: LegalPoint[] = [
   { title: "الاحترام أولاً", text: "تحدث بلطف واحترم الطرف الآخر." },
@@ -354,7 +354,7 @@ function Index() {
       <div className="ambient ambient-one" aria-hidden="true" /><div className="ambient ambient-two" aria-hidden="true" /><div className="ambient ambient-three" aria-hidden="true" />
       {settings.announcement && <div className="duo-banner" role="status"><Megaphone size={15} aria-hidden="true" /><span>{settings.announcement}</span></div>}
       {view !== "chat" && view !== "searching" && <header className="duo-header">
-        <button className="header-wordmark" aria-label="دُو" onClick={tapLogo}><span className="wordmark-text">دُو</span><span className="brand-dot" /></button>
+        <button className="header-wordmark" aria-label="سولف" onClick={tapLogo}><span className="wordmark-text">سولف</span><span className="brand-dot" /></button>
         <div className="header-controls menu-pill">
           <div className={`color-stack ${colorsOpen ? "is-open" : ""}`} role="group" aria-label="لون موجة الخلفية">
             {WAVE_OPTIONS.map((option, index) => <button key={option.id} type="button" className={`color-dot color-${option.id} ${wave === option.id ? "active" : ""}`} style={{ "--i": index, "--behind": WAVE_OPTIONS.filter((item) => item.id !== wave).findIndex((item) => item.id === option.id) + 1 } as React.CSSProperties} aria-label={option.label} aria-pressed={wave === option.id} title={option.label} onClick={() => chooseWave(option.id)} />)}
@@ -365,17 +365,17 @@ function Index() {
 
       {view === "chat" && chat ? <main className="chat-main"><DuoChatRoom key={chat.id} initialChat={chat} userId={userId} onNext={beginChat} onExit={leaveChat} /></main> : <main className={`landing ${view === "searching" ? "no-header" : ""}`} onPointerDown={deckDown} onPointerMove={deckMove} onPointerUp={deckUp} onPointerCancel={deckUp} onWheel={(event) => { if (view === "landing" && Math.abs(event.deltaY) > 4) setDeckOpen(event.deltaY > 0); }}>
         <div className="orbit orbit-one" aria-hidden="true" /><div className="orbit orbit-two" aria-hidden="true" /><div className="orbit-point point-one" aria-hidden="true" /><div className="orbit-point point-two" aria-hidden="true" />
-        <section className={`landing-card ${view !== "landing" ? "status-card" : ""}`} aria-label="ابدأ مع دُو">
-          <div className="brand-area"><div className="chat-mark" aria-hidden="true"><span /><span /></div><h1><button onClick={tapLogo} aria-label="شعار دُو">دُو</button></h1></div>
+        <section className={`landing-card ${view !== "landing" ? "status-card" : ""}`} aria-label="ابدأ مع سولف">
+          <div className="brand-area"><div className="chat-mark" aria-hidden="true"><span /><span /></div><h1><button onClick={tapLogo} aria-label="شعار سولف">سولف</button></h1></div>
           <div className="presence-pill" role="status"><span className={`presence-dot ${presence === "online" ? "is-live" : ""}`} /><span>{presence === "online" ? "متصل الآن" : presence === "offline" ? "الخدمة غير متاحة" : "بانتظار الاتصال"}</span>{presence === "online" && <><span className="presence-divider">•</span><span className="presence-secondary">{chattingCount} يدردشون حالياً</span></>}</div>
           {onlineCount > 0 && <span className="sr-only">{onlineCount} متصلون</span>}
 
           {view === "searching" && <div className="search-state"><LoaderCircle className="spin animate-spin" size={33} /><h2>ندور لك أحد صاحي الحين...</h2><p>ابقَ هنا، ستبدأ المحادثة فور توفر شخص.</p><button className="secondary-button" onClick={() => void cancelSearch()}>إلغاء البحث</button></div>}
-          {view === "blocked" && <div className="search-state"><span className="state-symbol"><Globe size={22} /></span><h2>دُو.. قريباً في دولتك</h2><p>متاح حالياً في دول الخليج فقط.</p><button className="secondary-button" onClick={() => setView("landing")}>العودة</button></div>}
-          {view === "maintenance" && <div className="search-state"><span className="state-symbol"><Wrench size={22} /></span><h2>دُو في صيانة قصيرة</h2><p>نرجع لك قريباً. المحادثات متوقفة مؤقتاً.</p></div>}
+          {view === "blocked" && <div className="search-state"><span className="state-symbol"><Globe size={22} /></span><h2>سولف.. قريباً في دولتك</h2><p>متاح حالياً في دول الخليج فقط.</p><button className="secondary-button" onClick={() => setView("landing")}>العودة</button></div>}
+          {view === "maintenance" && <div className="search-state"><span className="state-symbol"><Wrench size={22} /></span><h2>سولف في صيانة قصيرة</h2><p>نرجع لك قريباً. المحادثات متوقفة مؤقتاً.</p></div>}
           {view === "error" && <div className="search-state"><span className="state-symbol"><CloudOff size={22} /></span><h2>تعذر الاتصال بالخدمة</h2><p>لم تدخل قائمة الانتظار. تحقق من اتصالك وحاول مجدداً.</p><button className="start-button" onClick={() => void beginChat()}>حاول مرة أخرى</button><button className="secondary-button" onClick={() => setView("landing")}>العودة</button></div>}
           {view === "landing" && <>
-            <button type="button" className={`deck ${deckOpen ? "is-open" : ""}`} aria-expanded={deckOpen} aria-label="وش داخل دُو" ref={deckRef} onClick={toggleDeck}>
+            <button type="button" className={`deck ${deckOpen ? "is-open" : ""}`} aria-expanded={deckOpen} aria-label="وش داخل سولف" ref={deckRef} onClick={toggleDeck}>
               <span className="deck-card deck-chat"><span className="deck-head"><MessageCircle size={17} strokeWidth={2} aria-hidden="true" /><span><strong>محادثة</strong><small>شخص حقيقي</small></span></span><span className="deck-art art-chat" aria-hidden="true"><i /><i /><i /></span></span>
               <span className="deck-card deck-envelope"><span className="deck-head"><Mail size={17} strokeWidth={2} aria-hidden="true" /><span><strong>ظرف</strong><small>ينفتح بضغطة</small></span></span><span className="deck-art art-envelope" aria-hidden="true"><i /></span></span>
               <span className="deck-card deck-game"><span className="deck-head"><Gamepad2 size={17} strokeWidth={2} aria-hidden="true" /><span><strong>لعبة</strong><small>تحديات بينكم</small></span></span><span className="deck-art art-game" aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /><i /><i /></span></span>
@@ -386,8 +386,8 @@ function Index() {
             <button className="start-button" onClick={openSetup}><MessageCircle size={21} strokeWidth={1.7} /><span>ابدأ الدردشة</span><ArrowLeft size={20} strokeWidth={1.8} /></button>
           </>}
         </section>
-        <footer className="legal-bar" aria-label="معلومات دُو">
-          <nav className="legal-links" aria-label="روابط دُو"><button onClick={() => setModal("privacy")}><ShieldCheck size={14} aria-hidden="true" />الخصوصية</button><button onClick={() => setModal("terms")}><FileText size={14} aria-hidden="true" />السياسة</button><button onClick={openSuggest}><Lightbulb size={14} aria-hidden="true" />اقتراحات</button></nav>
+        <footer className="legal-bar" aria-label="معلومات سولف">
+          <nav className="legal-links" aria-label="روابط سولف"><button onClick={() => setModal("privacy")}><ShieldCheck size={14} aria-hidden="true" />الخصوصية</button><button onClick={() => setModal("terms")}><FileText size={14} aria-hidden="true" />السياسة</button><button onClick={openSuggest}><Lightbulb size={14} aria-hidden="true" />اقتراحات</button></nav>
         </footer>
       </main>}
 
@@ -411,7 +411,7 @@ function Index() {
           {(modal === "privacy" || modal === "terms") && <>
             <div className="dialog-symbol">{modal === "privacy" ? <ShieldCheck size={24} /> : <FileText size={24} />}</div>
             <Dialog.Title className="dialog-title">{modal === "privacy" ? "الخصوصية" : "السياسة"}</Dialog.Title>
-            <Dialog.Description className="dialog-description">{modal === "privacy" ? "محادثة مجهولة ومؤقتة بين شخصين في الخليج." : "دُو مساحة محترمة للمحادثة المجهولة في الخليج."}</Dialog.Description>
+            <Dialog.Description className="dialog-description">{modal === "privacy" ? "محادثة مجهولة ومؤقتة بين شخصين في الخليج." : "سولف مساحة محترمة للمحادثة المجهولة في الخليج."}</Dialog.Description>
             <ol className="legal-list">{(modal === "privacy" ? PRIVACY_POINTS : TERMS_POINTS).map((point, index) => <li key={point.title}><span aria-hidden="true">{index + 1}</span><div><strong>{point.title}</strong><p>{point.text}</p></div></li>)}</ol>
             <button className="dialog-button" onClick={() => setModal(null)}>فهمت</button>
           </>}
@@ -432,8 +432,8 @@ function Index() {
           {modal === "suggest" && <>
             <div className="dialog-symbol"><Lightbulb size={24} /></div>
             <Dialog.Title className="dialog-title">اقتراحات</Dialog.Title>
-            <Dialog.Description className="dialog-description">عندك فكرة تحلّي دُو؟ اكتبها وتوصل للمؤسس مباشرة.</Dialog.Description>
-            {suggestStatus === "sent" ? <p className="suggest-thanks" role="status">شكراً! وصل اقتراحك لمؤسس دُو</p> : <form className="setup-form" onSubmit={(event) => void submitSuggestion(event)}>
+            <Dialog.Description className="dialog-description">عندك فكرة تحلّي سولف؟ اكتبها وتوصل للمؤسس مباشرة.</Dialog.Description>
+            {suggestStatus === "sent" ? <p className="suggest-thanks" role="status">شكراً! وصل اقتراحك لمؤسس سولف</p> : <form className="setup-form" onSubmit={(event) => void submitSuggestion(event)}>
               <textarea className="glass-input glass-textarea" aria-label="اقتراحك" placeholder="اكتب اقتراحك هنا…" maxLength={SUGGESTION_MAX} value={suggestion} onChange={(event) => setSuggestion(event.target.value)} />
               <div className="field-foot"><small>{suggestion.length}/{SUGGESTION_MAX}</small></div>
               {suggestStatus === "failed" && <p className="owner-notice" role="alert">تعذر إرسال الاقتراح. حاول مرة ثانية.</p>}

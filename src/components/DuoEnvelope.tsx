@@ -37,7 +37,7 @@ export function DuoEnvelope({ openInitially = false }: { openInitially?: boolean
     {!open ? <button className="envelope-pill" onClick={() => setOpen(true)}>رسالة في ظرف ✉️<small>اقرأ رسالة تركها شخص قبلك</small></button> : <>
       <div className="envelope-letter"><span className="envelope-icon" aria-hidden="true">✉️</span>{envelope ? <><p>{envelope.body}</p><small>مرسلة من {COUNTRY_LABELS[envelope.country_code] ?? "دولة خليجية"}</small><button className="text-button" onClick={() => void report()}>الإبلاغ عن الظرف</button></> : <p>ما فيه ظرف من زائر قبلك للحين. كن أول من يترك كلمة لطيفة.</p>}</div>
       <form onSubmit={(event) => void submit(event)}><textarea aria-label="رسالتك في الظرف" placeholder="اترك رسالة في ظرف للي بعدك ✍️" maxLength={140} value={body} onChange={(event) => setBody(event.target.value)} /><div className="envelope-footer"><small>{body.length}/140</small><button className="dialog-button" disabled={busy || !body.trim()}>{busy ? "جارٍ الإرسال…" : "إرسال الظرف"}</button></div></form>
-      <p className="dialog-note">رسالتك عامة لزوار دُو. لا تكتب معلومات شخصية.</p>
+      <p className="dialog-note">رسالتك عامة لزوار سولف. لا تكتب معلومات شخصية.</p>
     </>}{notice && <p role="status" className="dialog-note">{notice}</p>}
   </div>;
 }

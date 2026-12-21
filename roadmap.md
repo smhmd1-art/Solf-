@@ -20,3 +20,5 @@ Owner's written design brief, done in stages to save credits.
 - [x] iPhone liquid glass look (iOS-style): glass composer pill, round glass buttons, lens highlights, continuous corners
 - [ ] Owner asked for "an iPhone file" for the app: waiting on his answer (real iPhone app vs. current home-screen web app)
 - [x] Dialect bank rewritten with everyday words (189)
+- [x] Renamed to سولف (Solef): name, wordmark font, page titles, envelope seal; Safari keyboard gap and field zoom
+- [ ] Solef brief still open (owner has few credits): new envelope motion, deck drag, games sheet redesign, bigger owner dashboard, chat restyle

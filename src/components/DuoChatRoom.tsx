@@ -366,7 +366,7 @@ export function DuoChatRoom({ initialChat, userId, onNext, onExit }: {
   }
 
   const status = chat.ended_at ? (reported ? "تم البلاغ والحظر." : "انتهت المحادثة.") : peerTyping ? "يكتب الآن..." : peerAway ? "غاب لحظة… ننتظره" : "متصل الآن";
-  return <section className="chat-shell" aria-label="محادثة دُو">
+  return <section className="chat-shell" aria-label="محادثة سولف">
     <header className="chat-header">
       <div className="peer-info">
         <strong className={`peer-status ${chat.ended_at ? "is-ended" : peerTyping ? "is-typing" : peerAway ? "is-away" : ""}`} role="status"><i aria-hidden="true" />{status}</strong>

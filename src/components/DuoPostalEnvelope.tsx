@@ -26,7 +26,7 @@ export function DuoPostalEnvelope({ text }: { text: string }) {
     <div className="postal-body" />
     <div className="postal-flap" aria-hidden="true"><span className="postal-flap-shape" /><span className="postal-seal" /></div>
     <div className="postal-paper" ref={paperRef} aria-hidden={!open}>
-      <div className="postal-paper-head">رسالة خاصة • دُو.</div>
+      <div className="postal-paper-head">رسالة خاصة • سولف.</div>
       <p>{text}</p>
     </div>
     <div className="postal-pocket">
