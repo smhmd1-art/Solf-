@@ -21,4 +21,5 @@ Owner's written design brief, done in stages to save credits.
 - [ ] Owner asked for "an iPhone file" for the app: waiting on his answer (real iPhone app vs. current home-screen web app)
 - [x] Dialect bank rewritten with everyday words (189)
 - [x] Renamed to سولف (Solef): name, wordmark font, page titles, envelope seal; Safari keyboard gap and field zoom
-- [ ] Solef brief still open (owner has few credits): new envelope motion, deck drag, games sheet redesign, bigger owner dashboard, chat restyle
+- [x] Games sheet redesign (random game, filters, grid), owner dashboard tools (live trend, search, export, pause refresh, quick actions), staged envelope motion
+- [ ] Solef brief still open: chat restyle pass, deck drag tuning, app icon with the new name

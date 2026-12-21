@@ -1376,3 +1376,46 @@ html, body { touch-action: manipulation; text-size-adjust: 100%; overscroll-beha
   .kb-open .duo-app .composer-area { padding-bottom: 8px !important; }
   html, body { background: var(--surface, Canvas); }
 }
+
+/* ===== Games sheet: lucky pick, filter chips, even grid ===== */
+.games-lucky { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 66px; padding: 10px 14px; border: 0; border-radius: 22px; background: linear-gradient(135deg, var(--glow), color-mix(in oklch, var(--glow) 72%, black)); color: var(--button-ink); text-align: start; box-shadow: inset 0 1px 0 rgb(255 255 255 / 28%), 0 14px 26px -16px var(--glow); transition: transform .2s var(--ease-spring); }
+.games-lucky:active { transform: scale(.98); }
+.games-lucky .game-icon { background: rgb(255 255 255 / 20%); color: inherit; }
+.games-lucky small { color: inherit; opacity: .8; }
+.games-lucky .invite-pill { background: rgb(255 255 255 / 92%); color: var(--glow); }
+.games-filters { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; flex: 0 0 auto; }
+.games-filters button { flex: 0 0 auto; padding: 7px 14px; border: 1px solid var(--lg-line, var(--line)); border-radius: 999px; background: color-mix(in oklch, var(--surface) 60%, transparent); color: var(--subtle-ink); font-size: 13px; font-weight: 600; transition: background .2s, color .2s; }
+.games-filters button[aria-selected="true"] { border-color: transparent; background: var(--ink); color: var(--surface); }
+.games-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.game-tile { display: flex; flex-direction: column; align-items: stretch; gap: 3px; min-width: 0; padding: 14px; border-radius: 22px; text-align: start; animation: duo-tile-in .35s var(--ease-out) both; }
+.game-tile:active { transform: scale(.97); }
+.game-tile-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.game-tile strong { font-size: 15px; }
+.game-tile small { color: var(--subtle-ink); font-size: 12px; line-height: 1.5; }
+.game-meta { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.game-meta i { padding: 2px 8px; border-radius: 999px; background: color-mix(in oklch, var(--glow) 11%, transparent); color: var(--glow); font-size: 11px; font-style: normal; font-weight: 600; }
+@keyframes duo-tile-in { from { opacity: 0; transform: translateY(8px) scale(.98); } }
+
+/* ===== Owner dashboard: live trend, tools, chips ===== */
+.owner-trend { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid var(--card-line, var(--line)); border-radius: 14px; background: var(--card-bg, var(--surface)); }
+.owner-trend div { display: flex; flex: 0 0 auto; flex-direction: column; gap: 2px; }
+.owner-trend strong { font-size: 13px; }
+.owner-trend span { color: var(--subtle-ink); font-size: 11px; }
+.owner-trend svg { flex: 1; min-width: 0; height: 34px; direction: ltr; }
+.owner-trend polyline { fill: none; stroke: var(--glow); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.owner-tools { display: flex; align-items: center; gap: 8px; }
+.owner-tools input { flex: 1; min-width: 0; height: 40px; }
+.owner-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.owner-chips span { padding: 4px 10px; border-radius: 999px; background: color-mix(in oklch, var(--glow) 10%, transparent); font-size: 12px; }
+.owner-chips em { color: var(--glow); font-style: normal; font-weight: 700; }
+.owner-top-actions { flex-wrap: wrap; justify-content: flex-end; }
+
+/* ===== Envelope: staged opening (seal, flap, then letter) and the reverse on closing ===== */
+.postal:active { transform: scale(.985); }
+.postal-flap { transition: transform .55s cubic-bezier(.45, .05, .2, 1) .36s, z-index 0s .63s; }
+.postal.is-open .postal-flap { transition: transform .55s cubic-bezier(.45, .05, .2, 1) .08s, z-index 0s .35s; }
+.postal-seal { transition: opacity .2s ease .8s, transform .35s var(--ease-spring) .8s; }
+.postal.is-open .postal-seal { transform: scale(.55); transition: opacity .16s ease, transform .16s ease; }
+.postal-paper { transition: transform .45s cubic-bezier(.5, 0, .3, 1), opacity .15s ease .32s; }
+.postal.is-open .postal-paper { transition: transform .9s cubic-bezier(.22, 1, .36, 1) .44s, opacity .12s ease .42s; }
+@media (prefers-reduced-motion: reduce) { .postal-flap, .postal-paper, .postal-seal, .game-tile { transition-duration: .01s !important; transition-delay: 0s !important; animation: none; } }

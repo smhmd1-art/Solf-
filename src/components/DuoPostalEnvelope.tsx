@@ -18,7 +18,8 @@ export function DuoPostalEnvelope({ text }: { text: string }) {
   }, [open, text]);
 
   function toggle() {
-    if (!open) playPaper();
+    // The rustle lands when the letter starts sliding, not when the flap lifts.
+    window.setTimeout(playPaper, open ? 0 : 420);
     setOpen(!open);
   }
 

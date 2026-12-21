@@ -1,18 +1,22 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeftRight, Flame, Grid3x3, Hand, Hash, HeartHandshake, Languages, MapPin, MessageCircleQuestion, Quote, RotateCcw, Shuffle, Smile, X, type LucideIcon } from "lucide-react";
+import { ArrowLeftRight, Flame, Grid3x3, Hand, Hash, HeartHandshake, Languages, MapPin, MessageCircleQuestion, Quote, RotateCcw, Shuffle, Smile, X, type LucideIcon, Shuffle as ShuffleIcon } from "lucide-react";
 import { ticTacToeWinner } from "@/lib/duo";
 import { GAMES, roundPoints, type GameId, type GameInfo, type Round } from "@/lib/duo-games";
 
 const ICONS: Record<GameId, LucideIcon> = { cities: MapPin, dialects: Languages, compat: HeartHandshake, word: MessageCircleQuestion, rps: Hand, xo: Grid3x3, would: Shuffle, number: Hash, truth: Flame, proverbs: Quote, emoji: Smile, thisthat: ArrowLeftRight };
 
-const GROUPS: readonly { title: string; note: string; ids: readonly GameId[] }[] = [
-  { title: "تحديات معرفة", note: "من يجاوب صح أكثر", ids: ["cities", "dialects", "proverbs", "emoji", "word"] },
-  { title: "بينكم", note: "تعرّفوا على بعض", ids: ["compat", "thisthat", "would", "truth"] },
-  { title: "سريعة", note: "دقيقة وتخلص", ids: ["rps", "xo", "number"] },
+const GROUPS: readonly { title: string; ids: readonly GameId[] }[] = [
+  { title: "تحديات", ids: ["cities", "dialects", "proverbs", "emoji", "word"] },
+  { title: "بينكم", ids: ["compat", "thisthat", "would", "truth"] },
+  { title: "سريعة", ids: ["rps", "xo", "number"] },
 ];
 
-// The games list: two large cards on top, the rest as rows. Picking one only sends an invite.
+// The games list: a random-game button, filter chips and one even grid. Picking a game only sends an invite.
 export function DuoGamesSheet({ wins, onInvite, onClose }: { wins: number; onInvite: (game: GameInfo) => void; onClose: () => void }) {
+  const [filter, setFilter] = useState("الكل");
+  const ids = GROUPS.find((group) => group.title === filter)?.ids;
+  const games = ids ? GAMES.filter((game) => ids.includes(game.id)) : GAMES;
+  const lucky = () => { const game = GAMES[Math.floor(Math.random() * GAMES.length)]; if (game) onInvite(game); };
   return <div className="games-sheet" role="dialog" aria-modal="true" aria-labelledby="duo-games-title" onClick={onClose}>
     <div className="games-panel" onClick={(event) => event.stopPropagation()}>
       <div className="games-head">
@@ -20,19 +24,15 @@ export function DuoGamesSheet({ wins, onInvite, onClose }: { wins: number; onInv
         <span className="wins-chip">🏆 {wins} فوز</span>
         <button type="button" className="round-close" aria-label="إغلاق الألعاب" onClick={onClose}><X size={17} /></button>
       </div>
-      {GROUPS.map((group, groupIndex) => { const games = GAMES.filter((game) => group.ids.includes(game.id)); const big = groupIndex === 0 ? games.slice(0, 2) : []; return <section key={group.title} className="games-group" aria-label={group.title}>
-        <h3 className="games-group-title">{group.title}<small>{group.note}</small></h3>
-        {big.length > 0 && <div className="games-big">
-          {big.map((game) => { const Icon = ICONS[game.id]; return <button type="button" key={game.id} className="duo-card game-big" onClick={() => onInvite(game)}>
-            <span className="game-icon"><Icon size={21} strokeWidth={1.8} /></span><strong>{game.name}</strong><small>{game.desc}</small><span className="invite-pill">دعوة</span>
-          </button>; })}
-        </div>}
-        <div className="games-rows">
-          {games.slice(big.length).map((game) => { const Icon = ICONS[game.id]; return <button type="button" key={game.id} className="duo-card game-row" onClick={() => onInvite(game)}>
-            <span className="game-icon"><Icon size={20} strokeWidth={1.8} /></span><span className="game-row-text"><strong>{game.name}</strong><small>{game.desc}</small></span><span className="invite-pill">دعوة</span>
-          </button>; })}
-        </div>
-      </section>; })}
+      <button type="button" className="games-lucky" onClick={lucky}><span className="game-icon"><ShuffleIcon size={20} strokeWidth={1.9} /></span><span className="game-row-text"><strong>لعبة عشوائية</strong><small>خلّ الحظ يختار لكم</small></span><span className="invite-pill">يلا</span></button>
+      <div className="games-filters" role="tablist" aria-label="نوع اللعبة">{["الكل", ...GROUPS.map((group) => group.title)].map((name) => <button type="button" role="tab" aria-selected={filter === name} key={name} onClick={() => setFilter(name)}>{name}</button>)}</div>
+      <div className="games-grid">
+        {games.map((game) => { const Icon = ICONS[game.id]; return <button type="button" key={game.id} className="duo-card game-tile" onClick={() => onInvite(game)}>
+          <span className="game-tile-top"><span className="game-icon"><Icon size={20} strokeWidth={1.8} /></span><span className="invite-pill">دعوة</span></span>
+          <strong>{game.name}</strong><small>{game.desc}</small>
+          <span className="game-meta">{game.rounds > 0 && <i>{game.rounds} جولات</i>}{game.seconds > 0 && <i>{game.seconds} ث</i>}{game.rounds === 0 && <i>بالدور</i>}</span>
+        </button>; })}
+      </div>
     </div>
   </div>;
 }
