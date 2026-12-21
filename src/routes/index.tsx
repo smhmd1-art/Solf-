@@ -86,7 +86,7 @@ function Index() {
   const [settings, setSettings] = useState<DuoSettings>({ announcement: "", maintenance: false });
   const [suggestion, setSuggestion] = useState("");
   const [suggestStatus, setSuggestStatus] = useState<SuggestStatus>("idle");
-  const [deckOpen, setDeckOpen] = useState(false);
+  const [deckOpen, setDeckOpen] = useState(true);
   const [colorsOpen, setColorsOpen] = useState(false);
   const colorMenuRef = useRef<HTMLDivElement>(null);
   const colorTriggerRef = useRef<HTMLButtonElement>(null);
@@ -214,9 +214,10 @@ function Index() {
     };
   }, []);
 
-  // The cards follow the finger: pulling the page up spreads the stack, pulling down gathers it again.
-  function deckDown(event: React.PointerEvent) {
-    if (view !== "landing") return;
+  // The deck follows the finger without preventing the page from scrolling.
+  function deckDown(event: React.PointerEvent<HTMLButtonElement>) {
+    if (view !== "landing" || event.button !== 0) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
     deckMoved.current = false;
     deckDrag.current = { y: event.clientY, start: deckOpen ? 1 : 0, progress: deckOpen ? 1 : 0, moved: false };
   }
@@ -391,7 +392,7 @@ function Index() {
         </div>
       </header>}
 
-      {view === "chat" && chat ? <main className="chat-main"><DuoChatRoom key={chat.id} initialChat={chat} userId={userId} onNext={beginChat} onExit={leaveChat} /></main> : <main className={`landing ${view === "searching" ? "no-header" : ""}`} onPointerDown={deckDown} onPointerMove={deckMove} onPointerUp={deckUp} onPointerCancel={deckUp} onWheel={(event) => { if (view === "landing" && Math.abs(event.deltaY) > 4) setDeckOpen(event.deltaY > 0); }}>
+      {view === "chat" && chat ? <main className="chat-main"><DuoChatRoom key={chat.id} initialChat={chat} userId={userId} onNext={beginChat} onExit={leaveChat} /></main> : <main className={`landing ${view === "landing" ? "home-landing" : view === "searching" ? "no-header" : ""}`}>
         <div className="orbit orbit-one" aria-hidden="true" /><div className="orbit orbit-two" aria-hidden="true" /><div className="orbit-point point-one" aria-hidden="true" /><div className="orbit-point point-two" aria-hidden="true" />
         <section className={`landing-card ${view !== "landing" ? "status-card" : ""}`} aria-label="ابدأ مع سولف">
           <div className="brand-area"><div className="chat-mark" aria-hidden="true"><span /><span /></div><h1><button onClick={tapLogo} aria-label="شعار سولف">سولف</button></h1></div>
@@ -403,11 +404,11 @@ function Index() {
           {view === "maintenance" && <div className="search-state"><span className="state-symbol"><Wrench size={22} /></span><h2>سولف في صيانة قصيرة</h2><p>نرجع لك قريباً. المحادثات متوقفة مؤقتاً.</p></div>}
           {view === "error" && <div className="search-state"><span className="state-symbol"><CloudOff size={22} /></span><h2>تعذر الاتصال بالخدمة</h2><p>لم تدخل قائمة الانتظار. تحقق من اتصالك وحاول مجدداً.</p><button className="start-button" onClick={() => void beginChat()}>حاول مرة أخرى</button><button className="secondary-button" onClick={() => setView("landing")}>العودة</button></div>}
           {view === "landing" && <>
-            <button type="button" className={`deck ${deckOpen ? "is-open" : ""}`} aria-expanded={deckOpen} aria-label="وش داخل سولف" ref={deckRef} onClick={toggleDeck}>
+            <button type="button" className={`deck ${deckOpen ? "is-open" : ""}`} aria-expanded={deckOpen} aria-label="وش داخل سولف" ref={deckRef} onClick={toggleDeck} onPointerDown={deckDown} onPointerMove={deckMove} onPointerUp={deckUp} onPointerCancel={deckUp} onLostPointerCapture={deckUp}>
               <span className="deck-card deck-chat"><span className="deck-head"><MessageCircle size={17} strokeWidth={2} aria-hidden="true" /><span><strong>محادثة</strong><small>شخص حقيقي</small></span></span><span className="deck-art art-chat" aria-hidden="true"><i /><i /><i /></span></span>
               <span className="deck-card deck-envelope"><span className="deck-head"><Mail size={17} strokeWidth={2} aria-hidden="true" /><span><strong>ظرف</strong><small>ينفتح بضغطة</small></span></span><span className="deck-art art-envelope" aria-hidden="true"><i /></span></span>
               <span className="deck-card deck-game"><span className="deck-head"><Gamepad2 size={17} strokeWidth={2} aria-hidden="true" /><span><strong>لعبة</strong><small>تحديات بينكم</small></span></span><span className="deck-art art-game" aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /><i /><i /></span></span>
-              <span className="deck-hint" aria-hidden="true">اسحب لفوق</span>
+              <span className="deck-hint" aria-hidden="true">اضغط للتوسيع</span>
             </button>
             <div className="card-divider" />
             {ownerCity && <div className="owner-location"><LockKeyhole size={13} /> موقع المالك التقريبي: {ownerCity.name}<button onClick={() => setOwnerCity(null)} aria-label="إزالة موقع المالك"><X size={13} /></button></div>}

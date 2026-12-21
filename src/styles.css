@@ -1538,3 +1538,72 @@ html.dark, .duo-app.dark, .duo-dialog.dark { --surface: #1C2029; --ink: #F5F6F9;
 .duo-app .deck-art, .duo-app .art-envelope { background: linear-gradient(155deg, color-mix(in srgb, var(--wave-art) 92%, white), var(--wave-art) 60%, var(--wave-fill)); }
 .duo-app .start-button, .duo-app .send-button, .duo-app .invite-actions .invite-accept, .duo-app .stage-primary, .duo-dialog.glass-dialog .dialog-button, .duo-dialog .preference-pills button.selected, .duo-app .envelope-toggle.active, .duo-app .own .message-bubble { background: linear-gradient(155deg, var(--wave-fill), color-mix(in srgb, var(--wave-fill) 84%, var(--wave-art))); }
 .duo-app.dark .chat-header, .duo-app.dark .message-composer { background: color-mix(in srgb, #2B303B 92%, var(--wave-art)); }
+
+/* Home only: center the existing identity, keep the cards visible and the action nearby. */
+.landing.home-landing {
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 12px !important;
+  padding: 8px clamp(16px, 5vw, 28px) calc(12px + env(safe-area-inset-bottom)) !important;
+  overflow-y: auto;
+  touch-action: pan-y;
+}
+.home-landing .landing-card {
+  flex: 1 0 auto;
+  min-height: 0;
+  max-width: 440px !important;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  text-align: center;
+  padding-block: 16px 28px !important;
+}
+.home-landing .brand-area { margin: 0; padding: 0; }
+.home-landing .brand-area h1 { margin: 0; font-size: clamp(84px, 25vw, 124px); line-height: 1.45; }
+.home-landing .presence-pill { align-self: center; justify-content: center; padding: 0; margin-top: 2px; }
+.home-landing .deck {
+  display: block;
+  height: 176px;
+  margin: 26px 0 0;
+  touch-action: none;
+  flex: 0 0 auto;
+}
+.home-landing .deck-card { height: 154px; }
+.home-landing .deck-chat, .home-landing .deck:not(.is-open):active .deck-chat {
+  transform: translateX(calc((-100% - var(--deck-gap)) * (1 - var(--p)))) rotate(calc(3deg * (1 - var(--p))));
+}
+.home-landing .deck-envelope, .home-landing .deck.is-open .deck-envelope {
+  transform: translate(calc(-100% - var(--deck-gap) - 14px * (1 - var(--p))), calc(4px * (1 - var(--p)))) rotate(calc(-5deg * (1 - var(--p))));
+}
+.home-landing .deck-game, .home-landing .deck.is-open .deck-game {
+  transform: translate(calc((-100% - var(--deck-gap) - 28px) * (1 - var(--p)) + (-200% - 2 * var(--deck-gap)) * var(--p)), calc(8px * (1 - var(--p)))) rotate(calc(-13deg * (1 - var(--p))));
+}
+.home-landing .deck-hint {
+  top: auto; bottom: 0; inset-inline: 0; text-align: center; transform: none;
+  font-size: 11px;
+}
+.home-landing .start-button { margin-top: 8px; flex-shrink: 0; }
+.home-landing .owner-location { margin: 8px 0 0; }
+.home-landing .legal-bar { flex: 0 0 auto; }
+.home-landing .legal-links { padding-top: 8px; flex-wrap: wrap; }
+.home-landing .legal-links button { min-height: 40px; }
+@media (max-width: 420px) {
+  .home-landing .deck { --deck-gap: 8px; height: 162px; }
+  .home-landing .deck-card { height: 142px; padding: 9px; gap: 8px; border-radius: 18px; }
+  .home-landing .deck-card .deck-head { gap: 5px; }
+  .home-landing .deck-card .deck-head svg { width: 14px; height: 14px; padding: 4px; }
+  .home-landing .deck-card .deck-head strong { font-size: 12px; }
+  .home-landing .deck-card .deck-head small { font-size: 9px; }
+}
+@media (max-width: 360px) {
+  .home-landing .deck-card .deck-head { flex-wrap: wrap; gap: 4px; }
+  .home-landing .deck-card .deck-head small { white-space: normal; }
+  .home-landing .deck-card { padding: 8px; }
+}
+@media (max-height: 700px) {
+  .home-landing .landing-card { padding-block: 8px 12px !important; }
+  .home-landing .brand-area h1 { font-size: clamp(72px, 22vw, 98px); }
+  .home-landing .deck { height: 150px; margin-top: 18px; }
+  .home-landing .deck-card { height: 130px; }
+}
