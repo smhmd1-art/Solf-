@@ -7,10 +7,11 @@ const PAPER_BOTTOM = 188;
 const FLAP_CLEARANCE = 126;
 
 // The envelope carries no reaction buttons or badges: reactions belong to ordinary text bubbles only.
-export function DuoPostalEnvelope({ text, loadText, locked = false, onError }: { text: string; loadText?: () => Promise<string>; locked?: boolean; onError?: () => void }) {
+export function DuoPostalEnvelope({ text, loadText, locked = false, sealed = false, onBlocked, onError }: { text: string; loadText?: () => Promise<string>; locked?: boolean; sealed?: boolean; onBlocked?: () => void; onError?: () => void }) {
   const [open, setOpen] = useState(false);
   const [archived,setArchived] = useState(false);
   const [flying,setFlying] = useState(false);
+  const [closing,setClosing] = useState(false);
   const [loadedText,setLoadedText] = useState<string|null>(null);
   const [loading,setLoading] = useState(false);
   const opening=useRef(false);
@@ -36,7 +37,8 @@ export function DuoPostalEnvelope({ text, loadText, locked = false, onError }: {
   useEffect(() => () => { if (closeTimer.current !== null) window.clearTimeout(closeTimer.current); }, []);
 
   async function toggle() {
-    if (locked || flying || opening.current) return;
+    if (sealed) {onBlocked?.();return;}
+    if (locked || flying || closing || opening.current) return;
     if (closeTimer.current !== null) { window.clearTimeout(closeTimer.current); closeTimer.current = null; }
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!open) {
@@ -45,18 +47,18 @@ export function DuoPostalEnvelope({ text, loadText, locked = false, onError }: {
     } else {
       playPaper();setOpen(false);
       if (reduced) {setSpace(0);setArchived(true);}
-      else closeTimer.current = window.setTimeout(() => { setFlying(true);closeTimer.current=window.setTimeout(()=>{setSpace(0);setFlying(false);setArchived(true);closeTimer.current=null;},650); }, 550);
+      else {setClosing(true);closeTimer.current = window.setTimeout(() => {setFlying(true);closeTimer.current=window.setTimeout(()=>{setSpace(0);setFlying(false);setClosing(false);setArchived(true);closeTimer.current=null;},1750);},850);}
     }
   }
 
   if(archived)return <button type="button" className="postal-archived" disabled={loading} onClick={()=>void toggle()}><span aria-hidden="true">✈</span>{loading?"جارٍ الفتح…":"ظرف مقروء • افتحه مرة ثانية"}</button>;
-  return <div className={`postal ${open ? "is-open" : ""} ${flying?"is-flying":""} ${locked?"is-locked":""}`} style={{ marginTop: space }} onClick={()=>void toggle()}>
-    {flying&&<span className="postal-flight" aria-hidden="true"/>}
+  return <div className={`postal ${open ? "is-open" : ""} ${flying?"is-flying":""} ${locked?"is-locked":""} ${closing?"is-closing":""}`} style={{ marginTop: space }} onClick={()=>void toggle()}>
+    {flying&&<span className="postal-flight" aria-hidden="true"><i/><b/></span>}
     <div className="postal-body" />
     <div className="postal-flap" aria-hidden="true"><span className="postal-flap-shape" /><span className="postal-seal" /></div>
     <div className="postal-paper" ref={paperRef} aria-hidden={!open} onClick={(event) => event.stopPropagation()}>
       <div className="postal-paper-head">رسالة خاصة • سولف.</div>
-      <p>{locked?"":loadedText??text}</p>
+      <p>{locked||sealed?"":loadedText??text}</p>
     </div>
     <div className="postal-pocket">
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
@@ -70,7 +72,7 @@ export function DuoPostalEnvelope({ text, loadText, locked = false, onError }: {
         <polyline points="0,0 50,46 100,0" /><polyline points="0,100 50,46 100,100" />
       </svg>
       <span className="postal-airmail" aria-hidden="true" />
-      <button type="button" className="postal-label" aria-expanded={open} disabled={locked||loading||flying} onClick={(event) => { event.stopPropagation(); void toggle(); }}>{locked?"ظرف خاص • تم الإرسال":loading?"جارٍ فتح الظرف…":open ? "اضغط لإغلاق الظرف" : "ظرف بريدي • اضغط لفتحه"}</button>
+      <button type="button" className="postal-label" aria-expanded={open} disabled={locked||loading||flying||closing} onClick={(event) => { event.stopPropagation(); void toggle(); }}>{locked?"ظرف خاص • تم الإرسال":sealed?"ظرف خاص • مغلق":closing?"":loading?"جارٍ فتح الظرف…":open ? "اضغط لإغلاق الظرف" : "ظرف بريدي • اضغط لفتحه"}</button>
     </div>
   </div>;
 }

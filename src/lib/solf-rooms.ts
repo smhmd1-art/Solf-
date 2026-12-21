@@ -2,7 +2,7 @@ import { requireAnonymousUser, supabase } from "@/lib/duo-supabase";
 export type RoomKind = "public" | "private" | "friends";
 export type RoomSummary = {id:string;title:string;kind:RoomKind;joined:boolean;owner:boolean};
 export type RoomMember = {id:string;nickname:string;owner:boolean};
-export type RoomMessage = {id:string;member:string;nickname:string;body:string;recipient?:string|null;recipientName?:string|null;kind:"text"|"envelope";createdAt:string};
+export type RoomMessage = {id:string;member:string;nickname:string;body:string;privateEnvelope?:boolean;canOpen?:boolean;kind:"text"|"envelope";createdAt:string};
 export type RoomSnapshot = {id:string;title:string;kind:RoomKind;owner:boolean;me:string;game:string|null;seed:number|null;pinned:string|null;retentionDays:number|null;members:RoomMember[];messages:RoomMessage[]};
 export async function roomRpc<T>(action:string,data:Record<string,unknown>={}):Promise<T>{
  await requireAnonymousUser();

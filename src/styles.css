@@ -1868,3 +1868,19 @@ html.dark, html.dark body { background-color: #1C2029; color-scheme: dark; }
 .postal-archived{display:flex;align-items:center;gap:8px;margin-inline-start:auto;border:1px solid var(--line);border-radius:20px;background:var(--glass);padding:9px 13px;font-size:12px;color:var(--subtle-ink);max-width:100%;width:fit-content;}
 .postal-archived span{color:var(--glow);font-size:15px;}
 @media(prefers-reduced-motion:reduce){.postal-flight,.postal.is-flying>*{animation:none!important;}}
+
+/* Clear, deliberate paper-plane motion before the read envelope docks. */
+.postal.is-closing {pointer-events:none;}
+.postal.is-flying .postal-body,.postal.is-flying .postal-flap,.postal.is-flying .postal-pocket,.postal.is-flying .postal-paper {animation:solf-paper-collapse .54s cubic-bezier(.35,.1,.35,1) both;transform-origin:50% 50%;}
+.postal-flight {width:96px;height:68px;inset-inline-start:calc(50% - 48px);top:calc(50% - 34px);clip-path:none;background:none;filter:drop-shadow(0 6px 6px rgb(0 0 0 / 25%));animation:solf-plane-visible-flight 1.75s cubic-bezier(.2,.65,.32,1) both;transform-origin:center;}
+.postal-flight>i,.postal-flight>b {display:block;position:absolute;inset:0;}
+.postal-flight>i {clip-path:polygon(0 26%,100% 0,65% 100%,43% 54%);background:#fff8e7;}
+.postal-flight>b {clip-path:polygon(0 26%,100% 0,43% 54%,29% 86%,27% 42%);background:linear-gradient(150deg,#e9dbc1,#fffdf6 55%,#c5b599);}
+@keyframes solf-paper-collapse {0%{opacity:1;scale:1;}40%{opacity:1;scale:.65 .47;}80%{opacity:.2;scale:.28 .24;}100%{opacity:0;scale:.16 .12;}}
+@keyframes solf-plane-visible-flight {0%{opacity:0;transform:translate(0,10px) rotate(0) scale(.35);}27%{opacity:1;transform:translate(0,-6px) rotate(-12deg) scale(1);}48%{opacity:1;transform:translate(18px,-15px) rotate(-18deg) scale(1.04);}82%{opacity:1;transform:translate(95px,-72px) rotate(-26deg) scale(.9);}92%{opacity:.9;transform:translate(115px,-90px) rotate(-30deg) scale(.8);}100%{opacity:0;transform:translate(132px,-108px) rotate(-34deg) scale(.62);}}
+.solf-postal-toast {display:flex;align-items:center;gap:9px;margin:5px 12px;padding:11px 13px;border:1px solid var(--lg-line,var(--line));border-radius:18px;color:var(--ink);background:var(--lg-bg,var(--surface));backdrop-filter:blur(22px);font-size:13px;font-weight:600;box-shadow:0 8px 26px -18px rgb(0 0 0 / 35%);animation:duo-pop .25s var(--ease-out) both;flex:0 0 auto;}
+.solf-postal-toast>svg {color:var(--glow);flex:none;}
+.solf-postal-toast span {flex:1;}
+.solf-postal-toast button {display:grid;place-items:center;width:30px;height:30px;flex:none;border-radius:50%;background:color-mix(in srgb,var(--ink) 7%,transparent);}
+@media(max-width:380px){.postal-flight{width:78px;height:56px;inset-inline-start:calc(50% - 39px);}}
+@media(prefers-reduced-motion:reduce){.postal.is-flying>*{animation:none!important;}}
