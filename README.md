@@ -1,26 +1,46 @@
-# Duo Anonymous Chat Haven
+# سولف | Solf
 
-/skill:migrate-external-project Source: code archive. Migrate the attached project into Lovable.
+**سولف** منصة محادثات عربية مجهولة الاسم، تركز على تجربة المستخدم في الخليج وتتيح التعارف والسوالف من خلال محادثات وألعاب تفاعلية.
 
-This project was built with [Lovable](https://lovable.dev).
+**الموقع / Live app:** https://solf-sa.vercel.app
 
-**Live app**: https://duo-anonymous-chat-haven.lovable.app
+## المزايا
 
-## Build with Lovable
+- محادثات ثنائية ورباعية مباشرة.
+- ألعاب وتحديات مشتركة وأسئلة لفتح السوالف.
+- رسائل على هيئة ظروف تفاعلية.
+- واجهة عربية من اليمين إلى اليسار، مصممة للجوال.
+- أدوات للإبلاغ والحظر وإدارة السلامة.
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/437ba6d3-811e-4170-ac58-70255740c07f).
+## About Solf
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+Solf is an open-source, Arabic-first chat platform focused on Gulf-region users. It combines real-time anonymous conversations, interactive games, and conversation starters in a mobile-friendly, right-to-left interface.
+
+The project aims to make Arabic-language social experiences more accessible and enjoyable. Contributions to Arabic content, accessibility, moderation, and interface usability are welcome.
 
 ## Development
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+Built with React, TypeScript, TanStack, Supabase, and Vercel.
+
+Clone this repository, then run:
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
+npm install
 npm run dev
 ```
+
+Use your own Supabase project and environment configuration for local development. Never commit private keys or credentials.
+
+Run the available automated tests with:
+
+```sh
+npm test
+```
+
+## Contributing
+
+Report bugs and suggest improvements through GitHub Issues. Do not include private conversation content or personal data in reports.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
