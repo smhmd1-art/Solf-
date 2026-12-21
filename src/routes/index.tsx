@@ -45,7 +45,7 @@ const PRIVACY_POINTS: LegalPoint[] = [
   { title: "رسائل مؤقتة", text: "تُحذف الرسائل نهائياً فور انتهاء المحادثة، ولا أحد يقدر يرجع لها." },
   { title: "موقع تقريبي فقط", text: "نستخدمه لحساب المسافة بينكم، ولا تظهر إحداثياتك لأحد." },
   { title: "اسمك اختيارك", text: "الاسم المستعار اختياري، ويظهر للطرف الآخر خلال المحادثة فقط." },
-  { title: "داخل الخليج", text: "سولف متاح داخل دول الخليج فقط، ونعرف الدولة من الاتصال بدون حفظ عنوانك." },
+  { title: "داخل الخليج", text: "سولف يتيح بدء الاستخدام داخل الخليج. يُحفظ إذن مجهول مرتبط بجلستك لتقدر تكمل استخدامه أثناء السفر، دون حفظ عنوانك أو طلب هويتك." },
 ];
 const TERMS_POINTS: LegalPoint[] = [
   { title: "الاحترام أولاً", text: "تحدث بلطف واحترم الطرف الآخر." },
@@ -399,7 +399,7 @@ function Index() {
           {onlineCount > 0 && <span className="sr-only">{onlineCount} متصلون</span>}
 
           {view === "searching" && <div className="search-state"><LoaderCircle className="spin animate-spin" size={33} /><h2>ندور لك أحد صاحي الحين...</h2><p>ابقَ هنا، ستبدأ المحادثة فور توفر شخص.</p><button className="secondary-button" onClick={() => void cancelSearch()}>إلغاء البحث</button></div>}
-          {view === "blocked" && <div className="search-state"><span className="state-symbol"><Globe size={22} /></span><h2>سولف.. قريباً في دولتك</h2><p>متاح حالياً في دول الخليج فقط.</p><button className="secondary-button" onClick={() => setView("landing")}>العودة</button></div>}
+          {view === "blocked" && <div className="search-state"><span className="state-symbol"><Globe size={22} /></span><h2>سولف.. قريباً في دولتك</h2><p>الدخول الجديد متاح داخل الخليج. إذا كنت مسافراً، استخدم نفس المتصفح والجلسة التي سبق لك استخدامها داخل الخليج.</p><button className="secondary-button" onClick={() => setView("landing")}>العودة</button></div>}
           {view === "maintenance" && <div className="search-state"><span className="state-symbol"><Wrench size={22} /></span><h2>سولف في صيانة قصيرة</h2><p>نرجع لك قريباً. المحادثات متوقفة مؤقتاً.</p></div>}
           {view === "error" && <div className="search-state"><span className="state-symbol"><CloudOff size={22} /></span><h2>تعذر الاتصال بالخدمة</h2><p>لم تدخل قائمة الانتظار. تحقق من اتصالك وحاول مجدداً.</p><button className="start-button" onClick={() => void beginChat()}>حاول مرة أخرى</button><button className="secondary-button" onClick={() => setView("landing")}>العودة</button></div>}
           {view === "landing" && <>

@@ -1507,3 +1507,34 @@ html, body { touch-action: manipulation; text-size-adjust: 100%; overscroll-beha
 @media(max-width: 420px) { .solf-color-stack { --orb-size: 24px; --orb-step: 28px; } .solf-color-orb { top: 7px; } }
 @media(max-width: 360px) { .solf-color-stack { --orb-size: 22px; --orb-step: 25px; } .solf-color-orb { top: 8px; } }
 @media(prefers-reduced-motion: reduce) { .solf-color-orb { transition: none; } }
+
+/* Balanced, lively Solf colours — keep the original animated picker. */
+.duo-app[data-wave="sky"], .duo-dialog[data-wave="sky"] { --glow: #207CB2; --wave-fill: #1975AB; --wave-art: #359DD5; }
+.duo-app.dark[data-wave="sky"], .duo-dialog.dark[data-wave="sky"] { --glow: #5AB7EB; --wave-fill: #1975AB; --wave-art: #359DD5; }
+.wave-choice-sky, .dark .wave-choice-sky { --swatch: #359DD5; --swatch-check: #15354B; }
+.duo-app[data-wave="green"], .duo-dialog[data-wave="green"] { --glow: #198354; --wave-fill: #18804E; --wave-art: #35B779; }
+.duo-app.dark[data-wave="green"], .duo-dialog.dark[data-wave="green"] { --glow: #51C48D; --wave-fill: #18804E; --wave-art: #35B779; }
+.wave-choice-green, .dark .wave-choice-green { --swatch: #35B779; --swatch-check: #103C29; }
+.duo-app[data-wave="blue"], .duo-dialog[data-wave="blue"] { --glow: #315CD1; --wave-fill: #315DD0; --wave-art: #527EF0; }
+.duo-app.dark[data-wave="blue"], .duo-dialog.dark[data-wave="blue"] { --glow: #779AFF; --wave-fill: #315DD0; --wave-art: #527EF0; }
+.wave-choice-blue, .dark .wave-choice-blue { --swatch: #527EF0; --swatch-check: #FFFFFF; }
+.duo-app[data-wave="purple"], .duo-dialog[data-wave="purple"] { --glow: #7545D4; --wave-fill: #7646CF; --wave-art: #9366E9; }
+.duo-app.dark[data-wave="purple"], .duo-dialog.dark[data-wave="purple"] { --glow: #AA8BF5; --wave-fill: #7646CF; --wave-art: #9366E9; }
+.wave-choice-purple, .dark .wave-choice-purple { --swatch: #9366E9; --swatch-check: #FFFFFF; }
+.duo-app[data-wave="orange"], .duo-dialog[data-wave="orange"] { --glow: #AA5826; --wave-fill: #AA5824; --wave-art: #E18B46; }
+.duo-app.dark[data-wave="orange"], .duo-dialog.dark[data-wave="orange"] { --glow: #F0AA6E; --wave-fill: #AA5824; --wave-art: #E18B46; }
+.wave-choice-orange, .dark .wave-choice-orange { --swatch: #E18B46; --swatch-check: #482810; }
+.duo-app[data-wave="rose"], .duo-dialog[data-wave="rose"] { --glow: #BA406B; --wave-fill: #B63C65; --wave-art: #E26B92; }
+.duo-app.dark[data-wave="rose"], .duo-dialog.dark[data-wave="rose"] { --glow: #F38AAA; --wave-fill: #B63C65; --wave-art: #E26B92; }
+.wave-choice-rose, .dark .wave-choice-rose { --swatch: #E26B92; --swatch-check: #442135; }
+.duo-app[data-wave="teal"], .duo-dialog[data-wave="teal"] { --glow: #117D85; --wave-fill: #117780; --wave-art: #37B1B8; }
+.duo-app.dark[data-wave="teal"], .duo-dialog.dark[data-wave="teal"] { --glow: #62C8CE; --wave-fill: #117780; --wave-art: #37B1B8; }
+.wave-choice-teal, .dark .wave-choice-teal { --swatch: #37B1B8; --swatch-check: #103B40; }
+/* Softer charcoal instead of near-black in night mode. */
+html.dark, .duo-app.dark, .duo-dialog.dark { --surface: #1C2029; --ink: #F5F6F9; --subtle-ink: #ADB4C3; --control: #323944; }
+.duo-app::before { background: radial-gradient(68% 45% at 90% 8%, color-mix(in srgb, var(--wave-art) 22%, transparent), transparent 74%), radial-gradient(58% 42% at 5% 60%, color-mix(in srgb, var(--wave-art) 12%, transparent), transparent 72%), radial-gradient(64% 42% at 82% 102%, color-mix(in srgb, var(--wave-art) 16%, transparent), transparent 72%); }
+.duo-app.dark::before { background: radial-gradient(65% 48% at 90% 8%, color-mix(in srgb, var(--wave-art) 20%, transparent), transparent 76%), radial-gradient(58% 42% at 5% 60%, color-mix(in srgb, var(--wave-art) 10%, transparent), transparent 74%), radial-gradient(64% 42% at 82% 102%, color-mix(in srgb, var(--wave-art) 15%, transparent), transparent 74%); }
+.solf-color-orb { color: var(--swatch-check, #fff); }
+.duo-app .deck-art, .duo-app .art-envelope { background: linear-gradient(155deg, color-mix(in srgb, var(--wave-art) 92%, white), var(--wave-art) 60%, var(--wave-fill)); }
+.duo-app .start-button, .duo-app .send-button, .duo-app .invite-actions .invite-accept, .duo-app .stage-primary, .duo-dialog.glass-dialog .dialog-button, .duo-dialog .preference-pills button.selected, .duo-app .envelope-toggle.active, .duo-app .own .message-bubble { background: linear-gradient(155deg, var(--wave-fill), color-mix(in srgb, var(--wave-fill) 84%, var(--wave-art))); }
+.duo-app.dark .chat-header, .duo-app.dark .message-composer { background: color-mix(in srgb, #2B303B 92%, var(--wave-art)); }
