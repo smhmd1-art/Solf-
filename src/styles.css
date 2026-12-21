@@ -1430,3 +1430,57 @@ html, body { touch-action: manipulation; text-size-adjust: 100%; overscroll-beha
 .postal.is-open .postal-paper { transform:translateY(-110px) rotate(-1.2deg);opacity:1;transition:transform .72s cubic-bezier(.15,.8,.25,1) .52s,opacity .12s .46s; }
 .postal.is-open:active { transform:none; }
 @media(prefers-reduced-motion:reduce){.postal,.postal-flap,.postal-paper,.postal-seal{transition:none!important;animation:none!important;}}
+
+
+/* Solf appearance: individually selectable, calm accent colours. */
+.duo-app[data-wave="purple"], .duo-dialog[data-wave="purple"] { --glow: #6746B5; --wave-fill: #6946B1; --button-ink: #fff; }
+.duo-app.dark[data-wave="purple"], .duo-dialog.dark[data-wave="purple"] { --glow: #A48AE5; --wave-fill: #7451B5; --button-ink: #fff; }
+.wave-choice-purple { --swatch: #6946B1; }
+.dark .wave-choice-purple { --swatch: #7451B5; }
+.duo-app[data-wave="green"], .duo-dialog[data-wave="green"] { --glow: #28765E; --wave-fill: #286B55; --button-ink: #fff; }
+.duo-app.dark[data-wave="green"], .duo-dialog.dark[data-wave="green"] { --glow: #68C3A0; --wave-fill: #2C775E; --button-ink: #fff; }
+.wave-choice-green { --swatch: #286B55; }
+.dark .wave-choice-green { --swatch: #2C775E; }
+.duo-app[data-wave="blue"], .duo-dialog[data-wave="blue"] { --glow: #325C9D; --wave-fill: #325C9D; --button-ink: #fff; }
+.duo-app.dark[data-wave="blue"], .duo-dialog.dark[data-wave="blue"] { --glow: #83A9E5; --wave-fill: #4168A3; --button-ink: #fff; }
+.wave-choice-blue { --swatch: #325C9D; }
+.dark .wave-choice-blue { --swatch: #4168A3; }
+.duo-app[data-wave="orange"], .duo-dialog[data-wave="orange"] { --glow: #A45424; --wave-fill: #A45424; --button-ink: #fff; }
+.duo-app.dark[data-wave="orange"], .duo-dialog.dark[data-wave="orange"] { --glow: #E5A36F; --wave-fill: #A25830; --button-ink: #fff; }
+.wave-choice-orange { --swatch: #A45424; }
+.dark .wave-choice-orange { --swatch: #A25830; }
+.duo-app[data-wave="rose"], .duo-dialog[data-wave="rose"] { --glow: #A54B68; --wave-fill: #A04A65; --button-ink: #fff; }
+.duo-app.dark[data-wave="rose"], .duo-dialog.dark[data-wave="rose"] { --glow: #E595AF; --wave-fill: #A24D68; --button-ink: #fff; }
+.wave-choice-rose { --swatch: #A04A65; }
+.dark .wave-choice-rose { --swatch: #A24D68; }
+.duo-app[data-wave="teal"], .duo-dialog[data-wave="teal"] { --glow: #256F77; --wave-fill: #256F77; --button-ink: #fff; }
+.duo-app.dark[data-wave="teal"], .duo-dialog.dark[data-wave="teal"] { --glow: #70C4C7; --wave-fill: #2D747B; --button-ink: #fff; }
+.wave-choice-teal { --swatch: #256F77; }
+.dark .wave-choice-teal { --swatch: #2D747B; }
+.header-controls { position: relative; overflow: visible; }
+.wave-trigger { display: inline-flex; flex: 0 0 auto; justify-content: center; align-items: center; gap: 5px; height: 38px; min-width: 58px; padding: 0 9px; color: var(--subtle-ink); background: var(--lg-bg); border: 1px solid var(--lg-line); border-radius: 999px; box-shadow: var(--lg-shadow); }
+.wave-trigger-swatch { width: 22px; height: 22px; border-radius: 50%; background: var(--wave-fill); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 20%); }
+.wave-trigger svg { transition: transform .2s ease; }
+.wave-trigger svg.is-open { transform: rotate(180deg); }
+.wave-picker { position: absolute; top: calc(100% + 10px); left: 0; z-index: 5; width: min(272px, calc(100vw - 32px)); padding: 12px; border: 1px solid #dfdfe5; border-radius: 20px; color: #22232a; background: #fcfcfd; box-shadow: 0 14px 42px rgb(20 20 28 / 18%); text-align: start; animation: solf-palette-in .18s ease-out both; }
+.dark .wave-picker { color: #f5f5f7; background: #23242c; border-color: #41424c; box-shadow: 0 14px 42px rgb(0 0 0 / 42%); }
+.wave-picker-head { display: flex; align-items: center; justify-content: space-between; padding: 0 4px 8px; font-size: 14px; }
+.wave-picker-close { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: color-mix(in srgb, currentColor 7%, transparent); border: 0; }
+.wave-picker-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.wave-choice { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 46px; padding: 6px 8px; text-align: start; font-size: 13px; font-weight: 600; white-space: nowrap; border: 1px solid transparent; border-radius: 12px; background: color-mix(in srgb, currentColor 4%, transparent); }
+.wave-choice[aria-pressed="true"] { border-color: color-mix(in srgb, var(--glow) 50%, transparent); background: color-mix(in srgb, var(--glow) 14%, transparent); }
+.wave-choice-swatch { display: grid; place-items: center; width: 26px; height: 26px; flex: 0 0 26px; border-radius: 50%; background: var(--swatch); color: white; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 14%); }
+.wave-choice:active, .wave-trigger:active { scale: .97; }
+@keyframes solf-palette-in { from { opacity: 0; transform: translateY(-5px) scale(.98); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .wave-picker { animation: none; } .wave-trigger svg { transition: none; } }
+.duo-app::before { background: radial-gradient(62% 40% at 88% 10%, color-mix(in srgb, var(--glow) 20%, transparent), transparent 72%), radial-gradient(58% 38% at 6% 58%, color-mix(in srgb, var(--glow) 9%, transparent), transparent 72%), radial-gradient(64% 40% at 82% 102%, color-mix(in srgb, var(--glow) 13%, transparent), transparent 72%); }
+.duo-app .start-button, .duo-app .send-button, .duo-app .invite-actions .invite-accept, .duo-app .stage-primary, .duo-dialog.glass-dialog .dialog-button, .duo-dialog .preference-pills button.selected, .duo-app .envelope-toggle.active, .duo-app .own .message-bubble { background: linear-gradient(150deg, var(--wave-fill), color-mix(in srgb, var(--wave-fill) 88%, black)); color: #fff; }
+.duo-app .game-tabs button.active, .duo-app .guess-form button, .duo-app .prompt-stage > button, .duo-app .invite-pill, .duo-app .new-messages, .duo-dialog .owner-tabs em { background: var(--wave-fill); color: #fff; }
+.duo-app .deck-art, .duo-app .art-envelope { background: linear-gradient(155deg, color-mix(in srgb, var(--wave-fill) 93%, white), var(--wave-fill)); }
+.duo-app .deck-card .deck-head svg { color: var(--wave-fill); background: color-mix(in srgb, var(--wave-fill) 10%, white); }
+.duo-app .start-button { box-shadow: inset 0 1px 0 rgb(255 255 255 / 18%), 0 10px 22px -13px var(--wave-fill); }
+/* A clean envelope edge, with compact timestamp below. */
+.postal-airmail { display: none; }
+.postal-label { bottom: 13px; }
+.postal-wrap { margin: 8px auto; }
+.postal-meta { margin-top: 5px; font-size: 11px; line-height: 1.4; font-variant-numeric: tabular-nums; }

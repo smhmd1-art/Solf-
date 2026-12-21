@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, CloudOff, FileText, Gamepad2, Globe, Mail, Megaphone, Wrench, Lightbulb, LockKeyhole, LoaderCircle, MessageCircle, Moon, ShieldCheck, Sparkles, Sun, X } from "lucide-react";
+import { ArrowLeft, Check, ChevronDown, CloudOff, FileText, Gamepad2, Globe, Mail, Megaphone, Wrench, Lightbulb, LockKeyhole, LoaderCircle, MessageCircle, Moon, ShieldCheck, Sparkles, Sun, X } from "lucide-react";
 import * as Dialog from "@radix-ui/react-dialog";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { supabase, requireAnonymousUser } from "@/lib/duo-supabase";
@@ -30,10 +30,10 @@ type SuggestStatus = "idle" | "sending" | "sent" | "failed";
 type CoarseLocation = { latitude: number; longitude: number } | null;
 const WAVE_OPTIONS = [
   { id: "green", label: "أخضر" },
-  { id: "blue", label: "أزرق ليلي" },
+  { id: "blue", label: "أزرق" },
   { id: "purple", label: "بنفسجي" },
   { id: "orange", label: "برتقالي" },
-  { id: "rose", label: "توتي" },
+  { id: "rose", label: "وردي توتي" },
   { id: "teal", label: "فيروزي" },
 ] as const;
 const WAVE_STORAGE_KEY = "duo_wave";
@@ -87,6 +87,8 @@ function Index() {
   const [suggestStatus, setSuggestStatus] = useState<SuggestStatus>("idle");
   const [deckOpen, setDeckOpen] = useState(false);
   const [colorsOpen, setColorsOpen] = useState(false);
+  const colorMenuRef = useRef<HTMLDivElement>(null);
+  const colorTriggerRef = useRef<HTMLButtonElement>(null);
   const deckRef = useRef<HTMLButtonElement>(null);
   const deckDrag = useRef<{ y: number; start: number; progress: number; moved: boolean } | null>(null);
   const deckMoved = useRef(false);
@@ -102,10 +104,28 @@ function Index() {
     setReady(true);
   }, []);
 
-  // The colour button is one stack: the first tap spreads the four colours, picking one gathers them again.
+  // The palette is anchored to the header; it never changes the header width.
+  useEffect(() => {
+    if (!colorsOpen) return;
+    const outside = (event: PointerEvent) => {
+      if (event.target instanceof Node && !colorMenuRef.current?.contains(event.target)) setColorsOpen(false);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") { setColorsOpen(false); colorTriggerRef.current?.focus(); }
+    };
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [colorsOpen]);
+
+  useEffect(() => { if (view === "chat" || view === "searching") setColorsOpen(false); }, [view]);
+
   function chooseWave(next: Wave) {
-    if (!colorsOpen) { setColorsOpen(true); return; }
     setColorsOpen(false);
+    colorTriggerRef.current?.focus({ preventScroll: true });
     setWave(next);
     try { window.localStorage.setItem(WAVE_STORAGE_KEY, next); } catch { /* private mode: the choice lasts for this visit only */ }
   }
@@ -355,11 +375,17 @@ function Index() {
       {settings.announcement && <div className="duo-banner" role="status"><Megaphone size={15} aria-hidden="true" /><span>{settings.announcement}</span></div>}
       {view !== "chat" && view !== "searching" && <header className="duo-header">
         <button className="header-wordmark" aria-label="سولف" onClick={tapLogo}><span className="wordmark-text">سولف</span><span className="brand-dot" /></button>
-        <div className="header-controls menu-pill">
-          <div className={`color-stack ${colorsOpen ? "is-open" : ""}`} role="group" aria-label="لون موجة الخلفية">
-            {WAVE_OPTIONS.map((option, index) => <button key={option.id} type="button" className={`color-dot color-${option.id} ${wave === option.id ? "active" : ""}`} style={{ "--i": index, "--behind": WAVE_OPTIONS.filter((item) => item.id !== wave).findIndex((item) => item.id === option.id) + 1 } as React.CSSProperties} aria-label={option.label} aria-pressed={wave === option.id} title={option.label} onClick={() => chooseWave(option.id)} />)}
-          </div>
-          <button className="theme-toggle" onClick={() => setDark(!dark)} aria-label={dark ? "الوضع الفاتح" : "الوضع الداكن"}>{dark ? <Sun size={16} /> : <Moon size={16} />}</button>
+        <div className="header-controls menu-pill" ref={colorMenuRef}>
+          <button type="button" ref={colorTriggerRef} className="wave-trigger" aria-label="لون سولف" aria-expanded={colorsOpen} aria-controls={colorsOpen ? "solf-wave-picker" : undefined} onClick={() => setColorsOpen((open) => !open)}>
+            <span className="wave-trigger-swatch" aria-hidden="true" /><ChevronDown size={14} aria-hidden="true" className={colorsOpen ? "is-open" : ""} />
+          </button>
+          <button type="button" className="theme-toggle" onClick={() => { setColorsOpen(false); setDark(!dark); }} aria-label={dark ? "الوضع الفاتح" : "الوضع الداكن"}>{dark ? <Sun size={16} /> : <Moon size={16} />}</button>
+          {colorsOpen && <section className="wave-picker" id="solf-wave-picker" aria-label="ألوان سولف">
+            <div className="wave-picker-head"><strong>لون سولف</strong><button type="button" className="wave-picker-close" aria-label="إغلاق الألوان" onClick={() => { setColorsOpen(false); colorTriggerRef.current?.focus(); }}><X size={16} /></button></div>
+            <div className="wave-picker-grid" role="group" aria-label="اختر اللون">
+              {WAVE_OPTIONS.map((option) => <button key={option.id} type="button" className={`wave-choice wave-choice-${option.id}`} aria-pressed={wave === option.id} onClick={() => chooseWave(option.id)}><span className="wave-choice-swatch" aria-hidden="true">{wave === option.id && <Check size={16} strokeWidth={2.5} />}</span><span>{option.label}</span></button>)}
+            </div>
+          </section>}
         </div>
       </header>}
 
