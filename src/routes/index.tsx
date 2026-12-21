@@ -353,6 +353,7 @@ function Index() {
 
   function openSuggest() { setSuggestStatus("idle"); setModal("suggest"); }
 
+  const landingVisible = view !== "chat" && view !== "group";
   const groupSize = mode === "trio" ? 3 : 4;
   const legalFooter = () => <footer className="legal-bar" aria-label="معلومات سولف">
     <nav className="legal-links" aria-label="روابط سولف"><button onClick={() => setModal("privacy")}><ShieldCheck size={14} aria-hidden="true" />الخصوصية</button><button onClick={() => setModal("terms")}><FileText size={14} aria-hidden="true" />السياسة</button><button onClick={() => openSuggest()}><Lightbulb size={14} aria-hidden="true" />اقتراحات</button></nav>
