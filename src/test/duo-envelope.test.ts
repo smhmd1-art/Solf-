@@ -9,6 +9,12 @@ describe("postal envelope messages", () => {
     expect(envelopeText(body)).toBe("هلا والله");
   });
 
+  it("never exposes the letter body in a reply preview", () => {
+    const letter = "هذه رسالة خاصة للتجربة فقط";
+    expect(previewText(wrapEnvelope(letter))).not.toContain(letter);
+    expect(envelopeText(wrapEnvelope(letter))).toBe(letter);
+  });
+
   it("keeps an envelope within the 1000-character message limit", () => {
     expect(wrapEnvelope("ا".repeat(2000))).toHaveLength(1000);
   });

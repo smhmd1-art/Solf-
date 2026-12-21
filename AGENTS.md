@@ -28,7 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
-## Duo architecture
+## Solf architecture (internal Duo modules)
 - Keep the initial RTL landing in src/routes/index.tsx; use semantic glass/ambient tokens in src/styles.css to keep both themes consistent.
 - Resolve device theme after hydration, and keep user theme overrides in React state to avoid SSR mismatches.
 - Home-screen support is manifest-only; no service worker, because live chat is online-only.
@@ -37,7 +37,7 @@ use the editor.
 - Backend is the owner's own Supabase project, never Lovable Cloud: the browser client is src/lib/duo-supabase.ts and every call goes through src/lib/duo-api.ts, not src/integrations/supabase/*. Only the publishable key exists, so there is no service role.
 - Every database change goes into db/duo-supabase.sql (idempotent, full script) for the owner to run by hand; do not use the migration tool for Duo data.
 - No createServerFn for Duo: the owner hosts outside Lovable, where server functions failed, so the browser calls Supabase RPCs directly.
-- Matching, envelopes and owner actions are SECURITY DEFINER functions that enforce the rules themselves: the country gate reads the cf-ipcountry request header in the database (unknown country is allowed), owner tools need an owner session (passcode hash in duo_private.config).
+- Matching, envelopes and owner actions are SECURITY DEFINER functions that enforce the rules themselves: the country gate is enforced in the database; do not weaken it or infer nationality from connection country, owner tools need an owner session (passcode hash in duo_private.config).
 - Chat messages are temporary: a database trigger deletes them when a chat ends, so the UI must not refetch messages for an ended chat.
 - Typing, reaction and game-answer updates travel as broadcast events on the chat's realtime channel; saving a reaction to duo_reactions is best effort, because the table only accepts some emoji and the owner wants no table changes.
 - Games use no tables: invite, accept and decline are chat messages with a marker (src/lib/duo-games.ts), and the accept message carries the question picks and seed so both phones build the same rounds; duo_games is no longer written.
@@ -45,3 +45,24 @@ use the editor.
 - Sounds are generated in src/lib/duo-sound.ts with Web Audio (no audio files) and obey the mute flag in localStorage.
 - Theme tokens that change with wave or dark mode are registered with @property in src/styles.css so they can transition; a new wave needs rules for .duo-app and .duo-dialog, light and dark.
 - On phones .duo-app height follows --app-height, set from window.visualViewport in src/routes/index.tsx, because iPhone Safari does not resize the page for the keyboard.
+
+## Project structure and development
+
+- `src/routes/`: TanStack Start routes and main RTL entry.
+- `src/components/`: chat, four-person room, games, envelope UI, and shared controls.
+- `src/lib/`: RPC wrappers, Supabase browser client, envelope and game protocol, matching helpers.
+- `src/data/`: versioned question banks; preserve existing indices and protocol compatibility for older clients.
+- `src/test/`: Vitest unit/UI tests with jsdom and Testing Library.
+- `db/duo-supabase.sql`: baseline SQL, not yet a complete reproduction of the live group/travel migrations.
+- `public/`: static assets and web manifest.
+
+Use `bun install --frozen-lockfile` with the committed lockfile; `npm install` is an alternative for local use. Run `bun run dev` / `npm run dev` for development, `bun run test` / `npm test` for Vitest, `bun run lint` / `npm run lint` for lint, and `bun run build` / `npm run build` for production build verification. Do not report checks as passing unless actually run.
+
+## Contribution conventions
+
+- Keep public-facing Arabic concise and natural in a broadly understandable Gulf dialect. Preserve RTL, accessible names, keyboard navigation, focus management, safe-area padding and responsive layouts.
+- Prefer deterministic tests for question selection, answer indices and scoring; use synthetic data and mock the backend. Never invoke the live matching queue, owner endpoints or production database in automated tests.
+- Test envelope previews for content disclosure, matching refusal/error states, and new-session cleanup when changing those features.
+- Treat chat content and user-supplied input as untrusted. Keep enforcement in database authorization and appropriate row-level security; client visibility is not an access-control boundary. Never log private messages, precise location, session tokens or credentials.
+- Use a separate Supabase project for integration tests. Do not execute database changes on the live project without maintainer approval. Capture and review schema changes before deployment.
+- Use focused commits and describe meaningful changes and actual verification results. Keep the published repository URL and default branch stable.

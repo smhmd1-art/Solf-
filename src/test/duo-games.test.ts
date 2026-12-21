@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { CITY_FAME_QUESTIONS, CITY_GUESS_QUESTIONS, DIALECT_QUESTIONS, GULF_WORDS, COMPATIBILITY_QUESTIONS, SALFA_PROMPTS, quizOptions, seededRandom, shuffle } from "@/data/gulfData";
-import { GAMES, buildRounds, gameInfo, gameMessage, parseGameMessage, roundPoints } from "@/lib/duo-games";
+import { GAMES, buildRounds, gameInfo, gameMessage, newGameData, parseGameMessage, roundPoints } from "@/lib/duo-games";
+
+import { CITY_V3, DIALECT_V3 } from "@/data/solefGameBank";
 
 describe("Gulf question bank", () => {
   it("holds 80 city questions, at least 150 everyday dialect words, 160 words and 35 compatibility questions", () => {
@@ -22,10 +24,13 @@ describe("Gulf question bank", () => {
 });
 
 describe("Game invites", () => {
-  it("lists twelve games", () => expect(GAMES).toHaveLength(12));
+  it("lists 17 distinct games", () => {
+    expect(GAMES).toHaveLength(17);
+    expect(new Set(GAMES.map((game) => game.id)).size).toBe(GAMES.length);
+  });
   it("builds every question game with full rounds, real prompts and no repeated options", () => {
     for (const game of GAMES.filter((item) => item.pool > 0)) {
-      const rounds = buildRounds(game, [...Array.from({ length: game.rounds }, (_, index) => game.pool - 1 - index), 42].join("."));
+      const rounds = buildRounds(game, ["v3", ...Array.from({ length: game.rounds }, (_, index) => game.pool - 1 - index), 42].join("."));
       expect(rounds).toHaveLength(game.rounds);
       for (const round of rounds) {
         expect(round.prompt.length).toBeGreaterThan(0);
@@ -78,4 +83,36 @@ describe("truth or dare bank", () => {
     expect(DARE_PROMPTS).toHaveLength(TRUTH_PROMPTS.length);
     expect(new Set(GULF_WORDS).size).toBe(GULF_WORDS.length);
   });
+});
+
+describe("Current Gulf quiz banks", () => {
+  for (const [id, bank] of [["cities", CITY_V3], ["dialects", DIALECT_V3]] as const) {
+    it(`validates every ${id} answer and prompt in the v3 bank`, () => {
+      const game = gameInfo(id)!;
+      expect(game.pool).toBe(bank.length);
+      expect(new Set(bank.map((row) => row[0])).size).toBe(bank.length);
+      for (const [index, row] of bank.entries()) {
+        const round = buildRounds(game, `v3.${index}.555`)[0]!;
+        expect(round.prompt).toBe(row[0]);
+        expect(round.options).toHaveLength(4);
+        expect(new Set(round.options).size).toBe(4);
+        expect(round.options[round.correct!]).toBe(row[1]);
+        expect(round.options.every((option) => option.trim().length > 0)).toBe(true);
+      }
+    });
+
+    it(`does not repeat ${id} questions in consecutive fresh games`, () => {
+      window.localStorage.removeItem(`duo_used_${id}_v3`);
+      try {
+        const game = gameInfo(id)!;
+        const first = newGameData(game);
+        const second = newGameData(game);
+        expect(buildRounds(game, first)).toEqual(buildRounds(game, first));
+        const picks = (data: string) => data.split(".").slice(1, -1);
+        expect(new Set([...picks(first), ...picks(second)]).size).toBe(game.rounds * 2);
+      } finally {
+        window.localStorage.removeItem(`duo_used_${id}_v3`);
+      }
+    });
+  }
 });

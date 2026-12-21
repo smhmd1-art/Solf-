@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { rockPaperScissorsWinner, scoreGuess, ticTacToeWinner } from "@/lib/duo";
 import { joinFailure } from "@/lib/duo-api";
-import { nicknameLabel, PREFERENCE_OPTIONS, SUGGESTION_MAX } from "@/lib/duo-upgrades";
+import { chatDistance, nicknameLabel, peerIsStale, PREFERENCE_OPTIONS, SUGGESTION_MAX } from "@/lib/duo-upgrades";
 
 describe("Duo matching refusals", () => {
   it("shows the outside-the-Gulf screen when the database blocks the country", () => expect(joinFailure("duo_country_blocked")).toBe("blocked"));
@@ -22,4 +22,21 @@ describe("Duo quick setup", () => {
   it("keeps a chosen nickname", () => expect(nicknameLabel("سارة")).toBe("سارة"));
   it("defaults the distance preference to everyone", () => expect(PREFERENCE_OPTIONS[0]?.id).toBe("all"));
   it("limits suggestions to 300 characters", () => expect(SUGGESTION_MAX).toBe(300));
+});
+
+describe("Privacy and connection states", () => {
+  it("does not invent a distance if either location is missing", () => {
+    expect(chatDistance(null, null, 0, 0, () => 99)).toBeNull();
+    expect(chatDistance(0, 0, 0, null, () => 99)).toBeNull();
+    expect(chatDistance(0, 0, 0, 0, () => 0)).toBe(0);
+  });
+  it("marks a peer stale only after the grace period", () => {
+    const lastSeen = "2026-01-01T00:00:00.000Z";
+    const now = Date.parse(lastSeen);
+    expect(peerIsStale(lastSeen, now + 35000)).toBe(false);
+    expect(peerIsStale(lastSeen, now + 35001)).toBe(true);
+  });
+  it("bounds a display nickname to 20 characters", () => {
+    expect(nicknameLabel("س".repeat(100))).toHaveLength(20);
+  });
 });
