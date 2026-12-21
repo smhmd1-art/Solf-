@@ -1559,9 +1559,9 @@ html.dark, .duo-app.dark, .duo-dialog.dark { --surface: #1C2029; --ink: #F5F6F9;
   text-align: center;
   padding-block: 16px 28px !important;
 }
-.home-landing .brand-area { margin: 0; padding: 0; }
-.home-landing .brand-area h1 { margin: 0; font-size: clamp(84px, 25vw, 124px); line-height: 1.45; }
-.home-landing .presence-pill { align-self: center; justify-content: center; padding: 0; margin-top: 2px; }
+.home-landing .brand-area { align-self: stretch; margin: 0; padding: 0; text-align: start; }
+.home-landing .brand-area h1 { margin: 0; font-size: clamp(84px, 25vw, 116px); line-height: 1.45; }
+.home-landing .presence-pill { align-self: flex-start; justify-content: flex-start; padding: 0; margin-top: 2px; }
 .home-landing .deck {
   display: block;
   height: 176px;
@@ -1606,4 +1606,15 @@ html.dark, .duo-app.dark, .duo-dialog.dark { --surface: #1C2029; --ink: #F5F6F9;
   .home-landing .brand-area h1 { font-size: clamp(72px, 22vw, 98px); }
   .home-landing .deck { height: 150px; margin-top: 18px; }
   .home-landing .deck-card { height: 130px; }
+}
+
+/* Paint the entire Safari canvas, including safe areas and browser-controlled chrome. */
+html, body { background-color: #F8F8FC; background-color: var(--surface); color-scheme: light; }
+html.dark, html.dark body { background-color: #1C2029; color-scheme: dark; }
+@media (max-width: 767px) {
+  html, body { margin: 0; height: 100% !important; min-height: 100% !important; }
+  /* Let dvh track Safari's expanding toolbars, and use the visual viewport only for typing. */
+  html:not(.kb-open) .duo-app { top: 0 !important; bottom: 0 !important; height: 100% !important; height: 100dvh !important; }
+  html.kb-open .duo-app { top: var(--app-top, 0px) !important; height: var(--app-height, 100dvh) !important; bottom: auto !important; }
+  .home-landing { overscroll-behavior-y: contain; }
 }

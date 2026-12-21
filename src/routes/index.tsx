@@ -135,6 +135,7 @@ function Index() {
   // Keep the page behind the app in the same theme, so Safari's bars and edges never show another colour.
   useEffect(() => {
     document.documentElement.classList.toggle("dark", dark);
+    document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.setAttribute("content", dark ? "#1C2029" : "#F8F8FC");
   }, [dark]);
 
   // iPhone Safari does not resize the page for the keyboard: size the app to the visible area ourselves.
@@ -154,11 +155,13 @@ function Index() {
       // iPhone can slide the visible area down instead of scrolling: follow it so the typing bar never hides.
       const top = Math.max(0, Math.round(viewport.offsetTop));
       if (top !== lastTop) { lastTop = top; document.documentElement.style.setProperty("--app-top", `${top}px`); }
-      if (window.scrollY !== 0) window.scrollTo(0, 0);
+      // Leave browser chrome resizing alone; only follow the visual viewport during keyboard use.
       // Keyboard counts as open when the visible area is clearly shorter than the tallest seen at this width.
       if (Math.round(viewport.width) !== width) { width = Math.round(viewport.width); tallest = 0; }
       tallest = Math.max(tallest, height);
-      document.documentElement.classList.toggle("kb-open", tallest - height > 120);
+      const focused = document.activeElement;
+      const editing = focused instanceof HTMLElement && (focused.matches("input, textarea, [contenteditable=true]") || focused.isContentEditable);
+      document.documentElement.classList.toggle("kb-open", editing && tallest - height > 120);
     };
     const sync = () => { if (!frame) frame = window.requestAnimationFrame(apply); };
     // iPhone ignores the no-zoom page setting for pinch: stop the gesture so the chat never gets stuck zoomed in.
@@ -166,6 +169,8 @@ function Index() {
     apply();
     viewport.addEventListener("resize", sync);
     viewport.addEventListener("scroll", sync);
+    window.addEventListener("focusin", sync);
+    window.addEventListener("focusout", sync);
     document.addEventListener("gesturestart", noZoom);
     return () => {
       if (frame) window.cancelAnimationFrame(frame);
@@ -173,6 +178,10 @@ function Index() {
       document.documentElement.classList.remove("kb-open");
       viewport.removeEventListener("resize", sync);
       viewport.removeEventListener("scroll", sync);
+      window.removeEventListener("focusin", sync);
+      window.removeEventListener("focusout", sync);
+      document.documentElement.style.removeProperty("--app-height");
+      document.documentElement.style.removeProperty("--app-top");
     };
   }, []);
 

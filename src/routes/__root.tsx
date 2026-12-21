@@ -88,7 +88,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:description", content: "مساحة بسيطة للدردشة المجهولة في دول الخليج." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "theme-color", content: "#7551e8" },
+      { name: "theme-color", content: "#F8F8FC" },
       { name: "apple-mobile-web-app-title", content: "سولف" },
     ],
     links: [
