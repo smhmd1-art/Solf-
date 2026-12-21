@@ -276,6 +276,7 @@ function Index() {
         longitude: location?.longitude ?? null,
         nickname: nickname.trim(),
         preference,
+        ownerCity: ownerToken ? ownerCity?.name : undefined,
       });
       if (result.status === "matched") await openChat(result.chatId);
       else if (result.status !== "waiting") {

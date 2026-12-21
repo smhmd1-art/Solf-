@@ -11,9 +11,9 @@ export function joinFailure(message: string | undefined): "blocked" | "maintenan
   return "error";
 }
 
-export async function joinDuoQueue(input: { latitude: number | null; longitude: number | null; nickname: string; preference: MatchPreference }): Promise<JoinResult> {
+export async function joinDuoQueue(input: { latitude: number | null; longitude: number | null; nickname: string; preference: MatchPreference; ownerCity?: string }): Promise<JoinResult> {
   const { data, error } = await supabase.rpc("duo_join_queue_v2", {
-    p_city: null,
+    p_city: input.ownerCity ?? null,
     p_lat: input.latitude,
     p_lng: input.longitude,
     p_nickname: input.nickname.trim().slice(0, 20),
