@@ -436,8 +436,10 @@ export function pickUnused(key: string, total: number, count: number): number[] 
   } catch { /* no saved history */ }
   const all = Array.from({ length: total }, (_, index) => index);
   let pool = all.filter((index) => !used.includes(index));
-  if (pool.length < count) { used = []; pool = all; }
-  const picks = shuffle(pool).slice(0, count);
+  const fresh = shuffle(pool).slice(0, count);
+  const remaining = Math.max(0, Math.min(count, total) - fresh.length);
+  if (remaining) used = [];
+  const picks = [...fresh, ...shuffle(all.filter(index => !fresh.includes(index))).slice(0, remaining)];
   try { window.localStorage.setItem(storageKey, JSON.stringify([...used, ...picks])); } catch { /* private mode */ }
   return picks;
 }

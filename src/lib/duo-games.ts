@@ -1,25 +1,31 @@
-import { CITY_FAME_QUESTIONS, CITY_GUESS_QUESTIONS, COMPATIBILITY_QUESTIONS, DARE_PROMPTS, DIALECT_QUESTIONS, EMOJI_QUESTIONS, GULF_WORDS, PROVERB_QUESTIONS, THIS_OR_THAT_QUESTIONS, TRUTH_PROMPTS, WOULD_QUESTIONS, pickUnused, quizOptions, seededRandom, shuffle } from "@/data/gulfData";
+import { CITY_FAME_QUESTIONS, CITY_GUESS_QUESTIONS, COMPATIBILITY_QUESTIONS, DARE_PROMPTS, DIALECT_QUESTIONS, EMOJI_QUESTIONS, GULF_WORDS, markUsed, PROVERB_QUESTIONS, THIS_OR_THAT_QUESTIONS, TRUTH_PROMPTS, WOULD_QUESTIONS, pickUnused, quizOptions, seededRandom, shuffle } from "@/data/gulfData";
 import { rockPaperScissorsWinner } from "./duo";
+import { CITY_V2, DIALECT_V2, PROVERB_V2, EMOJI_V2, COMPAT_V2, WOULD_V2, THIS_THAT_V2, WORD_V2, TRUTH_V2, DARE_V2, WHO_V2, FLAGS_V2, RIDDLES_V2, FAMOUS_V2, TRUEFALSE_V2 } from "@/data/solefGameBank";
 
 // Games travel over the chat itself: an invite, an accept and a decline are ordinary chat messages that start
 // with one of these markers, and round answers are broadcast on the chat's realtime channel. No game tables.
 export type GameKind = "quiz" | "match" | "word" | "rps" | "number" | "xo" | "truth";
-export type GameId = "cities" | "dialects" | "compat" | "word" | "rps" | "xo" | "would" | "number" | "truth" | "proverbs" | "emoji" | "thisthat";
+export type GameId = "cities" | "dialects" | "compat" | "word" | "rps" | "xo" | "would" | "number" | "truth" | "proverbs" | "emoji" | "thisthat" | "who" | "flags" | "riddles" | "famous" | "truefalse";
 export type GameInfo = { id: GameId; name: string; desc: string; kind: GameKind; rounds: number; seconds: number; pool: number };
 
 export const GAMES: readonly GameInfo[] = [
-  { id: "cities", name: "تحدي المدن", desc: "80 سؤال مدن الخليج", kind: "quiz", rounds: 5, seconds: 12, pool: CITY_GUESS_QUESTIONS.length + CITY_FAME_QUESTIONS.length },
-  { id: "dialects", name: "تحدي اللهجات", desc: `${DIALECT_QUESTIONS.length} كلمة خليجية`, kind: "quiz", rounds: 5, seconds: 12, pool: DIALECT_QUESTIONS.length },
-  { id: "compat", name: "تحدي التوافق", desc: "شوفوا وش كثر تتشابهون", kind: "match", rounds: 5, seconds: 12, pool: COMPATIBILITY_QUESTIONS.length },
-  { id: "proverbs", name: "كمّل المثل", desc: "أمثال شعبية تعرفها؟", kind: "quiz", rounds: 5, seconds: 12, pool: PROVERB_QUESTIONS.length },
-  { id: "emoji", name: "خمّن من الإيموجي", desc: "وش تقصد هالرموز", kind: "quiz", rounds: 5, seconds: 12, pool: EMOJI_QUESTIONS.length },
-  { id: "thisthat", name: "هذا ولا ذاك", desc: "اختيارات سريعة بينكم", kind: "match", rounds: 6, seconds: 8, pool: THIS_OR_THAT_QUESTIONS.length },
-  { id: "word", name: "خمّن الكلمة", desc: "اشرحها بدون ما تقولها", kind: "word", rounds: 5, seconds: 40, pool: GULF_WORDS.length },
+  { id: "cities", name: "تحدي المدن", desc: "معالم ومدن خليجية معروفة", kind: "quiz", rounds: 5, seconds: 12, pool: CITY_V2.length },
+  { id: "dialects", name: "تحدي اللهجات", desc: "كلمات ومواقف من سوالفنا", kind: "quiz", rounds: 5, seconds: 12, pool: DIALECT_V2.length },
+  { id: "compat", name: "تحدي التوافق", desc: "شوفوا وش كثر تتشابهون", kind: "match", rounds: 5, seconds: 12, pool: COMPAT_V2.length },
+  { id: "proverbs", name: "كمّل المثل", desc: "أمثال شعبية تعرفها؟", kind: "quiz", rounds: 5, seconds: 12, pool: PROVERB_V2.length },
+  { id: "emoji", name: "خمّن من الإيموجي", desc: "أفلام وأكلات وأشياء معروفة", kind: "quiz", rounds: 5, seconds: 12, pool: EMOJI_V2.length },
+  { id: "thisthat", name: "هذا ولا ذاك", desc: "اختيارات سريعة بينكم", kind: "match", rounds: 6, seconds: 8, pool: THIS_THAT_V2.length },
+  { id: "word", name: "خمّن الكلمة", desc: "أشياء وأسماء يعرفها الكل", kind: "word", rounds: 5, seconds: 40, pool: WORD_V2.length },
   { id: "rps", name: "حجرة ورقة مقص", desc: "3 جولات سريعة", kind: "rps", rounds: 3, seconds: 12, pool: 0 },
   { id: "xo", name: "إكس أو", desc: "تحدي سريع", kind: "xo", rounds: 0, seconds: 0, pool: 0 },
-  { id: "would", name: "لو خيروك", desc: "خيارات تحيّر", kind: "match", rounds: 5, seconds: 12, pool: WOULD_QUESTIONS.length },
+  { id: "would", name: "لو خيروك", desc: "مواقف غريبة ومضحكة", kind: "match", rounds: 5, seconds: 12, pool: WOULD_V2.length },
   { id: "number", name: "تخمين الرقم", desc: "من يجيبها أسرع", kind: "number", rounds: 5, seconds: 12, pool: 0 },
-  { id: "truth", name: "صراحة ولا جرأة", desc: "أسئلة خفيفة", kind: "truth", rounds: 5, seconds: 0, pool: TRUTH_PROMPTS.length },
+  { id: "truth", name: "صراحة ولا جرأة", desc: "صراحة وتحديات كتابية ممتعة", kind: "truth", rounds: 5, seconds: 0, pool: TRUTH_V2.length },
+  { id: "flags", name: "خمن العلم", desc: "أعلام الخليج والعالم", kind: "quiz", rounds: 5, seconds: 12, pool: FLAGS_V2.length },
+  { id: "riddles", name: "حزر فزر", desc: "ألغاز مشهورة تحتاج تركيز", kind: "quiz", rounds: 5, seconds: 18, pool: RIDDLES_V2.length },
+  { id: "famous", name: "مين الشخصية؟", desc: "مشاهير وكرتون وألعاب", kind: "quiz", rounds: 5, seconds: 15, pool: FAMOUS_V2.length },
+  { id: "truefalse", name: "صح ولا خطأ", desc: "حقائق سريعة ومفاجآت", kind: "quiz", rounds: 7, seconds: 10, pool: TRUEFALSE_V2.length },
+  { id: "who", name: "مين فينا؟", desc: "مين فيكم يسهر ويضحك أكثر؟", kind: "match", rounds: 5, seconds: 15, pool: WHO_V2.length },
 ];
 
 export function gameInfo(id: string) {
@@ -46,9 +52,24 @@ export function parseGameMessage(body: string): GameMessage | null {
 
 // What the accepting phone decides for the game: which unseen questions to use and a shuffle seed.
 // It rides inside the accept message, so both phones build exactly the same rounds.
-export function newGameData(game: GameInfo) {
-  const picks = game.pool ? pickUnused(game.id, game.pool, game.rounds) : [];
-  return [...picks, Math.floor(Math.random() * 1_000_000_000)].join(".");
+const OLD_POOLS: Partial<Record<GameId, number>> = {
+  cities: CITY_GUESS_QUESTIONS.length + CITY_FAME_QUESTIONS.length, dialects: DIALECT_QUESTIONS.length,
+  compat: COMPATIBILITY_QUESTIONS.length, proverbs: PROVERB_QUESTIONS.length, emoji: EMOJI_QUESTIONS.length,
+  thisthat: THIS_OR_THAT_QUESTIONS.length, word: GULF_WORDS.length, would: WOULD_QUESTIONS.length, truth: TRUTH_PROMPTS.length,
+};
+export const GAME_BANK_VERSION = "v2";
+export function newGameData(game: GameInfo, useNew = true) {
+  const modern = useNew || (game.pool > 0 && OLD_POOLS[game.id] === undefined);
+  const pool = modern ? game.pool : OLD_POOLS[game.id] ?? 0;
+  const picks = pool ? pickUnused(game.id + (modern ? "_v2" : ""), pool, game.rounds) : [];
+  // Banks are ordered from familiar to more challenging, so quiz rounds progress naturally.
+  if (modern && game.kind === "quiz") picks.sort((a,b) => a-b);
+  return [ ...(modern ? [GAME_BANK_VERSION] : []), ...picks, Math.floor(Math.random() * 1_000_000_000)].join(".");
+}
+export function rememberGameData(game: GameInfo, data: string) {
+  const modern = data.startsWith(GAME_BANK_VERSION + ".");
+  const picks = data.split(".").slice(modern ? 1 : 0, -1).map(Number).filter(Number.isFinite);
+  markUsed(game.id + (modern ? "_v2" : ""), picks);
 }
 
 export type Round = { prompt: string; options: string[]; correct: number | null; alt?: string; describer?: "inviter" | "acceptor" };
@@ -60,6 +81,7 @@ export function buildRounds(game: GameInfo, data: string): Round[] {
   if (game.kind === "rps") return Array.from({ length: game.rounds }, () => ({ prompt: "اختر بسرّية", options: ["✊", "✋", "✌️"], correct: null }));
   if (game.kind === "number") return Array.from({ length: game.rounds }, () => ({ prompt: "رقم سرّي من 1 إلى 9 — الأقرب ياخذ النقطة", options: ["1", "2", "3", "4", "5", "6", "7", "8", "9"], correct: Math.floor(random() * 9) }));
   if (game.kind === "xo") return [];
+  if (data.startsWith(GAME_BANK_VERSION + ".")) return modernRounds(game, picks, random);
   return picks.map((pick, index): Round => {
     if (game.id === "cities") {
       const fame = pick >= CITY_GUESS_QUESTIONS.length;
@@ -80,6 +102,34 @@ export function buildRounds(game: GameInfo, data: string): Round[] {
       return { prompt: word, options, correct: options.indexOf(word), describer: index % 2 === 0 ? "inviter" : "acceptor" };
     }
     return { prompt: TRUTH_PROMPTS[pick] ?? "", alt: DARE_PROMPTS[pick] ?? "", options: ["صراحة", "جرأة"], correct: null };
+  });
+}
+
+function modernRounds(game: GameInfo, picks: number[], random: () => number): Round[] {
+  const quiz = game.id === "cities" ? CITY_V2 : game.id === "dialects" ? DIALECT_V2 : game.id === "proverbs" ? PROVERB_V2 : game.id === "flags" ? FLAGS_V2 : game.id === "riddles" ? RIDDLES_V2 : game.id === "famous" ? FAMOUS_V2 : EMOJI_V2;
+  const pairs = game.id === "compat" ? COMPAT_V2 : game.id === "thisthat" ? THIS_THAT_V2 : WOULD_V2;
+  return picks.map((pick, index): Round => {
+    if (game.id === "truefalse") {
+      const row = TRUEFALSE_V2[pick] ?? TRUEFALSE_V2[0]!;
+      const options = ["صح", "خطأ"];
+      return { prompt: row[0], options, correct: options.indexOf(row[1]) };
+    }
+    if (game.kind === "quiz") {
+      const row = quiz[pick] ?? quiz[0]!;
+      const options = shuffle(row.slice(1), random);
+      return { prompt: row[0], options, correct: options.indexOf(row[1]) };
+    }
+    if (game.id === "who") return { prompt: WHO_V2[pick] ?? WHO_V2[0]!, options: ["المُبادر", "الطرف الثاني"], correct: null };
+    if (game.kind === "match") {
+      const row = pairs[pick] ?? pairs[0]!;
+      return { prompt: row[0], options: [row[1], row[2]], correct: null };
+    }
+    if (game.kind === "word") {
+      const word = WORD_V2[pick] ?? WORD_V2[0]!;
+      const options = shuffle([word, ...shuffle(WORD_V2.filter(item => item !== word), random).slice(0,3)], random);
+      return { prompt: word, options, correct: options.indexOf(word), describer: index % 2 === 0 ? "inviter" : "acceptor" };
+    }
+    return { prompt: TRUTH_V2[pick] ?? TRUTH_V2[0]!, alt: DARE_V2[pick] ?? DARE_V2[0]!, options: ["صراحة", "جرأة"], correct: null };
   });
 }
 

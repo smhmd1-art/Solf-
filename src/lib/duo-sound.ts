@@ -47,10 +47,11 @@ export function playTick() {
 }
 
 // A short paper rustle for opening an envelope.
-export function playPaper() {
+export function playPaper(delay = 0) {
   const ctx = audio();
   if (!ctx) return;
   const length = 0.24;
+  const start = ctx.currentTime + Math.max(0, delay);
   const buffer = ctx.createBuffer(1, Math.floor(ctx.sampleRate * length), ctx.sampleRate);
   const data = buffer.getChannelData(0);
   for (let i = 0; i < data.length; i += 1) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length);
@@ -59,14 +60,14 @@ export function playPaper() {
   const gain = ctx.createGain();
   source.buffer = buffer;
   filter.type = "bandpass";
-  filter.frequency.setValueAtTime(1800, ctx.currentTime);
-  filter.frequency.exponentialRampToValueAtTime(4200, ctx.currentTime + length);
-  gain.gain.setValueAtTime(0.045, ctx.currentTime);
-  gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + length);
+  filter.frequency.setValueAtTime(1800, start);
+  filter.frequency.exponentialRampToValueAtTime(4200, start + length);
+  gain.gain.setValueAtTime(0.045, start);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + length);
   source.connect(filter);
   filter.connect(gain);
   gain.connect(ctx.destination);
-  source.start();
+  source.start(start);
 }
 
 // A light rising chime for winning a game.

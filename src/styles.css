@@ -1419,3 +1419,14 @@ html, body { touch-action: manipulation; text-size-adjust: 100%; overscroll-beha
 .postal-paper { transition: transform .45s cubic-bezier(.5, 0, .3, 1), opacity .15s ease .32s; }
 .postal.is-open .postal-paper { transition: transform .9s cubic-bezier(.22, 1, .36, 1) .44s, opacity .12s ease .42s; }
 @media (prefers-reduced-motion: reduce) { .postal-flap, .postal-paper, .postal-seal, .game-tile { transition-duration: .01s !important; transition-delay: 0s !important; animation: none; } }
+
+/* Keep the existing envelope artwork; sequence physical motion and preserve space between chat messages. */
+.postal { isolation:isolate; transition:margin-top .36s cubic-bezier(.2,.75,.25,1),transform .2s var(--ease-out); }
+.postal-flap { transform-origin:50% 0%; transition:transform .42s cubic-bezier(.44,.03,.18,1) .36s,z-index 0s .57s; }
+.postal.is-open .postal-flap { transform:rotateX(180deg); transition:transform .46s cubic-bezier(.35,.02,.16,1) .12s,z-index 0s .35s; }
+.postal-seal { transition:opacity .16s .75s,transform .26s var(--ease-spring) .73s; }
+.postal.is-open .postal-seal { opacity:0;transform:scale(.7);transition:opacity .16s,transform .2s; }
+.postal-paper { transform:translateY(10px) rotate(0);transition:transform .42s cubic-bezier(.35,.05,.55,1),opacity .12s .3s;user-select:text;cursor:text; }
+.postal.is-open .postal-paper { transform:translateY(-110px) rotate(-1.2deg);opacity:1;transition:transform .72s cubic-bezier(.15,.8,.25,1) .52s,opacity .12s .46s; }
+.postal.is-open:active { transform:none; }
+@media(prefers-reduced-motion:reduce){.postal,.postal-flap,.postal-paper,.postal-seal{transition:none!important;animation:none!important;}}

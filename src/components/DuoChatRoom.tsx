@@ -9,8 +9,8 @@ import { isMuted, playTick, playWin, setMuted } from "@/lib/duo-sound";
 import { DuoGameStage, DuoGamesSheet } from "@/components/DuoGames";
 import { DuoPostalEnvelope } from "@/components/DuoPostalEnvelope";
 import { envelopeText, isEnvelope, previewText, wrapEnvelope } from "@/lib/duo-envelope";
-import { buildRounds, gameMessage, newGameData, parseGameMessage, type GameInfo, type Round } from "@/lib/duo-games";
-import { SALFA_PROMPTS, markUsed, pickUnused } from "@/data/gulfData";
+import { buildRounds, gameMessage, newGameData, parseGameMessage, rememberGameData, GAME_BANK_VERSION, type GameInfo, type Round } from "@/lib/duo-games";
+import { SALFA_PROMPTS, pickUnused } from "@/data/gulfData";
 
 type ReactionRow = { message_id: string; user_id: string; emoji: string };
 type GameSession = { inviteId: string; game: GameInfo; rounds: Round[]; inviterId: string; answers: Record<number, Record<string, number>> };
@@ -72,7 +72,7 @@ export function DuoChatRoom({ initialChat, userId, onNext, onExit }: {
     if (control?.kind === "accept") {
       // The accept message carries the questions, so both phones start the same game together,
       // and both remember them so neither phone picks them again.
-      markUsed(control.game.id, control.data.split(".").slice(0, -1).map((item) => Number.parseInt(item, 10)));
+      rememberGameData(control.game, control.data);
       setSession({ inviteId: control.inviteId, game: control.game, rounds: buildRounds(control.game, control.data), inviterId: message.sender_id === userId ? peerId : userId, answers: {} });
       setGamesOpen(false);
     }
@@ -280,7 +280,7 @@ export function DuoChatRoom({ initialChat, userId, onNext, onExit }: {
   function invite(game: GameInfo) {
     setGamesOpen(false);
     setSession(null);
-    void sendControl(gameMessage("invite", game.id, Math.random().toString(36).slice(2, 10)));
+    void sendControl(gameMessage("invite", game.id, Math.random().toString(36).slice(2, 10), GAME_BANK_VERSION));
   }
 
   function answer(round: number, choice: number, who = userId) {
@@ -401,7 +401,7 @@ export function DuoChatRoom({ initialChat, userId, onNext, onExit }: {
               <div className="invite-text"><strong>{own ? `دعوة لعبة • ${control.game.name}` : `يدعوك تلعب: ${control.game.name}`}</strong>{note && <small role="status">{note}</small>}</div>
               {!outcome && !chat.ended_at && <div className="invite-actions">{own
                 ? <button type="button" onClick={() => void sendControl(gameMessage("decline", control.game.id, control.inviteId))}>إلغاء</button>
-                : <><button type="button" className="invite-accept" onClick={() => void sendControl(gameMessage("accept", control.game.id, control.inviteId, newGameData(control.game)))}>قبول وبدء اللعب</button><button type="button" onClick={() => void sendControl(gameMessage("decline", control.game.id, control.inviteId))}>تجاهل</button></>}</div>}
+                : <><button type="button" className="invite-accept" onClick={() => void sendControl(gameMessage("accept", control.game.id, control.inviteId, newGameData(control.game, control.data === GAME_BANK_VERSION)))}>قبول وبدء اللعب</button><button type="button" onClick={() => void sendControl(gameMessage("decline", control.game.id, control.inviteId))}>تجاهل</button></>}</div>}
             </div>
           </article>;
         }
