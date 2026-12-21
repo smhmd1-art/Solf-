@@ -1539,75 +1539,54 @@ html.dark, .duo-app.dark, .duo-dialog.dark { --surface: #1C2029; --ink: #F5F6F9;
 .duo-app .start-button, .duo-app .send-button, .duo-app .invite-actions .invite-accept, .duo-app .stage-primary, .duo-dialog.glass-dialog .dialog-button, .duo-dialog .preference-pills button.selected, .duo-app .envelope-toggle.active, .duo-app .own .message-bubble { background: linear-gradient(155deg, var(--wave-fill), color-mix(in srgb, var(--wave-fill) 84%, var(--wave-art))); }
 .duo-app.dark .chat-header, .duo-app.dark .message-composer { background: color-mix(in srgb, #2B303B 92%, var(--wave-art)); }
 
-/* Home only: center the existing identity, keep the cards visible and the action nearby. */
+
+/* Home: clear, open hero and interactive feature cards beneath it. */
 .landing.home-landing {
-  flex-direction: column !important;
-  align-items: center !important;
-  justify-content: flex-start !important;
-  gap: 12px !important;
-  padding: 8px clamp(16px, 5vw, 28px) calc(12px + env(safe-area-inset-bottom)) !important;
-  overflow-y: auto;
-  touch-action: pan-y;
+  flex-direction: column !important; align-items: center !important; justify-content: flex-start !important;
+  gap: 20px !important; padding: 8px clamp(16px, 5vw, 28px) calc(12px + env(safe-area-inset-bottom)) !important;
+  overflow-y: auto; touch-action: pan-y; overscroll-behavior-y: contain; scrollbars: thin;
 }
 .home-landing .landing-card {
-  flex: 1 0 auto;
-  min-height: 0;
-  max-width: 440px !important;
-  align-items: center;
-  justify-content: center;
-  gap: 0;
-  text-align: center;
-  padding-block: 16px 28px !important;
+  flex: 0 0 auto; min-height: 0; align-items: stretch; justify-content: center;
+  gap: 0; max-width: 440px !important; padding: clamp(36px, 9vh, 80px) 0 28px !important; text-align: start;
 }
-.home-landing .brand-area { align-self: stretch; margin: 0; padding: 0; text-align: start; }
+.home-landing .brand-area { margin: 0; padding: 0; text-align: start; }
 .home-landing .brand-area h1 { margin: 0; font-size: clamp(84px, 25vw, 116px); line-height: 1.45; }
-.home-landing .presence-pill { align-self: flex-start; justify-content: flex-start; padding: 0; margin-top: 2px; }
-.home-landing .deck {
-  display: block;
-  height: 176px;
-  margin: 26px 0 0;
-  touch-action: none;
-  flex: 0 0 auto;
-}
-.home-landing .deck-card { height: 154px; }
-.home-landing .deck-chat, .home-landing .deck:not(.is-open):active .deck-chat {
-  transform: translateX(calc((-100% - var(--deck-gap)) * (1 - var(--p)))) rotate(calc(3deg * (1 - var(--p))));
-}
-.home-landing .deck-envelope, .home-landing .deck.is-open .deck-envelope {
-  transform: translate(calc(-100% - var(--deck-gap) - 14px * (1 - var(--p))), calc(4px * (1 - var(--p)))) rotate(calc(-5deg * (1 - var(--p))));
-}
-.home-landing .deck-game, .home-landing .deck.is-open .deck-game {
-  transform: translate(calc((-100% - var(--deck-gap) - 28px) * (1 - var(--p)) + (-200% - 2 * var(--deck-gap)) * var(--p)), calc(8px * (1 - var(--p)))) rotate(calc(-13deg * (1 - var(--p))));
-}
-.home-landing .deck-hint {
-  top: auto; bottom: 0; inset-inline: 0; text-align: center; transform: none;
-  font-size: 11px;
-}
-.home-landing .start-button { margin-top: 8px; flex-shrink: 0; }
-.home-landing .owner-location { margin: 8px 0 0; }
+.home-landing .presence-pill { align-self: flex-start; padding: 0; margin: 0 0 22px; }
+.home-landing .start-button { margin: 0; flex-shrink: 0; }
+.home-landing .owner-location { margin: 0 0 12px; }
 .home-landing .legal-bar { flex: 0 0 auto; }
 .home-landing .legal-links { padding-top: 8px; flex-wrap: wrap; }
 .home-landing .legal-links button { min-height: 40px; }
-@media (max-width: 420px) {
-  .home-landing .deck { --deck-gap: 8px; height: 162px; }
-  .home-landing .deck-card { height: 142px; padding: 9px; gap: 8px; border-radius: 18px; }
-  .home-landing .deck-card .deck-head { gap: 5px; }
-  .home-landing .deck-card .deck-head svg { width: 14px; height: 14px; padding: 4px; }
-  .home-landing .deck-card .deck-head strong { font-size: 12px; }
-  .home-landing .deck-card .deck-head small { font-size: 9px; }
-}
-@media (max-width: 360px) {
-  .home-landing .deck-card .deck-head { flex-wrap: wrap; gap: 4px; }
-  .home-landing .deck-card .deck-head small { white-space: normal; }
-  .home-landing .deck-card { padding: 8px; }
-}
-@media (max-height: 700px) {
-  .home-landing .landing-card { padding-block: 8px 12px !important; }
-  .home-landing .brand-area h1 { font-size: clamp(72px, 22vw, 98px); }
-  .home-landing .deck { height: 150px; margin-top: 18px; }
-  .home-landing .deck-card { height: 130px; }
-}
-
+.home-features { width: 100%; max-width: 440px; display: grid; gap: 12px; flex: 0 0 auto; position: relative; z-index: 1; }
+.home-features h2 { font-size: 17px; margin: 0 2px 4px; letter-spacing: -.02em; font-weight: 700; }
+.home-feature { padding: 16px; border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 92%, var(--wave-art)); border-radius: 22px; box-shadow: 0 9px 28px -22px rgb(0 0 0 / 35%); }
+.dark .home-feature { background: color-mix(in srgb, var(--surface) 91%, white); }
+.home-feature.feature-arrived { animation: solf-feature-in .52s cubic-bezier(.22,1,.36,1) both; }
+@keyframes solf-feature-in { from { opacity: .28; transform: translateY(24px) scale(.975); } to { opacity: 1; transform: none; } }
+.feature-heading { display: flex; align-items: center; gap: 12px; }
+.feature-icon { display: grid; place-items: center; width: 44px; height: 44px; flex: 0 0 auto; border-radius: 15px; background: color-mix(in srgb, var(--wave-art) 17%, transparent); color: var(--glow); }
+.feature-heading h3 { font-size: 16px; font-weight: 700; margin: 0 0 3px; }
+.feature-heading p { font-size: 12px; color: var(--subtle-ink); margin: 0; }
+.feature-envelope { display: block; position: relative; width: min(240px, 90%); height: 132px; margin: 48px auto 7px; isolation: isolate; perspective: 650px; border: 0; padding: 0; background: none; border-radius: 10px; -webkit-tap-highlight-color: transparent; }
+.feature-env-back, .feature-env-pocket, .feature-env-flap { position: absolute; inset: 0; border-radius: 10px; }
+.feature-env-back { background: #E5DAC3; box-shadow: 0 12px 27px -13px rgb(0 0 0 / 45%); }
+.feature-env-letter { position: absolute; z-index: 2; inset: 8px 8px auto; height: 105px; padding: 12px 7px; border-radius: 7px; background: #FFFDF6; color: #39362E; font-size: 13px; font-weight: 600; display: grid; place-content: start center; transition: transform .48s .05s cubic-bezier(.2,.8,.2,1); }
+.feature-env-letter span { color: var(--wave-fill); font-size: 16px; margin-top: 3px; }
+.feature-env-pocket { z-index: 3; background: linear-gradient(145deg,#F8F1E2 0%,#E5DCC7 100%); clip-path: polygon(0 0,50% 55%,100% 0,100% 100%,0 100%); }
+.feature-env-flap { z-index: 4; inset: 0 0 auto; height: 75px; background: #FFFAEC; clip-path: polygon(0 0,100% 0,50% 100%); transform-origin: top; transition: transform .42s ease, z-index 0s .16s; backface-visibility: visible; }
+.feature-env-seal { position: absolute; top: 57px; left: calc(50% - 13px); z-index: 5; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; color: white; background: var(--wave-fill); font-size: 18px; font-weight: 700; box-shadow: 0 2px 6px #0003; transition: transform .24s ease,opacity .24s; }
+.feature-envelope.is-open .feature-env-flap { transform: rotateX(180deg); z-index: 1; }
+.feature-envelope.is-open .feature-env-letter { transform: translateY(-51px); transition-delay: .24s; }
+.feature-envelope.is-open .feature-env-seal { transform: scale(.5); opacity: 0; }
+.feature-question { margin: 16px 0 11px; font-size: 14px; }
+.feature-answers { display: flex; gap: 7px; }
+.feature-answers button { flex: 1; min-width: 0; min-height: 42px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); background: color-mix(in srgb,var(--ink) 4%,transparent); font-size: 13px; transition: background .2s,transform .2s; }
+.feature-answers button:active { transform: scale(.95); }
+.feature-answers .correct { background: #247D63; color: #fff; border-color: #247D63; }
+.feature-answers .incorrect { background: #B54B58; color: #fff; border-color: #B54B58; }
+.feature-result { margin: 7px 0 0; min-height: 18px; color: var(--subtle-ink); font-size: 12px; }
+@media (max-height: 700px) { .home-landing .landing-card { padding-top: 24px !important; } .home-landing .brand-area h1 { font-size: 86px; } }
 /* Paint the entire Safari canvas, including safe areas and browser-controlled chrome. */
 html, body { background-color: #F8F8FC; background-color: var(--surface); color-scheme: light; }
 html.dark, html.dark body { background-color: #1C2029; color-scheme: dark; }
