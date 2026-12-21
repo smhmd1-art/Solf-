@@ -1884,3 +1884,5 @@ html.dark, html.dark body { background-color: #1C2029; color-scheme: dark; }
 .solf-postal-toast button {display:grid;place-items:center;width:30px;height:30px;flex:none;border-radius:50%;background:color-mix(in srgb,var(--ink) 7%,transparent);}
 @media(max-width:380px){.postal-flight{width:78px;height:56px;inset-inline-start:calc(50% - 39px);}}
 @media(prefers-reduced-motion:reduce){.postal.is-flying>*{animation:none!important;}}
+
+.solf-push-control{display:grid;gap:8px;}.solf-push-guide{font-size:12px;color:var(--subtle-ink);line-height:1.8;margin:0 6px 4px;}.solf-push-control button:disabled{opacity:.75;}

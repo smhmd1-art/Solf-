@@ -1,3 +1,4 @@
+import {SolfPushToggle} from "@/components/SolfPushToggle";
 import {useEffect,useRef,useState} from "react";
 import {ArrowRight,ArrowLeft,ArrowUp,Users,LockKeyhole,Copy,Mail,Gamepad2,Star,Pin,X,Plus,Link2,Settings2,Clock,ChevronLeft,MessageCircle,Trophy,UserRound,Check,Share2} from "lucide-react";
 import {DuoPostalEnvelope} from "@/components/DuoPostalEnvelope";
@@ -83,6 +84,7 @@ export function SolfRooms({onExit,initialInvite=""}:{onExit:()=>void;initialInvi
    <nav className="games-filters solf-room-tabs" role="tablist" aria-label="أقسام القروبات">{([["public","العامة"],["mine","قروباتي"],["friends","الأصحاب"]] as const).map(([id,label])=><button type="button" role="tab" key={id} aria-selected={tab===id} onClick={()=>{setTab(id);setSelected(null);setNotice("");}}>{label}</button>)}</nav>
    {tab!=="public"&&<button type="button" className="games-lucky" onClick={()=>show("create")}><span className="game-icon"><Plus size={23}/></span><span className="game-row-text"><strong>{tab==="friends"?"غرفة أصحاب جديدة":"أنشئ قروبك"}</strong><small>{tab==="friends"?"اجمع أصحابك في غرفة خاصة":"قروب خاص بدعوة"}</small></span><ChevronLeft size={18}/></button>}
    {tab!=="public"&&<button className="duo-card game-row" type="button" onClick={()=>{setSelected(null);show("join");}}><span className="game-icon"><Link2 size={20}/></span><span className="game-row-text"><strong>دخول بالدعوة</strong><small>رابط أو كود القروب</small></span><ChevronLeft size={18}/></button>}
+   <SolfPushToggle/>
    <div className="games-grid solf-room-list">{visibleRooms.map(r=>{const Icon=r.kind==="friends"?Users:r.kind==="private"?LockKeyhole:r.title.includes("رياضة")?Trophy:r.title.includes("ألعاب")?Gamepad2:MessageCircle;return <button type="button" className="duo-card game-tile" key={r.id} onClick={()=>{if(r.joined)open(r.id);else{setSelected(r);show("join");}}}><span className="game-tile-top"><span className="game-icon"><Icon size={23} strokeWidth={1.8}/></span><ChevronLeft size={17}/></span><strong>{r.title}</strong><small>{r.joined?"دخول المحادثة":r.kind==="public"?"قروب عام":"قروب خاص"}</small></button>;})}</div>
    {tab!=="public"&&visibleRooms.length===0&&<div className="solf-room-empty"><Users size={28}/><p>{tab==="friends"?"غرف أصحابك تظهر هنا":"قروباتك تظهر هنا بعد الانضمام"}</p></div>}
  </div>:!snapshot?<div className="group-wait"><Users size={26}/><p>جارٍ فتح الغرفة…</p></div>:<>

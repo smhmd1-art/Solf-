@@ -9,16 +9,16 @@ import {isEnvelope,envelopeText,wrapEnvelope} from "@/lib/duo-envelope";
 import {GROUP_GAMES,groupGameStart,groupGameAnswer,parseGroupGame,groupGameState} from "@/lib/solf-group-games";
 import {SALFA_PROMPTS,pickUnused} from "@/data/gulfData";
 
-type Member = { slot: number; nickname: string; country: string | null; active: boolean };
+type Member = { slot: number; nickname: string; country: string | null; city?: string | null; active: boolean };
 type GroupMessage = { id: string; sender_slot: number; body: string; created_at: string };
 type Matched = { status: "matched"; capacity?: number; roomId: string; mySlot: number; members: Member[]; messages: GroupMessage[] };
 type GroupState = Matched | { status: "waiting" | "ended" };
 const COLORS = ["#38a8b0", "#c18cfa", "#e8a85d", "#ef7f9a"];
 const color = (slot: number) => COLORS[slot - 1] ?? COLORS[0];
 const label = (member?: Member) => member?.nickname?.trim() || (member ? "شخص " + member.slot : "مشارك");
-const country = (member?: Member) => member?.country ? COUNTRY_LABELS[member.country] || "غير محددة" : "غير محددة";
+const country = (member?: Member) => member?.city ? member.city+" · "+(COUNTRY_LABELS[member.country??""]||"غير محددة") : member?.country ? COUNTRY_LABELS[member.country] || "غير محددة" : "غير محددة";
 type WaitingView = { title: string; description: string; waiting: boolean; error?: string; cancel: () => void; retry?: () => void };
-export function DuoGroupRoom({ size, nickname, onExit, onPresence, renderWaiting }: { size: 3 | 4; nickname: string; onExit: () => void; onPresence: (chatting: boolean) => void; renderWaiting: (options: WaitingView) => ReactNode }) {
+export function DuoGroupRoom({ size, nickname, ownerCity, onExit, onPresence, renderWaiting }: { size: 3 | 4; nickname: string; ownerCity?: string; onExit: () => void; onPresence: (chatting: boolean) => void; renderWaiting: (options: WaitingView) => ReactNode }) {
  const roomName = size === 3 ? "الثلاثية" : "الرباعية";
  const roomLabel = size === 3 ? "محادثة ثلاثية" : "محادثة رباعية";
  const [state,setState] = useState<GroupState>({status:"waiting"});
@@ -76,7 +76,7 @@ export function DuoGroupRoom({ size, nickname, onExit, onPresence, renderWaiting
   try {
    await requireAnonymousUser();
    if(!active.current || closing.current || currentGeneration!==generation.current) return;
-   const {data,error:failure}=await supabase.rpc("duo_group_join_v2",{p_nickname:nickname.trim().slice(0,20),p_size:size});
+   const {data,error:failure}=await supabase.rpc("duo_group_join_v3",{p_nickname:nickname.trim().slice(0,20),p_size:size,p_city:ownerCity??null});
    if(closing.current || !active.current || generation.current!==currentGeneration) {
     await supabase.rpc("duo_group_leave",{p_room:data??null});return;
    }
@@ -89,7 +89,7 @@ export function DuoGroupRoom({ size, nickname, onExit, onPresence, renderWaiting
    await refresh();
   } catch { if(active.current&&!closing.current) setError("تعذر الاتصال. حاول مرة أخرى."); }
   finally { joining.current=false; if(active.current&&!closing.current) setStarting(false); }
- },[nickname,refresh,size]);
+ },[nickname,refresh,size,ownerCity]);
  useEffect(()=>{
   active.current=true; closing.current=false; void join();
   const handlePageHide = (e:PageTransitionEvent)=>{if(!e.persisted){ void supabase.rpc("duo_group_leave",{p_room:room.current}); }};

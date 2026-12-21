@@ -76,7 +76,7 @@ function Index() {
   const [wave, setWave] = useState<Wave>("sky");
   const [view, setView] = useState<View>("landing");
   const [roomInvite,setRoomInvite] = useState("");
-  useEffect(() => { const code = inviteCode(window.location.hash); if(code){setRoomInvite(code);setView("rooms");window.history.replaceState(window.history.state,"",window.location.pathname+window.location.search);} }, []);
+  useEffect(() => { const code = inviteCode(window.location.hash); if(code||window.location.hash==="#groups"){setRoomInvite(code??"");setView("rooms");window.history.replaceState(window.history.state,"",window.location.pathname+window.location.search);} }, []);
   const [modal, setModal] = useState<Modal>(null);
   const [ownerStatus, setOwnerStatus] = useState<OwnerStatus>("idle");
   const [ownerToken, setOwnerToken] = useState("");
@@ -402,7 +402,7 @@ function Index() {
         </div>
       </header>}
 
-      {view === "rooms" ? <main className="chat-main"><SolfRooms initialInvite={roomInvite} onExit={()=>{setRoomInvite("");setView("landing");}}/></main> : view === "group" ? <DuoGroupRoom key={groupSize} size={groupSize} nickname={nickname} renderWaiting={searchPage} onExit={leaveChat} onPresence={(chatting) => { setGroupConnected(chatting); if (presenceChannel.current) void presenceChannel.current.track({ chatting }); }} /> : view === "searching" ? searchPage({title: "جارٍ البحث عن محادثة…", description: "ابقَ هنا، ستبدأ المحادثة فور توفر شخص آخر.", waiting: true, cancel: () => void cancelSearch()}) : view === "chat" && chat ? <main className="chat-main"><DuoChatRoom key={chat.id} initialChat={chat} userId={userId} onNext={beginChat} onExit={leaveChat} /></main> : <main className={`landing ${view === "landing" ? "home-landing" : ""}`}>
+      {view === "rooms" ? <main className="chat-main"><SolfRooms initialInvite={roomInvite} onExit={()=>{setRoomInvite("");setView("landing");}}/></main> : view === "group" ? <DuoGroupRoom key={groupSize} size={groupSize} nickname={nickname} ownerCity={ownerToken?ownerCity?.name:undefined} renderWaiting={searchPage} onExit={leaveChat} onPresence={(chatting) => { setGroupConnected(chatting); if (presenceChannel.current) void presenceChannel.current.track({ chatting }); }} /> : view === "searching" ? searchPage({title: "جارٍ البحث عن محادثة…", description: "ابقَ هنا، ستبدأ المحادثة فور توفر شخص آخر.", waiting: true, cancel: () => void cancelSearch()}) : view === "chat" && chat ? <main className="chat-main"><DuoChatRoom key={chat.id} initialChat={chat} userId={userId} onNext={beginChat} onExit={leaveChat} /></main> : <main className={`landing ${view === "landing" ? "home-landing" : ""}`}>
         <div className="orbit orbit-one" aria-hidden="true" /><div className="orbit orbit-two" aria-hidden="true" /><div className="orbit-point point-one" aria-hidden="true" /><div className="orbit-point point-two" aria-hidden="true" />
         <section className={`landing-card ${view !== "landing" ? "status-card" : ""}`} aria-label="ابدأ مع سولف">
           <div className="brand-area"><div className="chat-mark" aria-hidden="true"><span /><span /></div><h1><button onClick={tapLogo} aria-label="شعار سولف">سولف</button></h1></div>
