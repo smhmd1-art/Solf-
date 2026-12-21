@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, ArrowUp, Check, ChevronDown, Clock, Gamepad2, Heart, Mail, Reply, ShieldAlert, SkipForward, SmilePlus, Sparkles, Volume2, VolumeX, X } from "lucide-react";
+import { ArrowLeft, ArrowUp, Check, ChevronDown, Clock, Gamepad2, Heart, Mail, Reply, ShieldAlert, SkipForward, SmilePlus, Sparkles, UserRound, Volume2, VolumeX, X } from "lucide-react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { supabase } from "@/lib/duo-supabase";
 import { REACTIONS, chatDistance, nicknameLabel, type Reaction } from "@/lib/duo-upgrades";
@@ -373,10 +373,11 @@ export function DuoChatRoom({ initialChat, userId, onNext, onExit }: {
   const status = chat.ended_at ? (reported ? "تم البلاغ والحظر." : "انتهت المحادثة.") : peerTyping ? "يكتب الآن..." : peerAway ? "غاب لحظة… ننتظره" : "متصل الآن";
   return <section className="chat-shell" aria-label="محادثة سولف">
     <header className="chat-header">
-      <div className="peer-info">
+      <div className="peer-profile"><span className="peer-avatar" aria-hidden="true"><UserRound size={19} strokeWidth={1.7} /></span><div className="peer-info">
+        <span className="peer-name">{peerName}</span>
         <strong className={`peer-status ${chat.ended_at ? "is-ended" : peerTyping ? "is-typing" : peerAway ? "is-away" : ""}`} role="status"><i aria-hidden="true" />{status}</strong>
-        <span className="peer-distance">{distance === null ? peerName : `يبعد عنك ${distance} كم`}</span>
-      </div>
+        <span className="peer-distance">{distance === null ? "المسافة غير متاحة" : distance < 1 ? "أقل من 1 كم منك" : `يبعد عنك ${distance} كم تقريبًا`}</span>
+      </div></div>
       <div className="chat-actions">
         <button disabled={busy} aria-label="التالي" title="التالي" onClick={() => void nextChat()}><SkipForward size={17} /></button>
         {!chat.ended_at && <button className="report-action" aria-label="تبليغ" title="تبليغ" onClick={() => setConfirmReport(true)}><ShieldAlert size={17} /></button>}

@@ -8,6 +8,7 @@ import { DUO_CITIES, type DuoChat, type DuoCity } from "@/lib/duo";
 import { duoOwnerLogin, duoOwnerLogout, joinDuoQueue } from "@/lib/duo-api";
 import { gentleNotification } from "@/lib/notify";
 import { DuoChatRoom } from "@/components/DuoChatRoom";
+import { DuoPostalEnvelope } from "@/components/DuoPostalEnvelope";
 import { DuoOwnerPanel } from "@/components/DuoOwnerPanel";
 import { PREFERENCE_OPTIONS, SUGGESTION_MAX, type DuoSettings, type MatchPreference } from "@/lib/duo-upgrades";
 
@@ -380,6 +381,7 @@ function Index() {
           {view === "maintenance" && <div className="search-state"><span className="state-symbol"><Wrench size={22} /></span><h2>سولف في صيانة قصيرة</h2><p>نرجع لك قريباً. المحادثات متوقفة مؤقتاً.</p></div>}
           {view === "error" && <div className="search-state"><span className="state-symbol"><CloudOff size={22} /></span><h2>تعذر الاتصال بالخدمة</h2><p>لم تدخل قائمة الانتظار. تحقق من اتصالك وحاول مجدداً.</p><button className="start-button" onClick={() => void beginChat()}>حاول مرة أخرى</button><button className="secondary-button" onClick={() => setView("landing")}>العودة</button></div>}
           {view === "landing" && <>
+            <p className="home-intro">سوالف وألعاب وتحديات مع ناس من الخليج.</p>
             <div className="card-divider" />
             {ownerCity && <div className="owner-location"><LockKeyhole size={13} /> موقع المالك التقريبي: {ownerCity.name}<button onClick={() => setOwnerCity(null)} aria-label="إزالة موقع المالك"><X size={13} /></button></div>}
             <button className="start-button" onClick={openSetup}><MessageCircle size={21} strokeWidth={1.7} /><span>ابدأ الدردشة</span><ArrowLeft size={20} strokeWidth={1.8} /></button>
@@ -449,14 +451,14 @@ function Index() {
 
 function HomeFeatures() {
   const section = useRef<HTMLElement>(null);
-  const [letterOpen, setLetterOpen] = useState(false);
   const [city, setCity] = useState<string | null>(null);
   const [dialect, setDialect] = useState<string | null>(null);
   useEffect(() => {
     if (!section.current || !("IntersectionObserver" in window)) return;
     const observer = new IntersectionObserver((entries) => {
       for (const entry of entries) {
-        if (entry.isIntersecting) { entry.target.classList.add("feature-arrived"); observer.unobserve(entry.target); }
+        if (entry.isIntersecting) entry.target.classList.add("feature-arrived");
+        else entry.target.classList.remove("feature-arrived");
       }
     }, { threshold: 0.12 });
     section.current.querySelectorAll(".home-feature").forEach((card) => observer.observe(card));
@@ -466,24 +468,18 @@ function HomeFeatures() {
     <h2>جرّب سولف بطريقتك</h2>
     <article className="home-feature feature-letter">
       <div className="feature-heading"><span className="feature-icon"><Mail size={20} /></span><div><h3>رسالة داخل ظرف</h3><p>اضغط على الظرف وافتح الرسالة</p></div></div>
-      <button type="button" className={`feature-envelope ${letterOpen ? "is-open" : ""}`} aria-expanded={letterOpen} aria-label={letterOpen ? "إغلاق الظرف التجريبي" : "فتح الظرف التجريبي"} onClick={() => setLetterOpen(!letterOpen)}>
-        <span className="feature-env-back" aria-hidden="true" />
-        <span className="feature-env-letter" aria-hidden={!letterOpen}>يا هلا بمن نوّر سولف <span aria-hidden="true">♥</span></span>
-        <span className="feature-env-pocket" aria-hidden="true" />
-        <span className="feature-env-flap" aria-hidden="true" />
-        <span className="feature-env-seal" aria-hidden="true">س</span>
-      </button>
+      <div className="home-envelope-preview"><DuoPostalEnvelope text="يا هلا بمن نوّر سولف ♥" /></div>
     </article>
     <article className="home-feature">
       <div className="feature-heading"><span className="feature-icon"><Globe size={20} /></span><div><h3>تحدي المدن</h3><p>اختبر معرفتك بمدن الخليج</p></div></div>
       <p className="feature-question">أي مدينة تُعرف بعروس البحر الأحمر؟</p>
-      <div className="feature-answers">{["الرياض", "جدة", "الدمام"].map(answer => <button key={answer} type="button" aria-pressed={city === answer} className={city === answer ? answer === "جدة" ? "correct" : "incorrect" : ""} onClick={() => setCity(answer)}>{answer}</button>)}</div>
+      <div className="feature-answers stage-options">{["الرياض", "جدة", "الدمام", "الخبر"].map(answer => <button key={answer} type="button" aria-pressed={city === answer} className={city === answer ? answer === "جدة" ? "correct" : "wrong" : ""} onClick={() => setCity(answer)}>{answer}</button>)}</div>
       <p className="feature-result" aria-live="polite">{city ? city === "جدة" ? "صح عليك!" : "مو هي، جرّب مرة ثانية." : ""}</p>
     </article>
     <article className="home-feature">
       <div className="feature-heading"><span className="feature-icon"><Gamepad2 size={20} /></span><div><h3>تحدي اللهجات</h3><p>كلمات خليجية نستخدمها كل يوم</p></div></div>
       <p className="feature-question">إذا قال لك أحد «أبشر»، وش يقصد؟</p>
-      <div className="feature-answers">{["حاضر", "تمهل", "مشغول"].map(answer => <button key={answer} type="button" aria-pressed={dialect === answer} className={dialect === answer ? answer === "حاضر" ? "correct" : "incorrect" : ""} onClick={() => setDialect(answer)}>{answer}</button>)}</div>
+      <div className="feature-answers">{["حاضر", "تمهل", "مشغول", "ما فهمت"].map(answer => <button key={answer} type="button" aria-pressed={dialect === answer} className={dialect === answer ? answer === "حاضر" ? "correct" : "wrong" : ""} onClick={() => setDialect(answer)}>{answer}</button>)}</div>
       <p className="feature-result" aria-live="polite">{dialect ? dialect === "حاضر" ? "كفو، إجابة صحيحة!" : "قريبة! حاول مرة ثانية." : ""}</p>
     </article>
   </section>;
