@@ -1886,3 +1886,58 @@ html.dark, html.dark body { background-color: #1C2029; color-scheme: dark; }
 @media(prefers-reduced-motion:reduce){.postal.is-flying>*{animation:none!important;}}
 
 .solf-push-control{display:grid;gap:8px;}.solf-push-guide{font-size:12px;color:var(--subtle-ink);line-height:1.8;margin:0 6px 4px;}.solf-push-control button:disabled{opacity:.75;}
+
+/* Solf home: bounded palette, independent navigation, and responsive mode cards. */
+.duo-app .duo-header {display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding-inline:clamp(16px,4vw,48px);z-index:8;}
+.duo-app .header-wordmark {justify-self:start;min-width:0;font-size:30px;gap:4px;white-space:nowrap;}
+.duo-app .solf-groups-tab {min-height:44px;gap:7px;padding-inline:12px;font-weight:650;flex:none;white-space:nowrap;}
+.duo-app .header-controls {display:flex;align-items:center;gap:6px;justify-self:end;min-width:0;padding:0;background:none;border:0;box-shadow:none;backdrop-filter:none;overflow:visible;animation:none;}
+.duo-app .header-controls .wave-trigger {min-width:51px;height:44px;gap:3px;padding-inline:6px;border-radius:17px;}
+.duo-app .wave-trigger-swatch {background:var(--swatch,var(--wave-fill));}
+.duo-app .header-controls .theme-toggle {width:44px;height:44px;border-radius:17px;flex:none;}
+.duo-app .solf-home-palette {z-index:20;left:0;right:auto;top:calc(100% + 12px);width:min(280px,calc(100vw - 32px));border-color:var(--line);background:var(--surface);color:var(--ink);border-radius:22px;}
+.duo-app .solf-home-palette[hidden] {display:none;}
+.duo-app .solf-home-palette .wave-choice {min-height:46px;white-space:normal;}
+.duo-app .wave-choice-swatch {color:var(--swatch-check,#fff);}
+.duo-app .home-landing {gap:12px!important;}
+.duo-app .home-landing .landing-card {padding-block:clamp(18px,4vh,40px) 12px!important;}
+.duo-app .home-landing .brand-area h1 {font-size:clamp(62px,19vw,92px);line-height:1.35;}
+.duo-app .home-landing .presence-pill {margin-bottom:7px;}
+.duo-app .home-landing .home-intro {margin:0 0 19px;line-height:1.7;}
+.duo-app .solf-mode-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;background:none;border:0;padding:0;margin:0 0 14px;border-radius:0;}
+.duo-app .solf-mode-grid button {min-height:72px;position:relative;justify-content:flex-start;gap:9px;padding:10px;border:1px solid var(--line);border-radius:19px;background:color-mix(in srgb,var(--surface) 92%,var(--ink));color:var(--ink);text-align:start;min-width:0;}
+.duo-app .solf-mode-grid button[aria-pressed=true] {border-color:color-mix(in srgb,var(--glow) 70%,transparent);background:color-mix(in srgb,var(--surface) 82%,var(--glow));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--glow) 18%,transparent);}
+.solf-mode-icon {display:grid;place-items:center;flex:none;width:38px;height:38px;color:var(--glow);background:color-mix(in srgb,var(--glow) 14%,transparent);border-radius:13px;}
+.solf-mode-copy {display:grid;gap:3px;min-width:0;flex:1;}
+.solf-mode-copy strong {font-size:14px;font-weight:700;line-height:1.3;}
+.solf-mode-copy small {font-size:11px;font-weight:500;line-height:1.3;color:var(--subtle-ink);}
+.solf-mode-check {position:absolute;inset-inline-end:8px;top:8px;color:var(--glow);}
+.duo-app .home-landing .solf-home-start {min-height:52px;border-radius:18px;padding-inline:18px 8px;box-shadow:0 8px 20px -12px var(--wave-fill);font-size:16px;}
+.duo-app .solf-home-start svg:last-child {display:block;padding:8px;background:rgb(255 255 255 / 17%);color:white;}
+.duo-app .home-features {gap:12px;}
+.duo-app .home-features h2 {margin:8px 2px 0;font-size:18px;}
+.duo-app .home-feature {background:color-mix(in srgb,var(--surface) 94%,var(--ink));border-radius:22px;padding:16px;box-shadow:0 12px 28px -24px rgb(0 0 0 / 40%);}
+.duo-app .home-feature .feature-heading {gap:10px;}
+.duo-app .home-feature .feature-heading p {color:var(--subtle-ink);}
+.duo-app .home-feature .feature-answers button {border-radius:13px;}
+.solf-country-option {display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--line);border-radius:14px;color:var(--ink);font-size:14px;}
+.solf-country-option input {accent-color:var(--glow);width:20px;height:20px;flex:none;}
+.solf-country-option small {display:block;color:var(--subtle-ink);font-size:11px;margin-top:4px;}
+.solf-member-stack>span.solf-member-more {font-size:10px;font-weight:700;color:var(--ink);background:var(--surface);}
+@media(max-width:360px){.duo-app .duo-header{gap:6px;padding-inline:12px;}.duo-app .header-wordmark{font-size:25px;}.duo-app .solf-groups-tab{padding-inline:9px;font-size:12px;}.duo-app .header-controls .wave-trigger{min-width:43px;}.duo-app .header-controls .theme-toggle{width:40px;}.duo-app .solf-mode-grid button{padding:8px;gap:6px;}.solf-mode-icon{width:34px;height:34px;}.solf-mode-copy strong{font-size:13px;}}
+
+/* Animate one composited fold, then a small plane; keep the layout stable until docking. */
+.postal-foldable {position:absolute;inset:0;perspective:900px;transform-origin:center;}
+.postal.is-flying .postal-foldable {animation:solf-fold-together 440ms cubic-bezier(.32,.05,.38,1) both;will-change:transform,opacity;}
+.postal.is-flying .postal-body,.postal.is-flying .postal-flap,.postal.is-flying .postal-pocket,.postal.is-flying .postal-paper {animation:none;}
+.postal.is-flying .postal-flight {width:44px;height:32px;left:calc(50% - 22px);right:auto;inset-inline-start:auto;top:calc(50% - 16px);z-index:50;filter:none;animation:solf-small-plane 1200ms linear both;will-change:transform,opacity;}
+@keyframes solf-fold-together {0%{transform:scale(1);opacity:1;}65%{transform:scale(.3,.36) rotate(-7deg);opacity:1;}100%{transform:scale(.14,.16) rotate(-12deg);opacity:0;}}
+@keyframes solf-small-plane {
+ 0%{transform:translate3d(0,0,0) rotate(-12deg) scale(.8);opacity:0;}
+ 27%{transform:translate3d(0,0,0) rotate(-12deg) scale(.92);opacity:0;}
+ 37%{transform:translate3d(3px,-2px,0) rotate(-15deg) scale(1);opacity:1;}
+ 70%{transform:translate3d(clamp(38px,14vw,65px),-31px,0) rotate(-24deg) scale(.92);opacity:1;}
+ 90%{transform:translate3d(clamp(66px,23vw,105px),-65px,0) rotate(-30deg) scale(.75);opacity:1;}
+ 100%{transform:translate3d(clamp(78px,28vw,128px),-84px,0) rotate(-34deg) scale(.6);opacity:0;}
+}
+@media(prefers-reduced-motion:reduce){.postal.is-flying .postal-foldable,.postal.is-flying .postal-flight{animation:none!important;}}

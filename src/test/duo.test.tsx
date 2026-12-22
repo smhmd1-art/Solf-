@@ -32,6 +32,14 @@ describe("Duo landing preferences", () => {
     expect(screen.queryByRole("button", { name: "القريب مني" })).not.toBeInTheDocument();
   });
 
+  it("keeps the Council unavailable until the database advertises support", () => {
+    const Landing = Route.options.component as ComponentType;
+    render(<Landing />);
+    expect(screen.getByRole("button", {name:"المجلس"})).toBeDisabled();
+    expect(screen.getByRole("button", {name:"القروبات"})).toBeEnabled();
+    expect(screen.queryByRole("group", {name:"اختر لون سولف"})).not.toBeInTheDocument();
+  });
+
   it("changes the ambient wave from the header selector", () => {
     const Landing = Route.options.component as ComponentType;
     const { container } = render(<Landing />);

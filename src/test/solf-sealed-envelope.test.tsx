@@ -16,7 +16,7 @@ describe("Solf sealed envelopes and readable flight animation",()=>{
   fireEvent.click(screen.getByRole("button",{name:"ظرف بريدي • اضغط لفتحه"}));
   fireEvent.click(screen.getByRole("button",{name:"اضغط لإغلاق الظرف"}));
   act(()=>vi.advanceTimersByTime(850));expect(container.querySelector(".postal-flight")).toBeInTheDocument();
-  act(()=>vi.advanceTimersByTime(1300));expect(container.querySelector(".postal-flight")).toBeInTheDocument();
-  act(()=>vi.advanceTimersByTime(450));expect(screen.getByRole("button",{name:/ظرف مقروء/})).toBeInTheDocument();
+  act(()=>vi.advanceTimersByTime(900));expect(container.querySelector(".postal-flight")).toBeInTheDocument();
+  act(()=>vi.advanceTimersByTime(300));expect(screen.getByRole("button",{name:/ظرف مقروء/})).toBeInTheDocument();
  });
 });
