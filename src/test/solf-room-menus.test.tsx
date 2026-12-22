@@ -16,6 +16,14 @@ describe("Solf room menus",()=>{
   fireEvent.click(screen.getByRole("button",{name:"إغلاق القائمة"}));
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
  });
+ it("filters rooms without changing the selected section",async()=>{
+  render(<SolfRooms onExit={vi.fn()}/>);
+  await screen.findByRole("button",{name:/مجلس السوالف/});
+  fireEvent.change(screen.getByRole("searchbox",{name:"ابحث عن قروب"}),{target:{value:"غير موجود"}});
+  expect(screen.queryByRole("button",{name:/مجلس السوالف/})).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button",{name:"مسح البحث"}));
+  expect(screen.getByRole("button",{name:/مجلس السوالف/})).toBeInTheDocument();
+ });
  it("offers dedicated friends room creation and invitation entry",()=>{
   render(<SolfRooms onExit={vi.fn()}/>);
   fireEvent.click(screen.getByRole("tab",{name:"الأصحاب"}));

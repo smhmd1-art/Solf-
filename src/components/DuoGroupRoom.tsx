@@ -3,6 +3,7 @@ import { ArrowUp, ShieldAlert, Users, X, Gamepad2, Mail, Sparkles, UserRound, Ch
 import { requireAnonymousUser, supabase } from "@/lib/duo-supabase";
 import { COUNTRY_LABELS } from "@/lib/duo-upgrades";
 import { gentleNotification } from "@/lib/notify";
+import {SolfSheet} from "@/components/SolfSheet";
 import {DuoGamesSheet} from "@/components/DuoGames";
 import {DuoPostalEnvelope} from "@/components/DuoPostalEnvelope";
 import {isEnvelope,envelopeText,wrapEnvelope} from "@/lib/duo-envelope";
@@ -38,6 +39,7 @@ export function DuoGroupRoom({ size, nickname, ownerCity, onExit, onPresence, re
  const closing = useRef(false);
  const generation = useRef(0);
  const refreshing = useRef(false);
+ const sendingRef = useRef(false);
  const box = useRef<HTMLDivElement>(null);
  const bottom = useRef(true);
  const seen = useRef(new Set<string>());
@@ -65,7 +67,7 @@ export function DuoGroupRoom({ size, nickname, ownerCity, onExit, onPresence, re
    }
    setState(result);
    presenceRef.current(result.status==="matched");
-  } finally { refreshing.current=false; }
+  } catch { if(active.current&&!closing.current&&currentGeneration===generation.current)setError("تعذر الاتصال بالغرفة. نحاول الاتصال من جديد."); } finally { refreshing.current=false; }
  },[]);
  const join = useCallback(async() => {
   if(joining.current || closing.current) return;
@@ -117,13 +119,13 @@ export function DuoGroupRoom({ size, nickname, ownerCity, onExit, onPresence, re
   try{await supabase.rpc("duo_group_leave",{p_room:room.current});} finally {presenceRef.current(false);exitRef.current();}
  }
  async function sendBody(body:string,clear=false){
-  if(!room.current||!body.trim()||sending)return;
-  setSending(true);
+  if(!room.current||!body.trim()||sendingRef.current||closing.current)return;
+  sendingRef.current=true;setSending(true);setError("");
   try{
    const{error:failure}=await supabase.rpc("duo_group_send",{p_room:room.current,p_body:body});
    if(failure){setError("تعذر إرسال الرسالة. حاول مرة أخرى.");return;}
    bottom.current=true;if(clear){setText("");setEnvelope(false);}await refresh();
-  }finally{setSending(false);}
+  }catch{if(active.current&&!closing.current)setError("تعذر إرسال الرسالة. حاول مرة أخرى.");}finally{sendingRef.current=false;setSending(false);}
  }
  async function send(event:React.FormEvent){event.preventDefault();if(text.trim())await sendBody(envelope?wrapEnvelope(text):text.trim(),true);}
  async function report(slot:number){
@@ -173,9 +175,9 @@ export function DuoGroupRoom({ size, nickname, ownerCity, onExit, onPresence, re
    {allAnswered&&current.round.correct===null&&current.game.kind!=="truth"&&<div>{state.members.filter(m=>m.active&&current.answers[m.slot]!==undefined).map(m=><small key={m.slot} style={{display:"block"}}>{label(m)}: {current.game.id==="who"?label(state.members.find(peer=>peer.slot===current.answers[m.slot]+1)):current.round.options[current.answers[m.slot]]}</small>)}</div>}{current.host===state.mySlot&&<button className="stage-primary" disabled={sending} onClick={()=>void sendBody(groupGameStart(current.game.id,Math.floor(Math.random()*1000000000)))}>تحدٍ جديد</button>}</div>}
   {error&&<div className="group-error" role="alert">{error}</div>}
   <div className="composer-area solf-random-compose"><form className="message-composer" onSubmit={send}><button className="games-button" type="button" aria-label="الألعاب" onClick={()=>setGamesOpen(true)}><Gamepad2 size={20}/></button><button className={"envelope-toggle"+(envelope?" active":"")} type="button" aria-label="ظرف" aria-pressed={envelope} onClick={()=>setEnvelope(v=>!v)}><Mail size={20}/></button><button className="games-button solf-random-salfa" type="button" aria-label="افتح سالفة" onClick={()=>{const i=pickUnused("solf_group_salfa",SALFA_PROMPTS.length,1)[0];setText(SALFA_PROMPTS[i]??"وش أكثر شيء تحبه؟");}}><Sparkles size={19}/></button><input value={text} onChange={event=>setText(event.target.value)} maxLength={envelope?988:1000} placeholder={envelope?"اكتب رسالة الظرف…":"اكتب رسالة…"} aria-label="رسالتك" autoComplete="off"/><button className="send-button" type="submit" disabled={sending||!text.trim()} aria-label="إرسال"><ArrowUp size={20}/></button></form></div>
-  {membersOpen&&<div className="games-sheet" role="dialog" aria-modal="true" aria-label="الأعضاء" onClick={()=>setMembersOpen(false)}><div className="games-panel" onClick={e=>e.stopPropagation()}><div className="games-head"><strong>الأعضاء</strong><button type="button" className="round-close" aria-label="إغلاق القائمة" onClick={()=>setMembersOpen(false)}><X size={18}/></button></div>
+  {membersOpen&&<SolfSheet title="الأعضاء" onClose={()=>setMembersOpen(false)}>
    <div className="games-rows">{state.members.map(m=><div className="duo-card game-row" key={m.slot}><span className="game-icon" style={{color:color(m.slot)}}><UserRound size={20}/></span><span className="game-row-text"><strong>{m.slot===state.mySlot?"أنت":label(m)} · {country(m)}</strong><small>{m.active?"متصل":"غادر"}</small></span></div>)}</div>
-  </div></div>}
+  </SolfSheet>}
   {gamesOpen&&<DuoGamesSheet groupGames={GROUP_GAMES} disabled={sending} onClose={()=>setGamesOpen(false)} onInvite={game=>{void sendBody(groupGameStart(game.id,Math.floor(Math.random()*1000000000)));setGamesOpen(false);setGameHidden(null);}}/>}
  </section></main>
 }

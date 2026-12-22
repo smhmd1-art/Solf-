@@ -1,0 +1,73 @@
+/* Solf overlays use the same surface and theme tokens across all chat modes. */
+.games-sheet .games-panel {
+  min-width: 0;
+  scroll-padding-block: 16px;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  gap: 12px;
+}
+.games-sheet .games-panel:focus { outline: none; }
+.games-sheet .games-head {
+  flex: 0 0 auto;
+  min-height: 44px;
+  position: sticky;
+  top: -18px;
+  z-index: 2;
+  padding-block: 6px;
+  border-radius: 18px;
+  background: color-mix(in oklch, var(--surface) 90%, transparent);
+  backdrop-filter: blur(18px);
+}
+.games-sheet .games-grid { align-items: stretch; }
+.games-sheet .game-tile { min-height: 126px; overflow-wrap: anywhere; }
+.games-sheet .game-tile:disabled { opacity: .48; }
+.games-sheet .games-filters button { min-height: 40px; }
+.games-sheet .games-lucky { flex-shrink: 0; }
+.solf-game-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  flex-shrink: 0;
+  padding-inline: 14px;
+  border: 1px solid var(--lg-line, var(--line));
+  border-radius: 18px;
+  color: var(--subtle-ink);
+  background: color-mix(in oklch, var(--surface) 76%, transparent);
+}
+.solf-game-search:focus-within { border-color: var(--glow); }
+.solf-game-search input {
+  width: 100%;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  outline: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+}
+.solf-game-search input::-webkit-search-cancel-button { display: none; }
+.solf-game-search button { min-width: 32px; min-height: 36px; }
+.games-sheet button:focus-visible, .solf-room-lobby button:focus-visible {
+  outline: 2px solid var(--glow);
+  outline-offset: 2px;
+}
+@media (max-width: 767px) {
+  .games-sheet.solf-games-catalog .games-panel {
+    height: 88%;
+    max-height: 94%;
+    max-width: 100%;
+  }
+  .games-sheet .games-panel { box-sizing: border-box; }
+}
+@media (max-width: 360px) {
+  .games-sheet .game-tile { padding: 11px; }
+  .games-sheet .games-grid { gap: 8px; }
+  .games-sheet .games-filters button { padding-inline: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .games-sheet, .games-sheet .games-panel, .games-sheet .game-tile {
+    animation: none !important;
+    transition: none !important;
+  }
+}
