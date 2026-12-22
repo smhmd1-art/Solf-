@@ -1,4 +1,4 @@
-import { requireAnonymousUser, supabase } from "@/lib/duo-supabase";
+import { requireAnonymousUser, supabase } from "@/lib/solf-supabase";
 export type RoomKind = "public" | "private" | "friends";
 export type RoomSummary = {id:string;title:string;kind:RoomKind;joined:boolean;owner:boolean};
 export type RoomMember = {id:string;nickname:string;owner:boolean};

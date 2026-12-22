@@ -1,11 +1,11 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { DuoGamesSheet } from "@/components/DuoGames";
+import { DuoGamesSheet } from "@/components/SolfGames";
 import { GROUP_GAMES } from "@/lib/solf-group-games";
-import { GAMES } from "@/lib/duo-games";
-import { joinDuoQueue } from "@/lib/duo-api";
-import { supabase } from "@/lib/duo-supabase";
-vi.mock("@/lib/duo-supabase",()=>({supabase:{rpc:vi.fn(async()=>({data:null,error:null}))}}));
+import { GAMES } from "@/lib/solf-games";
+import { joinDuoQueue } from "@/lib/solf-api";
+import { supabase } from "@/lib/solf-supabase";
+vi.mock("@/lib/solf-supabase",()=>({supabase:{rpc:vi.fn(async()=>({data:null,error:null}))}}));
 describe("Shared game menu",()=>{
  it("uses the same cards and categories, with only XO unavailable",()=>{
   const invite=vi.fn();

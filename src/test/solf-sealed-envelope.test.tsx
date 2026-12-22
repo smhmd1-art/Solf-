@@ -1,7 +1,7 @@
 import {act,fireEvent,render,screen} from "@testing-library/react";
 import {afterEach,describe,expect,it,vi} from "vitest";
-import {DuoPostalEnvelope} from "@/components/DuoPostalEnvelope";
-vi.mock("@/lib/duo-sound",()=>({playPaper:vi.fn()}));
+import {DuoPostalEnvelope} from "@/components/SolfPostalEnvelope";
+vi.mock("@/lib/solf-sound",()=>({playPaper:vi.fn()}));
 afterEach(()=>{vi.useRealTimers();vi.unstubAllGlobals();});
 describe("Solf sealed envelopes and readable flight animation",()=>{
  it("shows a playful blocked action without loading any content",()=>{

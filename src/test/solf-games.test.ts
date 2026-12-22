@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { CITY_FAME_QUESTIONS, CITY_GUESS_QUESTIONS, DIALECT_QUESTIONS, GULF_WORDS, COMPATIBILITY_QUESTIONS, SALFA_PROMPTS, quizOptions, seededRandom, shuffle } from "@/data/gulfData";
-import { GAMES, buildRounds, gameInfo, gameMessage, newGameData, parseGameMessage, roundPoints } from "@/lib/duo-games";
+import { GAMES, buildRounds, gameInfo, gameMessage, newGameData, parseGameMessage, roundPoints } from "@/lib/solf-games";
 
-import { CITY_V3, DIALECT_V3 } from "@/data/solefGameBank";
+import { CITY_V3, DIALECT_V3 } from "@/data/solfGameBank";
 
 describe("Gulf question bank", () => {
   it("holds 80 city questions, at least 150 everyday dialect words, 160 words and 35 compatibility questions", () => {

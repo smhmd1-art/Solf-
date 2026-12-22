@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { rockPaperScissorsWinner, scoreGuess, ticTacToeWinner } from "@/lib/duo";
-import { joinFailure } from "@/lib/duo-api";
-import { chatDistance, nicknameLabel, peerIsStale, PREFERENCE_OPTIONS, SUGGESTION_MAX } from "@/lib/duo-upgrades";
+import { rockPaperScissorsWinner, scoreGuess, ticTacToeWinner } from "@/lib/solf";
+import { joinFailure } from "@/lib/solf-api";
+import { chatDistance, nicknameLabel, peerIsStale, PREFERENCE_OPTIONS, SUGGESTION_MAX } from "@/lib/solf-upgrades";
 
 describe("Duo matching refusals", () => {
   it("shows the outside-the-Gulf screen when the database blocks the country", () => expect(joinFailure("duo_country_blocked")).toBe("blocked"));

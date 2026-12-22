@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState} from "react";
 import {Bell,BellOff,ChevronLeft,Share2} from "lucide-react";
-import {requireAnonymousUser,supabase} from "@/lib/duo-supabase";
+import {requireAnonymousUser,supabase} from "@/lib/solf-supabase";
 const PUBLIC_KEY="BDxqTDibyd1_3-85rRuHx5L9E6qM28gB2Mxu6b-nhIBw7akT74cjXT1UibnNEUenjbHvqCTB4aooiKauB-fvN38";
 export function base64urlBytes(value:string){const normalized=value.replace(/-/g,"+").replace(/_/g,"/");const raw=atob(normalized+"=".repeat((4-normalized.length%4)%4));return Uint8Array.from(raw,c=>c.charCodeAt(0));}
 function isIos(){return /iPad|iPhone|iPod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);}

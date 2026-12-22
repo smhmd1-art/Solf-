@@ -1,4 +1,4 @@
-import {GAMES, buildRounds} from "@/lib/duo-games";
+import {GAMES, buildRounds} from "@/lib/solf-games";
 export const GROUP_GAMES=GAMES.filter(g=>g.kind!=="xo");
 const START="::SOLF_GROUP_START::", ANSWER="::SOLF_GROUP_ANSWER::";
 export function groupGameStart(id:string,seed:number){return START+id+":"+seed;}

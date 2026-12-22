@@ -1,6 +1,6 @@
 import { CITY_FAME_QUESTIONS, CITY_GUESS_QUESTIONS, COMPATIBILITY_QUESTIONS, DARE_PROMPTS, DIALECT_QUESTIONS, EMOJI_QUESTIONS, GULF_WORDS, markUsed, PROVERB_QUESTIONS, THIS_OR_THAT_QUESTIONS, TRUTH_PROMPTS, WOULD_QUESTIONS, pickUnused, quizOptions, seededRandom, shuffle } from "@/data/gulfData";
-import { rockPaperScissorsWinner } from "./duo";
-import { WORD_V3, DIALECT_V3, WHO_V3, TRUTH_V3, DARE_V3, THIS_THAT_V3, COMPAT_V3, WOULD_V3, CITY_V3, PROVERB_V3, EMOJI_V3, RIDDLES_V3, FLAGS_V3, FAMOUS_V3, TRUEFALSE_V3, CITY_V2, DIALECT_V2, PROVERB_V2, EMOJI_V2, COMPAT_V2, WOULD_V2, THIS_THAT_V2, WORD_V2, TRUTH_V2, DARE_V2, WHO_V2, FLAGS_V2, RIDDLES_V2, FAMOUS_V2, TRUEFALSE_V2 } from "@/data/solefGameBank";
+import { rockPaperScissorsWinner } from "./solf";
+import { WORD_V3, DIALECT_V3, WHO_V3, TRUTH_V3, DARE_V3, THIS_THAT_V3, COMPAT_V3, WOULD_V3, CITY_V3, PROVERB_V3, EMOJI_V3, RIDDLES_V3, FLAGS_V3, FAMOUS_V3, TRUEFALSE_V3, CITY_V2, DIALECT_V2, PROVERB_V2, EMOJI_V2, COMPAT_V2, WOULD_V2, THIS_THAT_V2, WORD_V2, TRUTH_V2, DARE_V2, WHO_V2, FLAGS_V2, RIDDLES_V2, FAMOUS_V2, TRUEFALSE_V2 } from "@/data/solfGameBank";
 
 // Games travel over the chat itself: an invite, an accept and a decline are ordinary chat messages that start
 // with one of these markers, and round answers are broadcast on the chat's realtime channel. No game tables.

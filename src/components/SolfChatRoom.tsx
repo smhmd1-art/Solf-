@@ -1,16 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowUp, Check, ChevronDown, Clock, Gamepad2, Heart, Mail, Reply, ShieldAlert, SkipForward, SmilePlus, Sparkles, UserRound, Volume2, VolumeX, X } from "lucide-react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
-import { supabase } from "@/lib/duo-supabase";
-import { COUNTRY_LABELS, REACTIONS, chatDistance, nicknameLabel, type Reaction } from "@/lib/duo-upgrades";
-import { distanceKm, type DuoChat, type DuoMessage } from "@/lib/duo";
+import { supabase } from "@/lib/solf-supabase";
+import { COUNTRY_LABELS, REACTIONS, chatDistance, nicknameLabel, type Reaction } from "@/lib/solf-upgrades";
+import { distanceKm, type DuoChat, type DuoMessage } from "@/lib/solf";
 import { gentleNotification } from "@/lib/notify";
-import { isMuted, playTick, playWin, setMuted } from "@/lib/duo-sound";
-import { DuoGameStage, DuoGamesSheet } from "@/components/DuoGames";
-import { DuoPostalEnvelope } from "@/components/DuoPostalEnvelope";
-import { envelopeText, isEnvelope, previewText, wrapEnvelope } from "@/lib/duo-envelope";
-import { buildRounds, gameMessage, newGameData, parseGameMessage, rememberGameData, GAME_BANK_VERSION, type GameInfo, type Round } from "@/lib/duo-games";
-import { SALFA_PROMPTS, pickUnused } from "@/data/gulfData";
+import { isMuted, playTick, playWin, setMuted } from "@/lib/solf-sound";
+import { DuoGameStage, DuoGamesSheet } from "@/components/SolfGames";
+import { DuoPostalEnvelope } from "@/components/SolfPostalEnvelope";
+import { envelopeText, isEnvelope, previewText, wrapEnvelope } from "@/lib/solf-envelope";
+import { buildRounds, gameMessage, newGameData, parseGameMessage, rememberGameData, GAME_BANK_VERSION, type GameInfo, type Round } from "@/lib/solf-games";
+import { nextSalfa } from "@/lib/solf-salfa";
 
 type ReactionRow = { message_id: string; user_id: string; emoji: string };
 type GameSession = { inviteId: string; game: GameInfo; rounds: Round[]; inviterId: string; answers: Record<number, Record<string, number>> };
@@ -335,8 +335,7 @@ export function DuoChatRoom({ initialChat, userId, onNext, onExit }: {
 
   // "افتح سالفة": drop a light conversation starter into the box, ready to edit or send.
   function openSalfa() {
-    const [pick = 0] = pickUnused("salfa", SALFA_PROMPTS.length, 1);
-    changeText(SALFA_PROMPTS[pick] ?? "");
+    changeText(nextSalfa());
     inputRef.current?.focus();
   }
 

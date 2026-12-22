@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ENVELOPE_PREFIX, envelopeText, isEnvelope, previewText, wrapEnvelope } from "@/lib/duo-envelope";
+import { ENVELOPE_PREFIX, envelopeText, isEnvelope, previewText, wrapEnvelope } from "@/lib/solf-envelope";
 
 describe("postal envelope messages", () => {
   it("marks an envelope with the ::ENVELOPE:: prefix and reads the letter back", () => {

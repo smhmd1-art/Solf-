@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { supabase } from "@/lib/duo-supabase";
-import { sendDuoEnvelope } from "@/lib/duo-api";
-import { COUNTRY_LABELS, type DuoEnvelope as Envelope } from "@/lib/duo-upgrades";
+import { supabase } from "@/lib/solf-supabase";
+import { sendDuoEnvelope } from "@/lib/solf-api";
+import { COUNTRY_LABELS, type DuoEnvelope as Envelope } from "@/lib/solf-upgrades";
 export function DuoEnvelope({ openInitially = false }: { openInitially?: boolean }) {
   const [open, setOpen] = useState(openInitially);
   const [envelope, setEnvelope] = useState<Envelope | null>(null);

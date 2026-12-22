@@ -13,10 +13,10 @@
 
 | Feature | What it does |
 | --- | --- |
-| Anonymous conversations | Real-time one-to-one chat and separate three- and four-person matching experiences. |
+| Anonymous conversations | Real-time one-to-one chat plus three-, four- and six-person matching experiences. |
 | Postal envelopes | Send a message inside an interactive sealed envelope that the recipient taps to reveal. The seal is a visual interaction, not encryption. |
 | Gulf cities and dialects | Cultural quizzes about familiar places and everyday Gulf Arabic expressions. |
-| Icebreaker games | 17 games, including word guessing, proverbs, trivia, rock-paper-scissors, and conversation starters. |
+| Icebreaker games | 18 games including playful compatibility, prediction, word guessing, proverbs, trivia and rock-paper-scissors. Night-time conversation starters rotate automatically. |
 | Arabic-first interface | RTL layout, mobile-oriented chat, selectable color themes and light/dark modes. |
 | Safety controls | Reporting, blocking and moderation controls. |
 
@@ -24,7 +24,7 @@ Screenshots of the current release can be added under `docs/screenshots/`. Use s
 
 ## عن سولف
 
-سولف منصة عربية مفتوحة المصدر للسوالف المجهولة، موجهة لمستخدمي الخليج. توفر محادثات ثنائية وثلاثية ورباعية، ورسائل على هيئة ظروف تفاعلية، وألعاب وتحديات تساعد على فتح السوالف، مثل تحدي المدن واللهجات.
+سولف منصة عربية مفتوحة المصدر للسوالف المجهولة، موجهة لمستخدمي الخليج. توفر محادثات ثنائية وثلاثية ورباعية وسداسية، ورسائل على هيئة ظروف تفاعلية، وألعاب وتحديات تساعد على فتح السوالف، مثل تحدي المدن واللهجات.
 
 الواجهة تدعم اتجاه الكتابة من اليمين إلى اليسار، وتصميمًا ملائمًا للجوال، مع خيارات الألوان والإبلاغ والحظر. نرحب بالمساهمات التي تحسن جودة المحتوى العربي وتجربة الاستخدام والأمان.
 
@@ -39,6 +39,8 @@ Screenshots of the current release can be added under `docs/screenshots/`. Use s
 - `db/solf-group-size.sql` — additive three/four-person matching update for an existing group-enabled database.
 - `public/` — static icons and web manifest.
 
+Legacy database RPCs, table names, storage keys and message protocols retain their original identifiers for backward compatibility.
+
 ## Local development
 
 The project uses React, TypeScript, TanStack Start, Tailwind CSS, Supabase and Vercel. The committed dependency lockfile is for Bun.
@@ -52,7 +54,7 @@ bun run dev
 
 You can also use Node.js with npm (`npm install`, then `npm run dev`); the Bun lockfile is the reproducible installation path.
 
-For backend development use an **isolated Supabase project**, enable anonymous authentication, and configure your local copy of `src/lib/duo-supabase.ts` with its project URL and publishable key. Do not run tests against the live service or commit local credentials. The SQL in this repository is a baseline; the live deployment also has newer database changes (including the baseline group/travel schema) which still need to be captured as reproducible migrations before full self-hosting parity.
+For backend development use an **isolated Supabase project**, enable anonymous authentication, and configure your local copy of `src/lib/solf-supabase.ts` with its project URL and publishable key. Do not run tests against the live service or commit local credentials. The SQL in this repository is a baseline; the live deployment also has newer database changes (including the baseline group/travel schema) which still need to be captured as reproducible migrations before full self-hosting parity.
 
 ### Checks
 

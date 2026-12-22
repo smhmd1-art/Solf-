@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeftRight, Search, Flame, Grid3x3, Hand, Hash, HeartHandshake, Languages, MapPin, MessageCircleQuestion, Quote, RotateCcw, Shuffle, Smile, X, type LucideIcon, Shuffle as ShuffleIcon } from "lucide-react";
 import { SolfSheet } from "@/components/SolfSheet";
-import { ticTacToeWinner } from "@/lib/duo";
-import { GAMES, roundPoints, type GameId, type GameInfo, type Round } from "@/lib/duo-games";
+import { ticTacToeWinner } from "@/lib/solf";
+import { GAMES, roundPoints, type GameId, type GameInfo, type Round } from "@/lib/solf-games";
 
 const ICONS: Record<GameId, LucideIcon> = { cities: MapPin, dialects: Languages, compat: HeartHandshake, word: MessageCircleQuestion, rps: Hand, xo: Grid3x3, would: Shuffle, number: Hash, truth: Flame, proverbs: Quote, emoji: Smile, thisthat: ArrowLeftRight, who: HeartHandshake, flags: MapPin, riddles: MessageCircleQuestion, famous: Smile, truefalse: Quote, predict: HeartHandshake };
 
