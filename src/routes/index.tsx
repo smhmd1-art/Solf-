@@ -129,7 +129,7 @@ function Index() {
     };
   }, [colorsOpen]);
 
-  useEffect(() => { if (view === "chat" || view === "group" || view === "searching") setColorsOpen(false); }, [view]);
+  useEffect(() => { if (view !== "landing") setColorsOpen(false); }, [view]);
 
   function chooseWave(next: Wave) {
     setColorsOpen(false);
@@ -141,7 +141,7 @@ function Index() {
   // Keep the page behind the app in the same theme, so Safari's bars and edges never show another colour.
   useEffect(() => {
     document.documentElement.classList.toggle("dark", dark);
-    document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.setAttribute("content", dark ? "#1C2029" : "#F8F8FC");
+    document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.setAttribute("content", dark ? "#252B36" : "#F8F8FC");
   }, [dark]);
 
   // iPhone Safari does not resize the page for the keyboard: size the app to the visible area ourselves.
@@ -393,7 +393,7 @@ function Index() {
         <button className="solf-groups-tab" type="button" disabled={settings.group_enabled === false || settings.maintenance} onClick={()=>{setRoomInvite("");setView("rooms");}}><Users size={17}/>القروبات</button>
         <div className="header-controls menu-pill" ref={colorMenuRef}>
           <button type="button" className="wave-trigger" ref={colorTriggerRef} aria-label="لون سولف" aria-expanded={colorsOpen} aria-controls="solf-color-tray" onClick={() => setColorsOpen(open => !open)}><span className={`wave-trigger-swatch wave-choice-${wave}`} aria-hidden="true"/><ChevronDown size={14} className={colorsOpen ? "is-open" : ""}/></button>
-          <div className="wave-picker solf-home-palette" id="solf-color-tray" role="group" aria-label="اختر لون سولف" hidden={!colorsOpen}>
+          <div className="wave-picker solf-home-palette" id="solf-color-tray" role="group" aria-label="اختر لون سولف" aria-hidden={!colorsOpen} inert={!colorsOpen}>
             <div className="wave-picker-head"><strong>لون سولف</strong><button type="button" className="wave-picker-close" aria-label="إغلاق الألوان" onClick={()=>{setColorsOpen(false);colorTriggerRef.current?.focus();}}><X size={16}/></button></div>
             <div className="wave-picker-grid">{WAVE_OPTIONS.map(option => <button key={option.id} type="button" className={`wave-choice wave-choice-${option.id}`} aria-label={option.label} aria-pressed={wave === option.id} disabled={!colorsOpen} onClick={() => chooseWave(option.id)}><span className="wave-choice-swatch">{wave === option.id && <Check size={14} aria-hidden="true"/>}</span><span>{option.id === "sky" ? "سماوي" : option.label}</span></button>)}</div>
           </div>

@@ -71,3 +71,19 @@
     transition: none !important;
   }
 }
+
+/* Composite the panel and dimmer separately; avoid nested blur during movement. */
+.games-sheet {isolation:isolate;animation:solf-sheet-dim-in 210ms ease-out both;}
+.games-sheet .games-panel {border-radius:32px 32px 0 0;background:color-mix(in srgb,var(--surface) 95%,var(--wave-art));backdrop-filter:none;-webkit-backdrop-filter:none;animation:solf-sheet-slide-in 300ms cubic-bezier(.2,.8,.2,1) both;box-shadow:0 -12px 42px #0003;max-width:min(100%,32rem);}
+.dark .games-sheet .games-panel {background:color-mix(in srgb,var(--surface) 94%,var(--wave-art));}
+.games-sheet .games-head {top:0;background:color-mix(in srgb,var(--surface) 94%,var(--wave-art));backdrop-filter:none;-webkit-backdrop-filter:none;}
+.games-sheet .game-tile {border-radius:26px;background:color-mix(in srgb,var(--surface) 87%,var(--wave-art));box-shadow:none;transition:transform 160ms ease;animation:none;}
+.games-sheet .game-tile:active,.games-sheet .game-row:active {transform:scale(.97);}
+.games-sheet.is-closing {animation:solf-sheet-dim-out 220ms ease-in both;}
+.games-sheet.is-closing .games-panel {animation:solf-sheet-slide-out 220ms cubic-bezier(.4,0,1,1) both;pointer-events:none;}
+@keyframes solf-sheet-dim-in {from{background:transparent;}to{background:var(--scrim);}}
+@keyframes solf-sheet-dim-out {from{background:var(--scrim);}to{background:transparent;}}
+@keyframes solf-sheet-slide-in {from{transform:translate3d(0,100%,0);}to{transform:translate3d(0,0,0);}}
+@keyframes solf-sheet-slide-out {from{transform:translate3d(0,0,0);}to{transform:translate3d(0,100%,0);}}
+@media(min-width:601px){.games-sheet .games-panel{border-radius:28px;}}
+@media(prefers-reduced-motion:reduce){.games-sheet,.games-sheet .games-panel,.games-sheet.is-closing,.games-sheet.is-closing .games-panel{animation:none!important;}}

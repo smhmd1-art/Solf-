@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type ReactNode, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode, type KeyboardEvent } from "react";
 import { X } from "lucide-react";
 import "./solf-menus.css";
 
@@ -7,6 +7,17 @@ const selector = 'button:not([disabled]):not([hidden]), input:not([disabled]), s
 
 export function SolfSheet({ title, onClose, children, className = "", closeLabel = "إغلاق القائمة", headerExtra }: Props) {
   const id = useId();
+  const [closing, setClosing] = useState(false);
+  const closeTimer = useRef<number | null>(null);
+  const latestClose = useRef(onClose);
+  latestClose.current = onClose;
+  function requestClose() {
+    if (closeTimer.current !== null) return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) { latestClose.current(); return; }
+    setClosing(true);
+    closeTimer.current = window.setTimeout(() => latestClose.current(), 220);
+  }
+  useEffect(() => () => { if (closeTimer.current !== null) window.clearTimeout(closeTimer.current); }, []);
   const panel = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const previous = document.activeElement;
@@ -19,7 +30,7 @@ export function SolfSheet({ title, onClose, children, className = "", closeLabel
     if (event.key === "Escape") {
       event.preventDefault();
       event.stopPropagation();
-      onClose();
+      requestClose();
     } else if (event.key === "Tab") {
       const items = Array.from(panel.current?.querySelectorAll<HTMLElement>(selector) ?? []).filter(item => !item.closest("[hidden]"));
       const first = items[0], last = items.at(-1);
@@ -32,9 +43,9 @@ export function SolfSheet({ title, onClose, children, className = "", closeLabel
       }
     }
   }
-  return <div className={`games-sheet ${className}`} role="dialog" aria-modal="true" aria-labelledby={id} onClick={onClose} onKeyDown={handleKey}>
-    <div className="games-panel" ref={panel} tabIndex={-1} onClick={event => event.stopPropagation()}>
-      <div className="games-head"><strong id={id}>{title}</strong>{headerExtra}<button type="button" className="round-close" aria-label={closeLabel} onClick={onClose}><X size={18}/></button></div>
+  return <div className={`games-sheet ${className}${closing ? " is-closing" : ""}`} role="dialog" aria-modal="true" aria-labelledby={id} onClick={requestClose} onKeyDown={handleKey}>
+    <div className="games-panel" ref={panel} tabIndex={-1} onClick={event => event.stopPropagation()} inert={closing}>
+      <div className="games-head"><strong id={id}>{title}</strong>{headerExtra}<button type="button" className="round-close" aria-label={closeLabel} onClick={requestClose}><X size={18}/></button></div>
       {children}
     </div>
   </div>;

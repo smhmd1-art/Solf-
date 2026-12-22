@@ -1950,3 +1950,30 @@ html.dark, html.dark body { background-color: #1C2029; color-scheme: dark; }
  .duo-app.is-chat-view .solf-rooms-head,.duo-app.is-chat-view .solf-random-head {margin-top:calc(8px + env(safe-area-inset-top,0px));}
  .duo-app.is-chat-view:has(>.duo-banner) .solf-rooms-head,.duo-app.is-chat-view:has(>.duo-banner) .solf-random-head {margin-top:8px;}
 }
+
+/* One sliding selection, stable shared controls, and brighter theme-aware surfaces. */
+.duo-app.dark, .duo-dialog.dark { --surface:#252b36; --control:#394351; --ink:#f5f7fc; --subtle-ink:#bdc7d7; }
+html.dark { --surface:#252b36; }
+.duo-app .solf-room-tabs {position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;padding:4px;overflow:hidden;border-radius:26px;background:color-mix(in srgb,var(--surface) 85%,var(--wave-art));border:1px solid color-mix(in srgb,var(--glow) 16%,transparent);}
+.duo-app .solf-room-tabs::before {content:"";position:absolute;z-index:-1;inset-block:4px;right:4px;width:calc((100% - 8px)/3);border-radius:22px;background:color-mix(in srgb,var(--wave-fill) 90%,var(--wave-art));box-shadow:0 3px 8px #0002;transform:translate3d(0,0,0);transition:transform 280ms cubic-bezier(.25,.8,.25,1);}
+.duo-app .solf-room-tabs[data-tab="mine"]::before {transform:translate3d(-100%,0,0);}
+.duo-app .solf-room-tabs[data-tab="friends"]::before {transform:translate3d(-200%,0,0);}
+.duo-app .solf-room-tabs button,.duo-app .solf-room-tabs button[aria-selected=true] {border:0;background:transparent;box-shadow:none;min-width:0;padding:8px 4px;border-radius:22px;position:relative;transition:color 160ms ease;}
+.duo-app .solf-room-tabs button[aria-selected=true] {color:white;}
+.solf-room-tab-content {display:flex;flex-direction:column;gap:12px;min-width:0;animation:solf-tab-enter 220ms ease-out both;}
+@keyframes solf-tab-enter {from {opacity:0;transform:translate3d(0,5px,0);}to{opacity:1;transform:translate3d(0,0,0);}}
+.duo-app .solf-room-lobby .duo-card,.duo-app .home-feature,.duo-app .solf-mode-grid button {border-radius:26px;background:color-mix(in srgb,var(--surface) 88%,var(--wave-art));border:1px solid color-mix(in srgb,var(--glow) 18%,var(--line));box-shadow:none;transition:transform 180ms ease,background-color 180ms ease,border-color 180ms ease;}
+.duo-app .solf-room-lobby .game-tile {animation:none;min-height:115px;}
+.duo-app .solf-room-list .game-tile:nth-child(2) .game-icon {background:color-mix(in srgb,#e2a96c 21%,transparent);color:#e2a96c;}
+.duo-app .solf-room-list .game-tile:nth-child(3) .game-icon {background:color-mix(in srgb,#5cbba2 20%,transparent);color:#5cbba2;}
+.duo-app .solf-room-lobby .game-icon svg {color:inherit;}
+.duo-app .solf-mode-grid button[aria-pressed=true] {background:color-mix(in srgb,var(--surface) 78%,var(--wave-art));border-color:var(--glow);}
+.duo-app .solf-room-lobby button:active,.duo-app .solf-mode-grid button:active,.duo-app .wave-choice:active {transform:scale(.97);}
+.duo-app .solf-home-start,.duo-app .solf-room-lobby .games-lucky {border-radius:26px;}
+.duo-app .solf-home-palette {display:block;opacity:1;visibility:visible;transform:translate3d(0,0,0) scale(1);transform-origin:top left;animation:none;transition:opacity 180ms ease,transform 220ms cubic-bezier(.2,.8,.2,1),visibility 0s; background:color-mix(in srgb,var(--surface) 91%,var(--wave-art));border-radius:28px;padding:14px;box-shadow:0 15px 40px #0003;}
+.duo-app .solf-home-palette[aria-hidden=true] {opacity:0;visibility:hidden;pointer-events:none;transform:translate3d(0,-7px,0) scale(.96);transition:opacity 170ms ease,transform 190ms ease,visibility 0s 190ms;}
+.duo-app .solf-home-palette .wave-picker-grid {gap:8px;}
+.duo-app .solf-home-palette .wave-choice {border-radius:20px;background:transparent;gap:9px;transition:transform 150ms ease,background-color 150ms ease;}
+.duo-app .solf-home-palette .wave-choice[aria-pressed=true] {background:color-mix(in srgb,var(--wave-art) 20%,transparent);border-color:color-mix(in srgb,var(--glow) 50%,transparent);}
+.duo-app .solf-home-palette .wave-choice-swatch {width:30px;height:30px;flex-basis:30px;box-shadow:inset 0 1px 2px #fff4;}
+@media(prefers-reduced-motion:reduce){.duo-app .solf-room-tabs::before,.duo-app .solf-home-palette,.duo-app .solf-home-palette[aria-hidden=true],.duo-app .solf-room-lobby button,.duo-app .solf-mode-grid button {transition:none!important;}.solf-room-tab-content{animation:none;}}
