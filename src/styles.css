@@ -1991,3 +1991,42 @@ html.dark { --surface:#252b36; }
 .solf-search-orbit>i{position:absolute;left:calc(50% - 5px);top:calc(50% - 5px);width:10px;height:10px;background:var(--wave-art);border-radius:50%;transform:rotate(var(--angle)) translateY(-39px);animation:solf-search-pulse 1.5s ease-in-out infinite;animation-delay:var(--delay);}
 @keyframes solf-search-pulse{0%,100%{opacity:.45;}50%{opacity:1;}}
 @media(prefers-reduced-motion:reduce){.solf-search-orbit>i,.solf-chemistry-meter>span{animation:none;}}
+
+/* Persistent rooms: one viewport, one safe-area inset, independently scrolling game and messages. */
+.duo-app .solf-rooms {animation:none;min-height:0;min-width:0;overflow:hidden;display:flex;flex-direction:column;}
+.duo-app .solf-rooms-head {gap:7px;margin-inline:10px;flex:0 0 auto;}
+.duo-app .solf-rooms-head .group-title {backdrop-filter:none;background:color-mix(in srgb,var(--surface) 86%,var(--wave-art));box-shadow:inset 0 1px 0 #ffffff18;border-radius:22px;padding:8px 12px;}
+.duo-app .solf-room-messages {flex:1 1 0;min-height:0;min-width:0;padding:10px 12px 8px;overflow-y:auto;scrollbar-width:thin;overscroll-behavior:contain;}
+.duo-app .solf-room-messages .message-bubble {font-size:15px;line-height:1.5;max-width:84%;box-shadow:none;}
+.duo-app .solf-message-time {display:block;font-size:10px;line-height:1.25;opacity:.72;margin-top:5px;}
+.duo-app .solf-timed-game {flex:0 1 auto;min-height:0;max-height:42%;margin:4px 10px 3px;padding:10px 12px;gap:8px;border-radius:22px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;animation:none;background:color-mix(in srgb,var(--surface) 93%,var(--wave-art));backdrop-filter:none;box-shadow:0 4px 12px #0001;}
+.duo-app .solf-timed-game.is-collapsed {flex:0 0 auto;max-height:none;}
+.duo-app .solf-timed-game .stage-head {gap:7px;min-width:0;position:sticky;top:0;background:color-mix(in srgb,var(--surface) 93%,var(--wave-art));z-index:1;}
+.duo-app .solf-timed-game .stage-head .game-icon {width:30px;height:30px;flex:0 0 30px;border-radius:11px;}
+.duo-app .solf-timed-game .stage-head strong {flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.duo-app .solf-timed-game .round-close {width:32px;height:32px;flex:0 0 32px;margin:0;box-shadow:none;}
+.solf-game-clock {display:flex;align-items:center;gap:4px;color:var(--glow);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.solf-round-timer {height:4px;background:color-mix(in srgb,var(--glow) 15%,transparent);border-radius:999px;overflow:hidden;}
+.solf-round-timer>span {height:100%;display:block;background:var(--glow);border-radius:inherit;transition:width .35s linear;}
+.duo-app .solf-round-prompt {line-height:1.4;font-size:14px;overflow-wrap:anywhere;}
+.duo-app .solf-timed-game .solf-round-options {gap:6px;}
+.duo-app .solf-timed-game .solf-round-options button {min-height:38px;padding:6px;font-size:13px;border-radius:14px;overflow-wrap:anywhere;white-space:normal;transition:background-color .18s,border-color .18s,transform .18s;}
+.duo-app .solf-timed-game .solf-round-options button[aria-pressed=true] {background:color-mix(in srgb,var(--glow) 14%,var(--surface));}
+.duo-app .solf-timed-game .solf-round-options button[data-result=correct] {border-color:#27936f;color:var(--ink);background:color-mix(in srgb,#27936f 25%,var(--surface));}
+.duo-app .solf-timed-game .solf-round-options button[data-result=wrong] {border-color:#c25b62;color:var(--ink);background:color-mix(in srgb,#c25b62 25%,var(--surface));}
+.solf-round-status,.solf-round-results {font-size:12px;line-height:1.45;}
+.solf-round-results {display:grid;gap:3px;max-height:100px;overflow-y:auto;}
+.solf-game-actions {display:flex;gap:7px;}
+.solf-game-actions button {flex:1;min-height:36px;font-size:12px;margin:0;}
+.duo-app .solf-room-compose {flex:0 0 auto;padding:4px 10px max(8px,env(safe-area-inset-bottom));}
+@media(max-width:767px){
+ .duo-app.is-chat-view .solf-room-main {flex:1 1 0!important;height:auto!important;max-height:none!important;min-height:0!important;margin:0!important;padding:0!important;max-width:none!important;border-radius:0!important;display:flex;overflow:hidden;}
+ .duo-app.is-chat-view .solf-rooms {height:100%;flex:1 1 0;max-width:none;border:0;border-radius:0;}
+ html.kb-open .duo-app .solf-rooms-head {margin-top:5px;}
+ html.kb-open .duo-app .solf-timed-game {max-height:30%;padding-block:7px;}
+ html.kb-open .duo-app .solf-timed-game.is-collapsed {max-height:none;}
+ html.kb-open .duo-app .solf-room-compose {padding-bottom:5px;}
+}
+@media(prefers-reduced-motion:reduce){.solf-round-timer>span,.duo-app .solf-timed-game .solf-round-options button{transition:none;}}
+
+.solf-stop-game {justify-self:start;font-size:11px;color:var(--subtle-ink);padding:2px 5px;background:none;border:0;}
