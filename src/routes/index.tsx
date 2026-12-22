@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, Check, ChevronDown, CloudOff, FileText, Gamepad2, Globe, Mail, Megaphone, Wrench, Lightbulb, LockKeyhole, LoaderCircle, MessageCircle, Users, Moon, ShieldCheck, Sparkles, Sun, X } from "lucide-react";
+import { ArrowLeft, Check, ChevronDown, CloudOff, FileText, Gamepad2, Globe, Mail, Megaphone, Wrench, Lightbulb, LockKeyhole, MessageCircle, Users, Moon, ShieldCheck, Sparkles, Sun, X } from "lucide-react";
 import * as Dialog from "@radix-ui/react-dialog";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { supabase, requireAnonymousUser } from "@/lib/duo-supabase";
@@ -40,6 +40,7 @@ const WAVE_OPTIONS = [
   { id: "orange", label: "برتقالي" },
   { id: "rose", label: "وردي توتي" },
   { id: "teal", label: "فيروزي" },
+  { id: "earth", label: "ترابي" },
 ] as const;
 const WAVE_STORAGE_KEY = "duo_wave";
 type Wave = (typeof WAVE_OPTIONS)[number]["id"];
@@ -374,7 +375,7 @@ function Index() {
         <div className="brand-area"><div className="chat-mark" aria-hidden="true"><span /><span /></div><h1><button onClick={tapLogo} aria-label="شعار سولف">سولف</button></h1></div>
         <div className="presence-pill" role="status"><span className={`presence-dot ${presence === "online" ? "is-live" : ""}`} /><span>{presence === "online" ? "متصل الآن" : presence === "offline" ? "الخدمة غير متاحة" : "بانتظار الاتصال"}</span>{presence === "online" && <><span className="presence-divider">•</span><span className="presence-secondary">{chattingCount} يدردشون حالياً</span></>}</div>
         <div className="search-state" aria-live="polite">
-          {options.waiting ? <LoaderCircle className="spin animate-spin" size={33} /> : <span className="state-symbol"><MessageCircle size={24} /></span>}
+          {options.waiting ? <div className="solf-search-orbit" aria-hidden="true" data-count={mode === "majlis" ? 6 : mode === "group" ? 4 : mode === "trio" ? 3 : 2}><span className="solf-search-center"><Users size={27}/></span>{Array.from({length:mode === "majlis" ? 6 : mode === "group" ? 4 : mode === "trio" ? 3 : 2},(_,i)=><i key={i} style={{"--angle":`${i*360/(mode === "majlis" ? 6 : mode === "group" ? 4 : mode === "trio" ? 3 : 2)}deg`,"--delay":`${i*130}ms`} as React.CSSProperties}/>)}</div> : <span className="state-symbol"><MessageCircle size={24} /></span>}
           <h2>{options.title}</h2><p>{options.description}</p>
           {options.error && <p className="group-error" role="alert">{options.error}</p>}
           {options.retry && <button className="start-button" onClick={options.retry}>حاول مرة أخرى</button>}

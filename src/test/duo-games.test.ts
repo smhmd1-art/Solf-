@@ -24,8 +24,8 @@ describe("Gulf question bank", () => {
 });
 
 describe("Game invites", () => {
-  it("lists 17 distinct games", () => {
-    expect(GAMES).toHaveLength(17);
+  it("lists 18 distinct games", () => {
+    expect(GAMES).toHaveLength(18);
     expect(new Set(GAMES.map((game) => game.id)).size).toBe(GAMES.length);
   });
   it("builds every question game with full rounds, real prompts and no repeated options", () => {
@@ -115,4 +115,9 @@ describe("Current Gulf quiz banks", () => {
       }
     });
   }
+});
+
+describe("Gulf prediction game",()=>{
+ it("alternates guessing roles and builds six reproducible rounds",()=>{const g=gameInfo("predict")!;const data="v3.0.1.2.3.4.5.55";const r=buildRounds(g,data);expect(r).toHaveLength(6);expect(r).toEqual(buildRounds(g,data));expect(r.map(x=>x.describer)).toEqual(["inviter","acceptor","inviter","acceptor","inviter","acceptor"]);});
+ it("awards only the guesser on a correct prediction and not for missing answers",()=>{const g=gameInfo("predict")!;const [a,b]=buildRounds(g,"v3.0.1.55");expect(roundPoints("predict",a!,1,1)).toEqual([0,1]);expect(roundPoints("predict",b!,0,0)).toEqual([1,0]);expect(roundPoints("predict",a!,0,1)).toEqual([0,0]);expect(roundPoints("predict",a!,undefined,undefined)).toEqual([0,0]);});
 });

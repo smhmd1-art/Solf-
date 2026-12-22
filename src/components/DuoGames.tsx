@@ -4,11 +4,11 @@ import { SolfSheet } from "@/components/SolfSheet";
 import { ticTacToeWinner } from "@/lib/duo";
 import { GAMES, roundPoints, type GameId, type GameInfo, type Round } from "@/lib/duo-games";
 
-const ICONS: Record<GameId, LucideIcon> = { cities: MapPin, dialects: Languages, compat: HeartHandshake, word: MessageCircleQuestion, rps: Hand, xo: Grid3x3, would: Shuffle, number: Hash, truth: Flame, proverbs: Quote, emoji: Smile, thisthat: ArrowLeftRight, who: HeartHandshake, flags: MapPin, riddles: MessageCircleQuestion, famous: Smile, truefalse: Quote };
+const ICONS: Record<GameId, LucideIcon> = { cities: MapPin, dialects: Languages, compat: HeartHandshake, word: MessageCircleQuestion, rps: Hand, xo: Grid3x3, would: Shuffle, number: Hash, truth: Flame, proverbs: Quote, emoji: Smile, thisthat: ArrowLeftRight, who: HeartHandshake, flags: MapPin, riddles: MessageCircleQuestion, famous: Smile, truefalse: Quote, predict: HeartHandshake };
 
 const GROUPS: readonly { title: string; ids: readonly GameId[] }[] = [
   { title: "تحديات", ids: ["cities", "dialects", "proverbs", "emoji", "word", "flags", "riddles", "famous", "truefalse"] },
-  { title: "بينكم", ids: ["compat", "thisthat", "would", "truth", "who"] },
+  { title: "بينكم", ids: ["compat", "predict", "thisthat", "would", "truth", "who"] },
   { title: "سريعة", ids: ["rps", "xo", "number"] },
 ];
 
@@ -68,8 +68,8 @@ function StageHead({ title, meta, onClose }: { title: string; meta: React.ReactN
   return <div className="stage-head"><strong>{title}</strong><span className="stage-meta">{meta}</span><button type="button" className="round-close" aria-label="إغلاق اللعبة" onClick={onClose}><X size={15} /></button></div>;
 }
 
-function Result({ title, note, onAgain, onClose }: { title: string; note: string; onAgain: () => void; onClose: () => void }) {
-  return <div className="stage-result"><b className="stage-medal" aria-hidden="true">{title.includes("فزت") ? "🏆" : title.includes("توافق") ? "💞" : "🤝"}</b><strong>{title}</strong><span>{note}</span><div><button type="button" className="stage-primary" onClick={onAgain}><RotateCcw size={15} /> العب مرة ثانية</button><button type="button" onClick={onClose}>إغلاق</button></div></div>;
+function Result({ title, note, onAgain, onClose, percent }: { title: string; note: string; onAgain: () => void; onClose: () => void; percent?: number }) {
+  return <div className="stage-result"><b className="stage-medal" aria-hidden="true">{title.includes("فزت") ? "🏆" : title.includes("توافق") ? "💞" : "🤝"}</b><strong>{title}</strong>{percent !== undefined && <div className="solf-chemistry-meter" role="meter" aria-label="تطابق الاختيارات" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}><span style={{width:`${percent}%`}} /></div>}<span>{note}</span><div><button type="button" className="stage-primary" onClick={onAgain}><RotateCcw size={15} /> العب مرة ثانية</button><button type="button" onClick={onClose}>إغلاق</button></div></div>;
 }
 
 function RoundStage({ game, rounds, inviterId, userId, peerId, answers, onAnswer, onWin, onAgain, onClose }: StageProps) {
@@ -128,9 +128,11 @@ function RoundStage({ game, rounds, inviterId, userId, peerId, answers, onAnswer
   }, [phase, competitive, myScore, peerScore, onWin]);
 
   if (phase === "done" || !current) {
-    const title = game.kind === "truth" ? "خلصت الجولات" : game.kind === "match" ? `توافقكم ${Math.round((myScore / Math.max(1, rounds.length)) * 100)}%` : myScore > peerScore ? "فزت! 🎉" : myScore < peerScore ? "فاز الطرف الثاني" : "تعادل!";
-    const note = game.kind === "truth" ? "سوالف حلوة — تبون جولة ثانية؟" : game.kind === "match" ? `اتفقتوا في ${myScore} من ${rounds.length}` : `النتيجة ${myScore} - ${peerScore}`;
-    return <div className="duo-card game-stage-card"><StageHead title={game.name} meta="انتهت اللعبة" onClose={onClose} /><Result title={title} note={note} onAgain={onAgain} onClose={onClose} /></div>;
+    const answered = rounds.filter((_,index)=>answers[index]?.[inviterId] !== undefined && answers[index]?.[acceptorId] !== undefined).length;
+    const chemistry = answered ? Math.round(myScore / answered * 100) : undefined;
+    const title = game.id === "compat" ? (chemistry === undefined ? "ما اكتملت الجولة" : `كيمياء سوالفكم ${chemistry}%`) : game.kind === "truth" ? "خلصت الجولات" : game.kind === "match" ? `توافقكم ${Math.round((myScore / Math.max(1, rounds.length)) * 100)}%` : myScore > peerScore ? "فزت! 🎉" : myScore < peerScore ? "فاز الطرف الثاني" : "تعادل!";
+    const note = game.id === "compat" ? `تشابهت ${myScore} من ${answered} اختيارات مشتركة — للتسلية فقط` : game.kind === "truth" ? "سوالف حلوة — تبون جولة ثانية؟" : game.kind === "match" ? `اتفقتوا في ${myScore} من ${rounds.length}` : `النتيجة ${myScore} - ${peerScore}`;
+    return <div className="duo-card game-stage-card"><StageHead title={game.name} meta="انتهت اللعبة" onClose={onClose} /><Result title={title} note={note} percent={game.id === "compat" ? chemistry : undefined} onAgain={onAgain} onClose={onClose} /></div>;
   }
 
   const seconds = game.seconds ? Math.max(0, Math.ceil((deadline - now) / 1000)) : null;
@@ -149,6 +151,10 @@ function RoundStage({ game, rounds, inviterId, userId, peerId, answers, onAnswer
     const choice = picked[turnId];
     prompt = choice === undefined ? (turnId === userId ? "دورك: صراحة ولا جرأة؟" : "الدور على الطرف الثاني يختار…") : (choice === 1 ? current.alt ?? "" : current.prompt);
     hint = choice === undefined ? "" : turnId === userId ? "جاوب في الشات" : "ينتظر جوابه في الشات";
+  } else if (game.kind === "predict") {
+    const subject = turnId === userId;
+    prompt = (subject ? "اختيارك: " : "توقّع اختيار خويك: ") + current.prompt;
+    hint = reveal ? (mine === undefined || theirs === undefined ? "ما اكتملت الإجابات" : mine === theirs ? "جابها صح! ✓" : "ما جت على التوقع") : mine !== undefined ? "بانتظار الطرف الثاني…" : subject ? "اختر اللي تحبه، وخله يتوقع" : "خمن وش بيختار";
   } else if (reveal && game.id === "who") hint = `أنت اخترت: ${mine === undefined ? "—" : labelChoice(mine)} · الطرف الثاني اختار: ${theirs === undefined ? "—" : (theirs === 0) === (peerId === inviterId) ? "نفسه" : "أنت"}`;
   else if (reveal && game.kind === "match") hint = mine === undefined || theirs === undefined ? "ما جاوبتوا كلكم" : mine === theirs ? "متفقين ✓" : "اختلفتوا هالمرة";
   else if (reveal && game.kind === "rps") hint = `أنت ${mine === undefined ? "—" : current.options[mine]} · الطرف الثاني ${theirs === undefined ? "—" : current.options[theirs]}`;
