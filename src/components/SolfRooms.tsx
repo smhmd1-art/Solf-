@@ -1,13 +1,14 @@
 import {SolfSheet} from "@/components/SolfSheet";
 import {DuoGamesSheet} from "@/components/SolfGames";
 import {SolfPushToggle} from "@/components/SolfPushToggle";
-import {useEffect,useRef,useState} from "react";
+import {useEffect,useMemo,useRef,useState} from "react";
 import {ArrowRight,ArrowLeft,ArrowUp,Users,LockKeyhole,Copy,Mail,Gamepad2,Star,Pin,X,Plus,Link2,Settings2,Clock,ChevronLeft,MessageCircle,Trophy,UserRound,Check,Share2,Search} from "lucide-react";
 import {DuoPostalEnvelope} from "@/components/SolfPostalEnvelope";
-import {GAMES,buildRounds} from "@/lib/solf-games";
+import type {GameInfo} from "@/lib/solf-games";
+import {ROOM_GAMES,parseRoomGame,roomGameState,roomGameStart,roomGameAnswer,roomGameStop,nextRoomGameSeed,roomGameSeconds} from "@/lib/solf-room-games";
 import {roomRpc,inviteCode,inviteLink,inviteText,savedRoomIds,validStars,roomError,type RoomSummary,type RoomSnapshot,type RoomKind} from "@/lib/solf-rooms";
 type Tab="public"|"mine"|"friends";
-const games=GAMES.filter(g=>["cities","dialects","emoji","proverbs","riddles","flags","who","thisthat"].includes(g.id));
+const games=ROOM_GAMES;
 function read(key:string){try{return localStorage.getItem(key)||"";}catch{return "";}}
 function write(key:string,value:string){try{localStorage.setItem(key,value);}catch{/* unavailable storage */}}
 export function SolfStarLink(){
@@ -38,27 +39,27 @@ export function SolfRooms({onExit,initialInvite=""}:{onExit:()=>void;initialInvi
  useEffect(()=>()=>{if(postalTimer.current!==null)window.clearTimeout(postalTimer.current);},[]);
  function sealedNotice(){setPostalNotice(true);if(postalTimer.current!==null)window.clearTimeout(postalTimer.current);postalTimer.current=window.setTimeout(()=>{setPostalNotice(false);postalTimer.current=null;},4200);}
  const [hidden,setHidden]=useState<string[]>([]);
- const [answer,setAnswer]=useState<number|null>(null);
+ const [now,setNow]=useState(()=>Date.now());
+ const [collapsedGame,setCollapsedGame]=useState<string|null>(null);
  const bottom=useRef<HTMLDivElement>(null);
  const nearBottom=useRef(true);
  const scrolling=useRef<HTMLDivElement>(null);
  const firstScroll=useRef(true);
- const lastSeed=useRef<number|null>(null);
  const inFlight=useRef(false);
  const revision=useRef(0);
- function applySnapshot(next:RoomSnapshot){setSnapshot(next);if(lastSeed.current!==next.seed){lastSeed.current=next.seed;setAnswer(null);}}
+ function applySnapshot(next:RoomSnapshot){setSnapshot(next);setNow(Date.now());}
  async function refreshList(){setListStatus("loading");try{const list=await roomRpc<RoomSummary[]>("list");setRooms(list);write("solf-my-rooms",JSON.stringify(savedRoomIds(list)));setListStatus("ready");}catch(e){setListStatus("error");throw e;}}
  useEffect(()=>{void refreshList().catch(e=>setNotice(roomError(e)));},[]);
  useEffect(()=>{
   if(!roomId)return;
   let active=true,running=false;
   async function poll(){if(running||inFlight.current||document.visibilityState==="hidden")return;running=true;const version=revision.current;try{const next=await roomRpc<RoomSnapshot>("snapshot",{room:roomId});if(active&&version===revision.current){applySnapshot(next);}}catch(e){if(active&&version===revision.current){setNotice(roomError(e));if(e instanceof Error&&e.message.includes("ROOM_ACCESS_DENIED")){setRoomId("");setSnapshot(null);void refreshList().catch(()=>{});}}}finally{running=false;}}
-  void poll();const timer=window.setInterval(poll,3000);document.addEventListener("visibilitychange",poll);
+  void poll();const timer=window.setInterval(poll,2000);document.addEventListener("visibilitychange",poll);
   return()=>{active=false;clearInterval(timer);document.removeEventListener("visibilitychange",poll);};
  },[roomId]);
  useEffect(()=>{if(!snapshot)return;const el=scrolling.current;if(el&&(firstScroll.current||nearBottom.current)){el.scrollTop=el.scrollHeight;firstScroll.current=false;}},[snapshot?.messages.at(-1)?.id]);
  async function run(task:()=>Promise<void>){if(inFlight.current)return;inFlight.current=true;revision.current++;setBusy(true);setNotice("");try{await task();}catch(e){setNotice(roomError(e));}finally{inFlight.current=false;setBusy(false);}}
- function open(id:string,inviteValue=""){revision.current++;lastSeed.current=null;setBody("");firstScroll.current=true;nearBottom.current=true;setSnapshot(null);setRoomId(id);setInvite(inviteValue||read("solf-room-code:"+id));setHidden([]);setAnswer(null);setRecipient(null);setEnvelope(false);setSelected(null);setSheet(null);}
+ function open(id:string,inviteValue=""){revision.current++;setCollapsedGame(null);setBody("");firstScroll.current=true;nearBottom.current=true;setSnapshot(null);setRoomId(id);setInvite(inviteValue||read("solf-room-code:"+id));setHidden([]);setRecipient(null);setEnvelope(false);setSelected(null);setSheet(null);}
  function leave(){revision.current++;setBody("");setEnvelope(false);setRecipient(null);setPostalNotice(false);setRoomId("");setSnapshot(null);setInvite("");setNotice("");setSheet(null);void refreshList().catch(e=>setNotice(roomError(e)));}
  async function create(kind:RoomKind){
   const name=nick.trim();if(!name)return setNotice("اكتب اسمك المستعار أول.");
@@ -69,8 +70,23 @@ export function SolfRooms({onExit,initialInvite=""}:{onExit:()=>void;initialInvi
  async function act(action:string,data:Record<string,unknown>={}){await run(async()=>{await roomRpc(action,{room:roomId,...data});if(action==="report")setNotice("تم تسجيل البلاغ.");applySnapshot(await roomRpc<RoomSnapshot>("snapshot",{room:roomId}));});}
  async function send(){if(!body.trim())return;const content=body;await run(async()=>{await roomRpc("send",{room:roomId,body:content,kind:envelope?"envelope":"text",recipient:envelope?recipient:null});setBody(current=>current===content?"":current);setEnvelope(false);setRecipient(null);applySnapshot(await roomRpc<RoomSnapshot>("snapshot",{room:roomId}));});}
  const link=invite&&typeof window!=="undefined"?inviteLink(window.location.origin,invite):"";
- const game=games.find(g=>g.id===snapshot?.game);
- const round=game&&snapshot?.seed!=null?buildRounds(game,"v3."+String(snapshot.seed%Math.max(1,game.pool))+"."+String(snapshot.seed))[0]:null;
+ const current=useMemo(()=>snapshot?roomGameState(snapshot):null,[snapshot]);
+ const game=current?.game;
+ const round=current?.round;
+ const remaining=current?Math.max(0,Math.ceil((current.deadline-now)/1000)):0;
+ const ended=!!current&&remaining===0;
+ const answer=snapshot?current?.answers.get(snapshot.me):undefined;
+ const gameExpanded=!!current&&collapsedGame!==current.id;
+ useEffect(()=>{if(!current||ended)return;const tick=()=>setNow(Date.now());tick();const id=window.setInterval(tick,250);document.addEventListener("visibilitychange",tick);return()=>{clearInterval(id);document.removeEventListener("visibilitychange",tick);};},[current?.id,ended]);
+ useEffect(()=>{const el=scrolling.current;if(!el||typeof ResizeObserver==="undefined")return;const observer=new ResizeObserver(()=>{if(nearBottom.current)el.scrollTop=el.scrollHeight;});observer.observe(el);return()=>observer.disconnect();},[roomId,!!snapshot]);
+ const chatMessages=snapshot?.messages.filter(m=>!hidden.includes(m.member)&&!parseRoomGame(m))??[];
+ async function gameEvent(body:string){
+  await run(async()=>{await roomRpc("send",{room:roomId,body,kind:"text"});applySnapshot(await roomRpc<RoomSnapshot>("snapshot",{room:roomId}));});
+ }
+ function startGame(g:GameInfo){if(current&&Date.now()<current.deadline)return;setCollapsedGame(null);void gameEvent(roomGameStart(g.id,nextRoomGameSeed(g,current)));}
+ function submitAnswer(choice:number){if(!current||answer!==undefined||Date.now()>=current.deadline)return;void gameEvent(roomGameAnswer(current.id,choice));}
+ function stopGame(){if(current)void gameEvent(roomGameStop(current.id));}
+
  const pinned=snapshot?.messages.find(m=>m.id===snapshot.pinned);
  const canChooseGame=!!snapshot&&(snapshot.owner||snapshot.kind==="public");
 
@@ -99,12 +115,18 @@ export function SolfRooms({onExit,initialInvite=""}:{onExit:()=>void;initialInvi
    </div>
  </div>:!snapshot?<div className="group-wait"><Users size={26}/><p>جارٍ فتح الغرفة…</p></div>:<>
  {pinned&&<div className="duo-card solf-pinned"><Pin size={16}/> <button onClick={()=>(()=>{const box=scrolling.current;const msg=document.getElementById("solf-msg-"+pinned.id);if(box&&msg)box.scrollTop+=msg.getBoundingClientRect().top-box.getBoundingClientRect().top-20;})()}>ظرف مثبت</button>{snapshot.owner&&<button className="round-close" aria-label="إلغاء تثبيت الظرف" disabled={busy} onClick={()=>void act("pin",{message:null})}><X size={14}/></button>}</div>}
- <div className="messages solf-room-messages" ref={scrolling} onScroll={e=>{const el=e.currentTarget;nearBottom.current=el.scrollHeight-el.scrollTop-el.clientHeight<180;}} aria-label="رسائل القروب">{snapshot.messages.length===0&&<div className="group-wait"><MessageCircle size={28}/><p>هلا فيكم! افتحوا أول سالفة.</p></div>}{snapshot.messages.filter(m=>!hidden.includes(m.member)).map(m=><div id={"solf-msg-"+m.id} key={m.id} className={"message-row "+(m.member===snapshot.me?"own":"peer")}>{m.kind==="envelope"?<div className="postal-wrap solf-room-envelope"><small>{m.nickname}</small><DuoPostalEnvelope text={m.body} locked={!!m.privateEnvelope&&m.member===snapshot.me} sealed={!!m.privateEnvelope&&!m.canOpen&&m.member!==snapshot.me} onBlocked={sealedNotice} loadText={()=>roomRpc<{body:string}>("open_envelope",{room:roomId,message:m.id}).then(r=>r.body)} onError={()=>setNotice("ما قدرنا نفتح الظرف. حاول مرة ثانية.")}/>{snapshot.owner&&!m.privateEnvelope&&<button className="solf-pin-action" disabled={busy} onClick={()=>void act("pin",{message:m.id})}><Pin size={13}/> تثبيت الظرف</button>}</div>:<div className="message-bubble"><div className="group-message-name">{m.nickname}</div><p>{m.body}</p></div>}</div>)}<div ref={bottom}/></div>
- {round&&<div className="duo-card game-stage-card solf-room-game"><div className="stage-head"><strong>{game?.name}</strong>{canChooseGame&&<button className="round-close" aria-label="إيقاف اللعبة" onClick={()=>void act("game",{game:null})}><X size={15}/></button>}</div><strong>{round.prompt}</strong><div className="solf-round-options">{round.options.map((o,i)=><button key={i} disabled={answer!==null||busy} aria-pressed={answer===i} onClick={()=>void run(async()=>{await roomRpc("send",{room:roomId,body:"🎮 "+o,kind:"text"});setAnswer(i);})}>{o}</button>)}</div>{answer!==null&&round.correct!==null&&<small>{answer===round.correct?"إجابة صحيحة!":"الإجابة: "+round.options[round.correct]}</small>}{canChooseGame&&<button className="stage-primary" disabled={busy} onClick={()=>void act("game",{game:snapshot.game})}>تحدٍ جديد</button>}</div>}
+ <div className="messages solf-room-messages" ref={scrolling} onScroll={e=>{const el=e.currentTarget;nearBottom.current=el.scrollHeight-el.scrollTop-el.clientHeight<180;}} aria-label="رسائل القروب">{chatMessages.length===0&&<div className="group-wait"><MessageCircle size={28}/><p>هلا فيكم! افتحوا أول سالفة.</p></div>}{chatMessages.map(m=><div id={"solf-msg-"+m.id} key={m.id} className={"message-row "+(m.member===snapshot.me?"own":"peer")}>{m.kind==="envelope"?<div className="postal-wrap solf-room-envelope"><small>{m.nickname}</small><DuoPostalEnvelope text={m.body} locked={!!m.privateEnvelope&&m.member===snapshot.me} sealed={!!m.privateEnvelope&&!m.canOpen&&m.member!==snapshot.me} onBlocked={sealedNotice} loadText={()=>roomRpc<{body:string}>("open_envelope",{room:roomId,message:m.id}).then(r=>r.body)} onError={()=>setNotice("ما قدرنا نفتح الظرف. حاول مرة ثانية.")}/>{snapshot.owner&&!m.privateEnvelope&&<button className="solf-pin-action" disabled={busy} onClick={()=>void act("pin",{message:m.id})}><Pin size={13}/> تثبيت الظرف</button>}</div>:<div className="message-bubble"><div className="group-message-name">{m.nickname}</div><p>{m.body}</p><small className="solf-message-time">{new Date(m.createdAt).toLocaleTimeString("ar-SA",{hour:"2-digit",minute:"2-digit"})}</small></div>}</div>)}<div ref={bottom}/></div>
+ {current&&round&&game&&<div className={"duo-card game-stage-card solf-room-game solf-timed-game"+(!gameExpanded?" is-collapsed":"")} key={current.id}>
+   <div className="stage-head"><span className="game-icon"><Gamepad2 size={17}/></span><strong>{game.name}</strong><span className="solf-game-clock" aria-label="الوقت المتبقي"><Clock size={14}/>{ended?"انتهى":remaining+" ث"}</span><button className="round-close" aria-label={gameExpanded?"تصغير اللعبة":"فتح اللعبة"} onClick={()=>{setCollapsedGame(gameExpanded?current.id:null);}}>{gameExpanded?<X size={15}/>:<Gamepad2 size={15}/>}</button></div>
+   {gameExpanded&&<><div className="solf-round-timer" role="progressbar" aria-label="الوقت المتبقي" aria-valuemin={0} aria-valuemax={roomGameSeconds(game)} aria-valuenow={remaining}><span style={{width:(remaining/roomGameSeconds(game)*100)+"%"}}/></div>
+   <strong className="solf-round-prompt">{round.prompt}</strong><div className="solf-round-options">{round.options.map((o,i)=><button key={i} disabled={ended||answer!==undefined||busy} aria-pressed={answer===i} data-result={ended?(round.correct===i?"correct":answer===i&&round.correct!==null?"wrong":undefined):undefined} onClick={()=>submitAnswer(i)}>{o}</button>)}</div>
+   {!ended?<small className="solf-round-status" role="status">{answer!==undefined?"تم تسجيل اختيارك • ننتظر نهاية الوقت":"اختر إجابتك قبل نهاية الوقت"} · {current.answers.size} جاوبوا</small>:<div className="solf-round-results" role="status">{round.correct!==null&&<strong>{game.kind==="number"?"الرقم: ":"الإجابة الصحيحة: "}{round.options[round.correct]}</strong>}{round.correct!==null&&answer!==undefined&&<small>{game.kind==="number"?"فرقك عن الرقم: "+Math.abs(answer-round.correct):answer===round.correct?"كفو! إجابتك صحيحة":"حظ أوفر بالجولة الجاية"}</small>}{game.kind==="rps"&&(()=>{const hands=[...new Set(current.answers.values())];const winner=hands.length===2?hands.find(h=>hands.includes((h+2)%3)):undefined;return <small>{winner===undefined?"تعادل": "الفائز: "+snapshot.members.filter(m=>current.answers.get(m.id)===winner).map(m=>m.nickname).join("، ")}</small>;})()}{game.kind==="number"&&current.answers.size>0&&<small>الأقرب: {snapshot.members.filter(m=>{const c=current.answers.get(m.id);return c!==undefined&&Math.abs(c-round.correct!)===Math.min(...[...current.answers.values()].map(v=>Math.abs(v-round.correct!)));}).map(m=>m.nickname).join("، ")}</small>}{snapshot.members.filter(m=>current.answers.has(m.id)).map(m=><small key={m.id}>{m.nickname} · {round.options[current.answers.get(m.id)!]}</small>)}{!current.answers.size&&<small>ما أحد جاوب هالجولة</small>}</div>}
+   {!ended&&canChooseGame&&<button className="solf-stop-game" disabled={busy} onClick={stopGame}>إيقاف التحدي</button>}{ended&&canChooseGame&&<div className="solf-game-actions"><button className="stage-primary" disabled={busy} onClick={()=>startGame(game)}>تحدٍ جديد</button><button className="secondary-button" disabled={busy} onClick={stopGame}>إنهاء</button></div>}</>}
+ </div>}
  {postalNotice&&<div className="solf-postal-toast" role="status"><LockKeyhole size={18}/><span>ذابحتك اللقافة؟ هذا ظرف خاص 🤫</span><button type="button" aria-label="إغلاق التنبيه" onClick={()=>setPostalNotice(false)}><X size={16}/></button></div>}
  <div className="solf-room-compose"><form className="message-composer" onSubmit={e=>{e.preventDefault();void send();}}>{canChooseGame&&<button className="games-button" type="button" aria-label="الألعاب" onClick={()=>show("games")}><Gamepad2 size={20}/></button>}<button className={"envelope-toggle"+(envelope?" active":"")} type="button" aria-label="ظرف" aria-pressed={envelope} onClick={()=>{if(envelope){setEnvelope(false);setRecipient(null);}else show("envelope");}}><Mail size={20}/></button><input value={body} onChange={e=>setBody(e.target.value)} maxLength={1000} aria-label="رسالتك" placeholder={envelope?(recipient?"ظرف خاص…":"اكتب رسالة الظرف…"):"اكتب رسالة…"} autoComplete="off"/><button className="send-button" type="submit" disabled={busy||!body.trim()} aria-label="إرسال"><ArrowUp size={20}/></button></form></div>
  </>}
- {sheet==="games"&&snapshot&&canChooseGame&&<DuoGamesSheet groupGames={games} hideUnavailable disabled={busy} onClose={()=>setSheet(null)} onInvite={g=>{void act("game",{game:g.id});setSheet(null);}} onStop={snapshot.game?()=>{void act("game",{game:null});setSheet(null);}:undefined}/>}
+ {sheet==="games"&&snapshot&&canChooseGame&&<DuoGamesSheet groupGames={games} hideUnavailable disabled={busy||!!current&&!ended} onClose={()=>setSheet(null)} onInvite={g=>{startGame(g);setSheet(null);}} onStop={current?()=>{stopGame();setSheet(null);}:undefined}/>}
  {sheet&&sheet!=="games"&&<SolfSheet title={sheetTitle} className="solf-room-sheet" onClose={()=>setSheet(null)}>
   {notice&&<p className="solf-room-notice" role="status">{notice}</p>}
   {(sheet==="create"||sheet==="join")&&<form className="solf-room-fields" onSubmit={e=>{e.preventDefault();void(sheet==="create"?create(tab==="friends"?"friends":"private"):join());}}>
