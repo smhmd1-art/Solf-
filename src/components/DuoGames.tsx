@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeftRight, Flame, Grid3x3, Hand, Hash, HeartHandshake, Languages, MapPin, MessageCircleQuestion, Quote, RotateCcw, Shuffle, Smile, X, type LucideIcon, Shuffle as ShuffleIcon } from "lucide-react";
+import { ArrowLeftRight, Search, Flame, Grid3x3, Hand, Hash, HeartHandshake, Languages, MapPin, MessageCircleQuestion, Quote, RotateCcw, Shuffle, Smile, X, type LucideIcon, Shuffle as ShuffleIcon } from "lucide-react";
+import { SolfSheet } from "@/components/SolfSheet";
 import { ticTacToeWinner } from "@/lib/duo";
 import { GAMES, roundPoints, type GameId, type GameInfo, type Round } from "@/lib/duo-games";
 
@@ -11,31 +12,38 @@ const GROUPS: readonly { title: string; ids: readonly GameId[] }[] = [
   { title: "سريعة", ids: ["rps", "xo", "number"] },
 ];
 
-// The games list: a random-game button, filter chips and one even grid. Picking a game only sends an invite.
-export function DuoGamesSheet({ wins, onInvite, onClose, groupGames, disabled = false }: { wins?: number; onInvite: (game: GameInfo) => void; onClose: () => void; groupGames?: readonly GameInfo[]; disabled?: boolean }) {
+// A shared catalog for anonymous matches and saved rooms.
+export function DuoGamesSheet({ wins, onInvite, onClose, groupGames, disabled = false, hideUnavailable = false, onStop }: { wins?: number; onInvite: (game: GameInfo) => void; onClose: () => void; groupGames?: readonly GameInfo[]; disabled?: boolean; hideUnavailable?: boolean; onStop?: () => void }) {
   const [filter, setFilter] = useState("الكل");
+  const [query, setQuery] = useState("");
   const ids = GROUPS.find((group) => group.title === filter)?.ids;
-  const games = ids ? GAMES.filter((game) => ids.includes(game.id)) : GAMES;
   const playable = groupGames ?? GAMES;
-  const lucky = () => { const game = playable[Math.floor(Math.random() * playable.length)]; if (game) onInvite(game); };
-  return <div className="games-sheet" role="dialog" aria-modal="true" aria-labelledby="duo-games-title" onClick={onClose}>
-    <div className="games-panel" onClick={(event) => event.stopPropagation()}>
-      <div className="games-head">
-        <strong id="duo-games-title">الألعاب</strong>
-        {wins !== undefined && <span className="wins-chip">🏆 {wins} فوز</span>}
-        <button type="button" className="round-close" aria-label="إغلاق الألعاب" onClick={onClose}><X size={17} /></button>
-      </div>
-      <button type="button" className="games-lucky" disabled={disabled || !playable.length} onClick={lucky}><span className="game-icon"><ShuffleIcon size={20} strokeWidth={1.9} /></span><span className="game-row-text"><strong>لعبة عشوائية</strong><small>خلّ الحظ يختار لكم</small></span><span className="invite-pill">يلا</span></button>
-      <div className="games-filters" role="tablist" aria-label="نوع اللعبة">{["الكل", ...GROUPS.map((group) => group.title)].map((name) => <button type="button" role="tab" aria-selected={filter === name} key={name} onClick={() => setFilter(name)}>{name}</button>)}</div>
-      <div className="games-grid">
-        {games.map((game) => { const Icon = ICONS[game.id]; const available = playable.some(item => item.id === game.id); return <button type="button" key={game.id} className="duo-card game-tile" disabled={disabled || !available} onClick={() => onInvite(game)}>
-          <span className="game-tile-top"><span className="game-icon"><Icon size={20} strokeWidth={1.8} /></span><span className="invite-pill">{!available ? "للثنائي" : groupGames ? "العب" : "دعوة"}</span></span>
-          <strong>{game.name}</strong><small>{game.desc}</small>
-          <span className="game-meta">{groupGames ? <i>{available ? "تحدٍ مشترك" : "لاعبان فقط"}</i> : <>{game.rounds > 0 && <i>{game.rounds} جولات</i>}{game.seconds > 0 && <i>{game.seconds} ث</i>}{game.rounds === 0 && <i>بالدور</i>}</>}</span>
-        </button>; })}
-      </div>
-    </div>
-  </div>;
+  const availableIds = new Set(playable.map(game => game.id));
+  const search = query.trim().toLocaleLowerCase("ar");
+  const games = GAMES.filter(game =>
+    (!ids || ids.includes(game.id)) &&
+    (!hideUnavailable || availableIds.has(game.id)) &&
+    (!search || (game.name + " " + game.desc).toLocaleLowerCase("ar").includes(search))
+  );
+  const choices = games.filter(game => availableIds.has(game.id));
+  const lucky = () => {
+    if (disabled || !choices.length) return;
+    const game = choices[Math.floor(Math.random() * choices.length)];
+    if (game) onInvite(game);
+  };
+  return <SolfSheet title="الألعاب" closeLabel="إغلاق الألعاب" onClose={onClose} className="solf-games-catalog" headerExtra={wins !== undefined && <span className="wins-chip">🏆 {wins} فوز</span>}>
+    <button type="button" className="games-lucky" disabled={disabled || !choices.length} onClick={lucky}><span className="game-icon"><ShuffleIcon size={20} strokeWidth={1.9} /></span><span className="game-row-text"><strong>لعبة عشوائية</strong><small>خلّ الحظ يختار لكم</small></span><span className="invite-pill">يلا</span></button>
+    <label className="solf-game-search"><Search size={18} aria-hidden="true"/><input value={query} onChange={event => setQuery(event.target.value)} placeholder="ابحث عن لعبة" aria-label="ابحث عن لعبة" type="search" /><button type="button" aria-label="مسح البحث" hidden={!query} onClick={() => setQuery("")}><X size={16}/></button></label>
+    <div className="games-filters" role="tablist" aria-label="نوع اللعبة">{["الكل", ...GROUPS.map((group) => group.title)].map((name) => <button type="button" role="tab" aria-selected={filter === name} key={name} onClick={() => setFilter(name)}>{name}</button>)}</div>
+    {games.length === 0 ? <p className="solf-room-empty" role="status">ما لقينا ألعاب تطابق بحثك.</p> : <div className="games-grid">
+      {games.map((game) => { const Icon = ICONS[game.id]; const available = availableIds.has(game.id); return <button type="button" key={game.id} className="duo-card game-tile" disabled={disabled || !available} onClick={() => onInvite(game)}>
+        <span className="game-tile-top"><span className="game-icon"><Icon size={20} strokeWidth={1.8} /></span><span className="invite-pill">{!available ? "للثنائي" : groupGames ? "العب" : "دعوة"}</span></span>
+        <strong>{game.name}</strong><small>{game.desc}</small>
+        <span className="game-meta">{groupGames ? <i>{available ? "تحدٍ مشترك" : "لاعبان فقط"}</i> : <>{game.rounds > 0 && <i>{game.rounds} جولات</i>}{game.seconds > 0 && <i>{game.seconds} ث</i>}{game.rounds === 0 && <i>بالدور</i>}</>}</span>
+      </button>; })}
+    </div>}
+    {onStop && <button type="button" className="secondary-button" disabled={disabled} onClick={onStop}>إيقاف اللعبة</button>}
+  </SolfSheet>;
 }
 
 export type StageProps = {

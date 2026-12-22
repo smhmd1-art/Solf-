@@ -17,6 +17,20 @@ describe("Shared game menu",()=>{
   fireEvent.click(screen.getByRole("button",{name:/حجرة ورقة مقص/}));
   expect(invite).toHaveBeenCalledWith(expect.objectContaining({id:"rps"}));
  });
+ it("searches the shared catalog and only chooses an available matching game",()=>{
+  const invite=vi.fn();
+  const close=vi.fn();
+  render(<DuoGamesSheet groupGames={GAMES.filter(g=>g.id==="cities")} hideUnavailable onInvite={invite} onClose={close}/>);
+  expect(screen.queryByRole("button",{name:/إكس أو/})).not.toBeInTheDocument();
+  const search=screen.getByRole("searchbox",{name:"ابحث عن لعبة"});
+  fireEvent.change(search,{target:{value:"لا توجد لعبة"}});
+  expect(screen.getByRole("button",{name:/لعبة عشوائية/})).toBeDisabled();
+  fireEvent.click(screen.getByRole("button",{name:"مسح البحث"}));
+  fireEvent.click(screen.getByRole("button",{name:/لعبة عشوائية/}));
+  expect(invite).toHaveBeenCalledWith(expect.objectContaining({id:"cities"}));
+  fireEvent.keyDown(screen.getByRole("dialog"),{key:"Escape"});
+  expect(close).toHaveBeenCalledTimes(1);
+ });
  it("forwards the selected owner city while ordinary matching sends null",async()=>{
   const input={latitude:24.7136,longitude:46.6753,nickname:"",preference:"all" as const};
   await joinDuoQueue({...input,ownerCity:"الرياض"});
