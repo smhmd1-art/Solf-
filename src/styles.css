@@ -1941,3 +1941,12 @@ html.dark, html.dark body { background-color: #1C2029; color-scheme: dark; }
  100%{transform:translate3d(clamp(78px,28vw,128px),-84px,0) rotate(-34deg) scale(.6);opacity:0;}
 }
 @media(prefers-reduced-motion:reduce){.postal.is-flying .postal-foldable,.postal.is-flying .postal-flight{animation:none!important;}}
+
+/* Keep group navigation below the iPhone status area in Safari and installed mode. */
+.duo-app .solf-rooms-head,.duo-app .solf-random-head {flex-shrink:0;position:relative;z-index:2;}
+.duo-app .solf-rooms-head .solf-rooms-back {flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:5px;width:auto;min-width:44px;min-height:44px;padding-inline:12px;border-radius:18px;font-size:12px;font-weight:650;white-space:nowrap;}
+.duo-app .solf-rooms-head .group-title {min-width:0;}
+@media(max-width:767px){
+ .duo-app.is-chat-view .solf-rooms-head,.duo-app.is-chat-view .solf-random-head {margin-top:calc(8px + env(safe-area-inset-top,0px));}
+ .duo-app.is-chat-view:has(>.duo-banner) .solf-rooms-head,.duo-app.is-chat-view:has(>.duo-banner) .solf-random-head {margin-top:8px;}
+}

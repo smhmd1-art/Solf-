@@ -80,7 +80,7 @@ export function SolfRooms({onExit,initialInvite=""}:{onExit:()=>void;initialInvi
  const visibleRooms=rooms.filter(r=>(tab==="public"?r.kind==="public":tab==="friends"?r.kind==="friends"&&r.joined:r.joined)&&r.title.toLocaleLowerCase("ar").includes(roomQuery.trim().toLocaleLowerCase("ar")));
  return <section className={"solf-rooms chat-shell group-shell"+(!roomId?" solf-room-directory":"")}>
  <header className="group-header solf-rooms-head">
-   <button type="button" onClick={roomId?leave:onExit} disabled={busy} aria-label="رجوع من القروبات"><ArrowRight size={20}/></button>
+   <button type="button" className="solf-rooms-back" onClick={roomId?leave:onExit} disabled={busy} aria-label={roomId?"الرجوع إلى القروبات":"الرجوع للرئيسية"}><ArrowRight size={19}/>{!roomId&&<span>الرئيسية</span>}</button>
    <div className="group-title"><strong>{snapshot?.title||"القروبات"}</strong>{snapshot?<small>{snapshot.members.length} عضو • {snapshot.kind==="public"?"قروب عام":"غرفة خاصة"}</small>:<small>سولف مع أصحابك</small>}</div>
    {snapshot&&<><button type="button" onClick={()=>show("members")} aria-label="الأعضاء"><Users size={19}/></button>{snapshot.owner&&<button type="button" onClick={()=>show("settings")} aria-label="إعدادات القروب"><Settings2 size={19}/></button>}</>}
  </header>
