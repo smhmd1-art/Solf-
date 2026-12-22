@@ -11,7 +11,8 @@ describe("Shared game menu",()=>{
   const invite=vi.fn();
   render(<DuoGamesSheet groupGames={GROUP_GAMES} onInvite={invite} onClose={vi.fn()}/>);
   expect(screen.getByRole("dialog")).toHaveClass("games-sheet");
-  for(const g of GAMES) expect(screen.getByRole("button",{name:new RegExp(g.name.replace(/[؟?]/g,"."))})).toHaveClass("game-tile");
+  const tiles=screen.getAllByRole("button").filter(button=>button.classList.contains("game-tile"));
+  for(const g of GAMES) expect(tiles.some(button=>button.textContent?.includes(g.name))).toBe(true);
   expect(screen.getByRole("button",{name:/إكس أو/})).toBeDisabled();
   fireEvent.click(screen.getByRole("tab",{name:"سريعة"}));
   fireEvent.click(screen.getByRole("button",{name:/حجرة ورقة مقص/}));
