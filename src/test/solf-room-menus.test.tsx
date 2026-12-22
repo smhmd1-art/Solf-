@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { SolfRooms } from "@/components/SolfRooms";
 vi.mock("@/lib/solf-rooms",async importOriginal=>{
@@ -6,6 +6,13 @@ vi.mock("@/lib/solf-rooms",async importOriginal=>{
  return {...original,roomRpc:vi.fn(async(action:string)=>action==="list"?[{id:"public-1",title:"مجلس السوالف",kind:"public",joined:false,owner:false}]:[])};
 });
 describe("Solf room menus",()=>{
+ it("provides an explicit route back to the home screen",async()=>{
+  const onExit=vi.fn();
+  render(<SolfRooms onExit={onExit}/>);
+  await screen.findByRole("button",{name:/مجلس السوالف/});
+  fireEvent.click(screen.getByRole("button",{name:"الرجوع للرئيسية"}));
+  expect(onExit).toHaveBeenCalledOnce();
+ });
  it("uses the same game-card and bottom-sheet classes as the existing Solf menus",async()=>{
   render(<SolfRooms onExit={vi.fn()}/>);
   const room=await screen.findByRole("button",{name:/مجلس السوالف/});
@@ -14,7 +21,8 @@ describe("Solf room menus",()=>{
   expect(screen.getByRole("dialog")).toHaveClass("games-sheet");
   expect(screen.getByRole("textbox",{name:"اسمك المستعار"})).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button",{name:"إغلاق القائمة"}));
-  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  expect(screen.getByRole("dialog")).toHaveClass("is-closing");
+  await waitFor(()=>expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
  });
  it("filters rooms without changing the selected section",async()=>{
   render(<SolfRooms onExit={vi.fn()}/>);

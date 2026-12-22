@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { DuoGamesSheet } from "@/components/DuoGames";
 import { GROUP_GAMES } from "@/lib/solf-group-games";
@@ -18,7 +18,7 @@ describe("Shared game menu",()=>{
   fireEvent.click(screen.getByRole("button",{name:/حجرة ورقة مقص/}));
   expect(invite).toHaveBeenCalledWith(expect.objectContaining({id:"rps"}));
  });
- it("searches the shared catalog and only chooses an available matching game",()=>{
+ it("searches the shared catalog and only chooses an available matching game",async()=>{
   const invite=vi.fn();
   const close=vi.fn();
   render(<DuoGamesSheet groupGames={GAMES.filter(g=>g.id==="cities")} hideUnavailable onInvite={invite} onClose={close}/>);
@@ -30,7 +30,7 @@ describe("Shared game menu",()=>{
   fireEvent.click(screen.getByRole("button",{name:/لعبة عشوائية/}));
   expect(invite).toHaveBeenCalledWith(expect.objectContaining({id:"cities"}));
   fireEvent.keyDown(screen.getByRole("dialog"),{key:"Escape"});
-  expect(close).toHaveBeenCalledTimes(1);
+  await waitFor(()=>expect(close).toHaveBeenCalledTimes(1));
  });
  it("forwards the selected owner city while ordinary matching sends null",async()=>{
   const input={latitude:24.7136,longitude:46.6753,nickname:"",preference:"all" as const};
