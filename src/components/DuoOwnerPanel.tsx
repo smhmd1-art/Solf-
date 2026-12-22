@@ -150,7 +150,7 @@ export function DuoOwnerPanel({ token, onlineCount, chattingCount, selectedCity,
         <section className="owner-section"><h3><Wrench size={15}/> إصلاح الجلسات العالقة</h3><p className="dialog-note">ينهي المحادثات المنقطعة فقط ويزيل قوائم الانتظار التي فقدت الاتصال.</p><button className="secondary-button" disabled={busy || snapshot?.active_groups===undefined} onClick={()=>void run("cleanup")}>إصلاح الآن</button></section>
         <section className="owner-section">
           <h3>موقعك للتجربة</h3>
-          <p className="dialog-note">يُستخدم موقع المدينة التقريبي بدل موقعك الحقيقي في المحادثات الثنائية والثلاثية والرباعية الجديدة، مع بقاء دولة الاتصال كما هي.</p>
+          <p className="dialog-note">يُستخدم موقع المدينة التقريبي بدل موقعك الحقيقي في المحادثات الثنائية والثلاثية والرباعية والمجلس الجديدة، مع بقاء دولة الاتصال كما هي.</p>
           <div className="owner-cities">{DUO_CITIES.map((city) => <button key={city.name} aria-pressed={selectedCity === city.name} className={selectedCity === city.name ? "selected" : ""} onClick={() => onCity(city.name)}>{city.name}</button>)}</div>
           {selectedCity && <><p className="dialog-note" role="status">تم اختيار {selectedCity} للمحادثة القادمة.</p><button className="secondary-button" onClick={onClearCity}>الرجوع لموقعي الحقيقي</button></>}
         </section>

@@ -47,14 +47,14 @@ export function DuoPostalEnvelope({ text, loadText, locked = false, sealed = fal
     } else {
       playPaper();setOpen(false);
       if (reduced) {setSpace(0);setArchived(true);}
-      else {setClosing(true);closeTimer.current = window.setTimeout(() => {setFlying(true);closeTimer.current=window.setTimeout(()=>{setSpace(0);setFlying(false);setClosing(false);setArchived(true);closeTimer.current=null;},1750);},850);}
+      else {setClosing(true);closeTimer.current = window.setTimeout(() => {setFlying(true);closeTimer.current=window.setTimeout(()=>{setSpace(0);setFlying(false);setClosing(false);setArchived(true);closeTimer.current=null;},1200);},850);}
     }
   }
 
   if(archived)return <button type="button" className="postal-archived" disabled={loading} onClick={()=>void toggle()}><span aria-hidden="true">✈</span>{loading?"جارٍ الفتح…":"ظرف مقروء • افتحه مرة ثانية"}</button>;
   return <div className={`postal ${open ? "is-open" : ""} ${flying?"is-flying":""} ${locked?"is-locked":""} ${closing?"is-closing":""}`} style={{ marginTop: space }} onClick={()=>void toggle()}>
     {flying&&<span className="postal-flight" aria-hidden="true"><i/><b/></span>}
-    <div className="postal-body" />
+    <div className="postal-foldable"><div className="postal-body" />
     <div className="postal-flap" aria-hidden="true"><span className="postal-flap-shape" /><span className="postal-seal" /></div>
     <div className="postal-paper" ref={paperRef} aria-hidden={!open} onClick={(event) => event.stopPropagation()}>
       <div className="postal-paper-head">رسالة خاصة • سولف.</div>
@@ -73,6 +73,6 @@ export function DuoPostalEnvelope({ text, loadText, locked = false, sealed = fal
       </svg>
       <span className="postal-airmail" aria-hidden="true" />
       <button type="button" className="postal-label" aria-expanded={open} disabled={locked||loading||flying||closing} onClick={(event) => { event.stopPropagation(); void toggle(); }}>{locked?"ظرف خاص • تم الإرسال":sealed?"ظرف خاص • مغلق":closing?"":loading?"جارٍ فتح الظرف…":open ? "اضغط لإغلاق الظرف" : "ظرف بريدي • اضغط لفتحه"}</button>
-    </div>
+    </div></div>
   </div>;
 }

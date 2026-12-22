@@ -14,14 +14,14 @@ type Member = { slot: number; nickname: string; country: string | null; city?: s
 type GroupMessage = { id: string; sender_slot: number; body: string; created_at: string };
 type Matched = { status: "matched"; capacity?: number; roomId: string; mySlot: number; members: Member[]; messages: GroupMessage[] };
 type GroupState = Matched | { status: "waiting" | "ended" };
-const COLORS = ["#38a8b0", "#c18cfa", "#e8a85d", "#ef7f9a"];
+const COLORS = ["#38a8b0", "#c18cfa", "#e8a85d", "#ef7f9a", "#81a5fa", "#7fcf91"];
 const color = (slot: number) => COLORS[slot - 1] ?? COLORS[0];
 const label = (member?: Member) => member?.nickname?.trim() || (member ? "شخص " + member.slot : "مشارك");
 const country = (member?: Member) => member?.city ? member.city+" · "+(COUNTRY_LABELS[member.country??""]||"غير محددة") : member?.country ? COUNTRY_LABELS[member.country] || "غير محددة" : "غير محددة";
 type WaitingView = { title: string; description: string; waiting: boolean; error?: string; cancel: () => void; retry?: () => void };
-export function DuoGroupRoom({ size, nickname, ownerCity, onExit, onPresence, renderWaiting }: { size: 3 | 4; nickname: string; ownerCity?: string; onExit: () => void; onPresence: (chatting: boolean) => void; renderWaiting: (options: WaitingView) => ReactNode }) {
- const roomName = size === 3 ? "الثلاثية" : "الرباعية";
- const roomLabel = size === 3 ? "محادثة ثلاثية" : "محادثة رباعية";
+export function DuoGroupRoom({ size, diverseCountries, nickname, ownerCity, onExit, onPresence, renderWaiting }: { size: 3 | 4 | 6; diverseCountries?: boolean; nickname: string; ownerCity?: string; onExit: () => void; onPresence: (chatting: boolean) => void; renderWaiting: (options: WaitingView) => ReactNode }) {
+ const roomName = size === 6 ? "المجلس" : size === 3 ? "الثلاثية" : "الرباعية";
+ const roomLabel = size === 6 ? "المجلس" : size === 3 ? "محادثة ثلاثية" : "محادثة رباعية";
  const [state,setState] = useState<GroupState>({status:"waiting"});
  const [ready,setReady] = useState(false);
  const [starting,setStarting] = useState(true);
@@ -78,7 +78,8 @@ export function DuoGroupRoom({ size, nickname, ownerCity, onExit, onPresence, re
   try {
    await requireAnonymousUser();
    if(!active.current || closing.current || currentGeneration!==generation.current) return;
-   const {data,error:failure}=await supabase.rpc("duo_group_join_v3",{p_nickname:nickname.trim().slice(0,20),p_size:size,p_city:ownerCity??null});
+   const args={p_nickname:nickname.trim().slice(0,20),p_size:size,p_city:ownerCity??null};
+   const {data,error:failure}=size===6 ? await supabase.rpc("duo_group_join_v4",{...args,p_diverse:diverseCountries===true}) : await supabase.rpc("duo_group_join_v3",args);
    if(closing.current || !active.current || generation.current!==currentGeneration) {
     await supabase.rpc("duo_group_leave",{p_room:data??null});return;
    }
@@ -91,7 +92,7 @@ export function DuoGroupRoom({ size, nickname, ownerCity, onExit, onPresence, re
    await refresh();
   } catch { if(active.current&&!closing.current) setError("تعذر الاتصال. حاول مرة أخرى."); }
   finally { joining.current=false; if(active.current&&!closing.current) setStarting(false); }
- },[nickname,refresh,size,ownerCity]);
+ },[nickname,refresh,size,ownerCity,diverseCountries]);
  useEffect(()=>{
   active.current=true; closing.current=false; void join();
   const handlePageHide = (e:PageTransitionEvent)=>{if(!e.persisted){ void supabase.rpc("duo_group_leave",{p_room:room.current}); }};
@@ -139,14 +140,14 @@ export function DuoGroupRoom({ size, nickname, ownerCity, onExit, onPresence, re
   return renderWaiting({
    waiting,
    title: waiting ? "جارٍ البحث عن محادثة…" : state.status==="ended" ? `انتهت ${roomName}` : "تعذر بدء المحادثة",
-   description: waiting ? `ابقَ هنا، ستبدأ المحادثة فور اكتمال ${size === 3 ? "ثلاثة" : "أربعة"} أشخاص.` : "يمكنك بدء محادثة جديدة أو العودة للرئيسية.",
+   description: waiting ? `ابقَ هنا، ستبدأ المحادثة فور اكتمال ${size === 6 ? "ستة" : size === 3 ? "ثلاثة" : "أربعة"} أشخاص.` : "يمكنك بدء محادثة جديدة أو العودة للرئيسية.",
    error: error || undefined,
    cancel: () => void leave(),
    retry: waiting ? undefined : () => { closing.current=false;void join(); },
   });
  }
 
- const session=groupGameState(state.messages);
+ const session=groupGameState(state.messages,size);
  const current=session&&gameHidden!==session.id?session:null;
  const myChoice=current?.answers[state.mySlot];
  const participants=current?state.members.filter(m=>m.active&&(current.game.kind!=="word"||m.slot!==current.host)):[];
@@ -154,16 +155,16 @@ export function DuoGroupRoom({ size, nickname, ownerCity, onExit, onPresence, re
  const choices=current?participants.map(m=>current.answers[m.slot]).filter(a=>a!==undefined):[];
  const hands=new Set(choices);
  const winningHand=hands.size===2?[...hands].find(a=>hands.has((a+2)%3)):undefined;
- const visibleMessages=state.messages.filter(message=>parseGroupGame(message.body)?.kind!=="answer");
+ const visibleMessages=state.messages.filter(message=>parseGroupGame(message.body,size)?.kind!=="answer");
  return <main className="chat-main"><section className="chat-shell group-shell solf-random-group" aria-label={roomLabel}>
   <header className="group-header solf-random-head">
-   <button type="button" className="group-title group-profile-button" onClick={()=>setMembersOpen(true)} aria-label="أعضاء المحادثة"><span className="solf-member-stack">{state.members.map(member=><span key={member.slot} style={{"--member-color":color(member.slot)} as CSSProperties}><UserRound size={16}/></span>)}</span><span className="solf-group-profile-copy"><strong>{roomLabel}</strong><small>{state.members.filter(m=>m.active).length} من {state.capacity??state.members.length} متصلين</small></span></button>
+   <button type="button" className="group-title group-profile-button" onClick={()=>setMembersOpen(true)} aria-label="أعضاء المحادثة"><span className="solf-member-stack">{state.members.slice(0,3).map(member=><span key={member.slot} style={{"--member-color":color(member.slot)} as CSSProperties}><UserRound size={16}/></span>)}{state.members.length>3&&<span className="solf-member-more">+{state.members.length-3}</span>}</span><span className="solf-group-profile-copy"><strong>{roomLabel}</strong><small>{state.members.filter(m=>m.active).length} من {state.capacity??state.members.length} متصلين</small></span></button>
    <div className="chat-actions"><button aria-label="التبليغ والحظر" onClick={()=>setReportOpen(!reportOpen)} aria-expanded={reportOpen}><ShieldAlert size={19} color="#ef6f77"/></button><button aria-label="إنهاء المحادثة" onClick={()=>void leave()}><X size={20}/></button></div>
   </header>
   {reportOpen&&<div className="group-report-panel"><strong>اختر الشخص للتبليغ والحظر</strong><small>سيتم إنهاء مشاركتك في هذه الغرفة.</small>{state.members.filter(m=>m.slot!==state.mySlot).map(member=><button key={member.slot} onClick={()=>void report(member.slot)}>{label(member)} · {country(member)}</button>)}<button onClick={()=>setReportOpen(false)}>إلغاء</button></div>}
   <div ref={box} className="messages" aria-live="polite" onScroll={event=>{const e=event.currentTarget;bottom.current=e.scrollHeight-e.scrollTop-e.clientHeight<80;}}>
    {visibleMessages.length===0&&<div className="group-wait solf-random-empty"><Users size={27}/><p>هلا فيكم! افتحوا أول سالفة.</p><button className="secondary-button" onClick={()=>setGamesOpen(true)}><Gamepad2 size={17}/> العبوا سوا</button></div>}
-   {visibleMessages.map(message=>{const member=state.members.find(m=>m.slot===message.sender_slot);const mine=message.sender_slot===state.mySlot;const event=parseGroupGame(message.body);const name=mine?"أنت":label(member);return <div key={message.id} className={"message-row "+(mine?"own":"peer")} style={{"--member-color":color(message.sender_slot)} as CSSProperties}>
+   {visibleMessages.map(message=>{const member=state.members.find(m=>m.slot===message.sender_slot);const mine=message.sender_slot===state.mySlot;const event=parseGroupGame(message.body,size);const name=mine?"أنت":label(member);return <div key={message.id} className={"message-row "+(mine?"own":"peer")} style={{"--member-color":color(message.sender_slot)} as CSSProperties}>
     {isEnvelope(message.body)?<div className="postal-wrap solf-room-envelope"><small>{name} · {country(member)}</small><DuoPostalEnvelope text={envelopeText(message.body)}/></div>:event?.kind==="start"?<div className="duo-card solf-group-game-invite"><span className="game-icon"><Gamepad2 size={19}/></span><div><strong>{event.game.name}</strong><small>{name} بدأ تحديًا</small></div>{session?.id===message.id&&<button className="invite-pill" onClick={()=>setGameHidden(null)}>العب</button>}</div>:<div className="message-bubble"><div className="group-message-name">{name} <span>· {country(member)}</span></div><p>{message.body}</p><small style={{opacity:.72,fontSize:10}}>{new Date(message.created_at).toLocaleTimeString("ar-SA",{hour:"2-digit",minute:"2-digit"})}</small></div>}
    </div>;})}
   </div>
