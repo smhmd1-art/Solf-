@@ -1,5 +1,5 @@
-import { supabase } from "./duo-supabase";
-import type { MatchPreference, OwnerSnapshot } from "./duo-upgrades";
+import { supabase } from "./solf-supabase";
+import type { MatchPreference, OwnerSnapshot } from "./solf-upgrades";
 
 // Every call goes straight from the browser to the owner's Supabase project. The database
 // functions do the checking (country, maintenance, owner session), so nothing here is trusted.

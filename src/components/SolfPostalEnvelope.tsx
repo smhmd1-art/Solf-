@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { playPaper } from "@/lib/duo-sound";
+import { playPaper } from "@/lib/solf-sound";
 
 // How far the letter slides up out of the pocket, and where its bottom edge rests while closed.
 const RISE = 110;

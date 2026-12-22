@@ -19,6 +19,8 @@ export function SolfSheet({ title, onClose, children, className = "", closeLabel
   }
   useEffect(() => () => { if (closeTimer.current !== null) window.clearTimeout(closeTimer.current); }, []);
   const panel = useRef<HTMLDivElement>(null);
+  const dragStart = useRef<number | null>(null);
+  const [drag, setDrag] = useState(0);
   useEffect(() => {
     const previous = document.activeElement;
     panel.current?.focus({ preventScroll: true });
@@ -44,7 +46,8 @@ export function SolfSheet({ title, onClose, children, className = "", closeLabel
     }
   }
   return <div className={`games-sheet ${className}${closing ? " is-closing" : ""}`} role="dialog" aria-modal="true" aria-labelledby={id} onClick={requestClose} onKeyDown={handleKey}>
-    <div className="games-panel" ref={panel} tabIndex={-1} onClick={event => event.stopPropagation()} inert={closing}>
+    <div className="games-panel" ref={panel} tabIndex={-1} onClick={event => event.stopPropagation()} inert={closing} style={{translate: drag > 0 ? `0 ${drag}px` : undefined}}>
+      <div className="solf-sheet-grab" aria-hidden="true" onPointerDown={event=>{if(event.pointerType==="mouse") return;dragStart.current=event.clientY;event.currentTarget.setPointerCapture(event.pointerId);}} onPointerMove={event=>{if(dragStart.current!==null)setDrag(Math.max(0,event.clientY-dragStart.current));}} onPointerUp={event=>{const start=dragStart.current;dragStart.current=null;setDrag(0);if(start!==null && event.clientY-start>65)requestClose();}} onPointerCancel={()=>{dragStart.current=null;setDrag(0);}}><span/></div>
       <div className="games-head"><strong id={id}>{title}</strong>{headerExtra}<button type="button" className="round-close" aria-label={closeLabel} onClick={requestClose}><X size={18}/></button></div>
       {children}
     </div>

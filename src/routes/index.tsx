@@ -1,19 +1,19 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, Check, ChevronDown, CloudOff, FileText, Gamepad2, Globe, Mail, Megaphone, Wrench, Lightbulb, LockKeyhole, LoaderCircle, MessageCircle, Users, Moon, ShieldCheck, Sparkles, Sun, X } from "lucide-react";
+import { ArrowLeft, Check, ChevronDown, CloudOff, FileText, Gamepad2, Globe, Mail, Megaphone, Wrench, Lightbulb, LockKeyhole, MessageCircle, Users, Moon, ShieldCheck, Sparkles, Sun, X } from "lucide-react";
 import * as Dialog from "@radix-ui/react-dialog";
 import type { RealtimeChannel } from "@supabase/supabase-js";
-import { supabase, requireAnonymousUser } from "@/lib/duo-supabase";
-import { DUO_CITIES, type DuoChat, type DuoCity } from "@/lib/duo";
-import { duoOwnerLogin, duoOwnerLogout, joinDuoQueue } from "@/lib/duo-api";
+import { supabase, requireAnonymousUser } from "@/lib/solf-supabase";
+import { DUO_CITIES, type DuoChat, type DuoCity } from "@/lib/solf";
+import { duoOwnerLogin, duoOwnerLogout, joinDuoQueue } from "@/lib/solf-api";
 import { gentleNotification } from "@/lib/notify";
-import { DuoChatRoom } from "@/components/DuoChatRoom";
+import { DuoChatRoom } from "@/components/SolfChatRoom";
 import { SolfRooms, SolfStarLink } from "@/components/SolfRooms";
 import { inviteCode } from "@/lib/solf-rooms";
-import { DuoGroupRoom } from "@/components/DuoGroupRoom";
-import { DuoPostalEnvelope } from "@/components/DuoPostalEnvelope";
-import { DuoOwnerPanel } from "@/components/DuoOwnerPanel";
-import { PREFERENCE_OPTIONS, SUGGESTION_MAX, type DuoSettings, type MatchPreference } from "@/lib/duo-upgrades";
+import { DuoGroupRoom } from "@/components/SolfGroupRoom";
+import { DuoPostalEnvelope } from "@/components/SolfPostalEnvelope";
+import { DuoOwnerPanel } from "@/components/SolfOwnerPanel";
+import { PREFERENCE_OPTIONS, SUGGESTION_MAX, type DuoSettings, type MatchPreference } from "@/lib/solf-upgrades";
 
 export const Route = createFileRoute("/")({
   head: () => ({ meta: [
@@ -40,6 +40,7 @@ const WAVE_OPTIONS = [
   { id: "orange", label: "برتقالي" },
   { id: "rose", label: "وردي توتي" },
   { id: "teal", label: "فيروزي" },
+  { id: "earth", label: "ترابي" },
 ] as const;
 const WAVE_STORAGE_KEY = "duo_wave";
 type Wave = (typeof WAVE_OPTIONS)[number]["id"];
@@ -88,7 +89,7 @@ function Index() {
   const [onlineCount, setOnlineCount] = useState(0);
   const [chattingCount, setChattingCount] = useState(0);
   const [nickname, setNickname] = useState("");
-  const [mode, setMode] = useState<"duo" | "trio" | "group" | "majlis">("duo");
+  const [mode, setMode] = useState<"solf" | "trio" | "group" | "majlis">("solf");
   const [majlisReady, setMajlisReady] = useState(false);
   const [diverseCountries, setDiverseCountries] = useState(true);
   const [groupConnected, setGroupConnected] = useState(false);
@@ -261,7 +262,7 @@ function Index() {
 
   async function beginChat() {
     if (settings.maintenance) { setChat(null); setView("maintenance"); return; }
-    if (mode !== "duo") { if (mode === "majlis" && !majlisReady) return; if (settings.group_enabled === false) { setMode("duo"); setView("landing"); return; } setGroupConnected(false); setView("group"); return; }
+    if (mode !== "solf") { if (mode === "majlis" && !majlisReady) return; if (settings.group_enabled === false) { setMode("solf"); setView("landing"); return; } setGroupConnected(false); setView("group"); return; }
     setView("searching");
     try {
       const user = await requireAnonymousUser();
@@ -374,7 +375,7 @@ function Index() {
         <div className="brand-area"><div className="chat-mark" aria-hidden="true"><span /><span /></div><h1><button onClick={tapLogo} aria-label="شعار سولف">سولف</button></h1></div>
         <div className="presence-pill" role="status"><span className={`presence-dot ${presence === "online" ? "is-live" : ""}`} /><span>{presence === "online" ? "متصل الآن" : presence === "offline" ? "الخدمة غير متاحة" : "بانتظار الاتصال"}</span>{presence === "online" && <><span className="presence-divider">•</span><span className="presence-secondary">{chattingCount} يدردشون حالياً</span></>}</div>
         <div className="search-state" aria-live="polite">
-          {options.waiting ? <LoaderCircle className="spin animate-spin" size={33} /> : <span className="state-symbol"><MessageCircle size={24} /></span>}
+          {options.waiting ? <div className="solf-search-orbit" aria-hidden="true" data-count={mode === "majlis" ? 6 : mode === "group" ? 4 : mode === "trio" ? 3 : 2}><span className="solf-search-center"><Users size={27}/></span>{Array.from({length:mode === "majlis" ? 6 : mode === "group" ? 4 : mode === "trio" ? 3 : 2},(_,i)=><i key={i} style={{"--angle":`${i*360/(mode === "majlis" ? 6 : mode === "group" ? 4 : mode === "trio" ? 3 : 2)}deg`,"--delay":`${i*130}ms`} as React.CSSProperties}/>)}</div> : <span className="state-symbol"><MessageCircle size={24} /></span>}
           <h2>{options.title}</h2><p>{options.description}</p>
           {options.error && <p className="group-error" role="alert">{options.error}</p>}
           {options.retry && <button className="start-button" onClick={options.retry}>حاول مرة أخرى</button>}
@@ -414,9 +415,9 @@ function Index() {
           {view === "landing" && <>
             <p className="home-intro">محادثات عفوية وألعاب تفاعلية.</p>
             <div className="solf-mode-picker solf-mode-grid" role="group" aria-label="نوع المحادثة">
-              {([{id:"duo",label:"ثنائية",count:2},{id:"trio",label:"ثلاثية",count:3},{id:"group",label:"رباعية",count:4},{id:"majlis",label:"المجلس",count:6}] as const).map(option => {
-                const disabled=option.id!=="duo"&&(settings.group_enabled===false||(option.id==="majlis"&&!majlisReady));
-                return <button key={option.id} type="button" aria-label={option.label} aria-pressed={mode===option.id} disabled={disabled} onClick={()=>setMode(option.id)}><span className="solf-mode-icon">{option.id==="duo"?<MessageCircle size={21}/>:<Users size={21}/>}</span><span className="solf-mode-copy"><strong>{option.label}</strong><small>{option.id==="majlis"&&!majlisReady?"قريبًا":option.count+" أشخاص"}</small></span>{mode===option.id&&<Check className="solf-mode-check" size={15}/>}</button>;
+              {([{id:"solf",label:"ثنائية",count:2},{id:"trio",label:"ثلاثية",count:3},{id:"group",label:"رباعية",count:4},{id:"majlis",label:"المجلس",count:6}] as const).map(option => {
+                const disabled=option.id!=="solf"&&(settings.group_enabled===false||(option.id==="majlis"&&!majlisReady));
+                return <button key={option.id} type="button" aria-label={option.label} aria-pressed={mode===option.id} disabled={disabled} onClick={()=>setMode(option.id)}><span className="solf-mode-icon">{option.id==="solf"?<MessageCircle size={21}/>:<Users size={21}/>}</span><span className="solf-mode-copy"><strong>{option.label}</strong><small>{option.id==="majlis"&&!majlisReady?"قريبًا":option.count+" أشخاص"}</small></span>{mode===option.id&&<Check className="solf-mode-check" size={15}/>}</button>;
               })}
             </div>
             <button className="start-button solf-home-start" onClick={openSetup}><span>{mode==="majlis"?"ادخل المجلس":mode==="group"?"ابدأ الرباعية":mode==="trio"?"ابدأ الثلاثية":"ابدأ الدردشة"}</span><ArrowLeft size={20} strokeWidth={1.8}/></button>
@@ -457,12 +458,12 @@ function Index() {
             <form className="setup-form" onSubmit={(event) => { event.preventDefault(); setModal(null); void beginChat(); }}>
               <label className="field-label" htmlFor="duo-nickname">تحب تحط اسمك؟ (اختياري)</label>
               <input id="duo-nickname" className="glass-input" maxLength={20} autoComplete="off" placeholder="متصل مجهول" value={nickname} onChange={(event) => setNickname(event.target.value)} />
-              {mode === "duo" && <><span className="field-label" id="duo-preference-label">مع من تحب تتكلم؟</span>
+              {mode === "solf" && <><span className="field-label" id="duo-preference-label">مع من تحب تتكلم؟</span>
               <div className="preference-pills" role="group" aria-labelledby="duo-preference-label">
                 {PREFERENCE_OPTIONS.map((option) => <button key={option.id} type="button" className={preference === option.id ? "selected" : ""} aria-pressed={preference === option.id} onClick={() => setPreference(option.id)}>{option.label}</button>)}
               </div>
               </>}
-              {mode !== "duo" && <p className="dialog-description group-setup-note">تبدأ المحادثة عند اكتمال {mode === "majlis" ? "ستة" : mode === "trio" ? "ثلاثة" : "أربعة"} أشخاص.</p>}
+              {mode !== "solf" && <p className="dialog-description group-setup-note">تبدأ المحادثة عند اكتمال {mode === "majlis" ? "ستة" : mode === "trio" ? "ثلاثة" : "أربعة"} أشخاص.</p>}
               {mode === "majlis" && <label className="solf-country-option"><input type="checkbox" checked={diverseCountries} onChange={event=>setDiverseCountries(event.target.checked)}/><span>فضّل تنوّع دول الاتصال الخليجية<small>إذا ما توفر شخص من كل دولة، بنجمع المتاحين.</small></span></label>}
               <button type="submit" className="dialog-button">يلا نبدأ</button>
             </form>

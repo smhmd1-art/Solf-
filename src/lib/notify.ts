@@ -1,4 +1,4 @@
-import { playTick } from "./duo-sound";
+import { playTick } from "./solf-sound";
 
 export function gentleNotification() {
   if (typeof navigator !== "undefined" && "vibrate" in navigator) navigator.vibrate(35);

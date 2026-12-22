@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { CheckCircle2, Download, EyeOff, LockKeyhole, Pause, Play, RefreshCw, Trash2, Users, Wrench } from "lucide-react";
-import { duoOwnerAction, type OwnerActionName } from "@/lib/duo-api";
-import { DUO_CITIES, type DuoCity } from "@/lib/duo";
-import { COUNTRY_LABELS, type OwnerSnapshot } from "@/lib/duo-upgrades";
+import { duoOwnerAction, type OwnerActionName } from "@/lib/solf-api";
+import { DUO_CITIES, type DuoCity } from "@/lib/solf";
+import { COUNTRY_LABELS, type OwnerSnapshot } from "@/lib/solf-upgrades";
 
 const TABS = ["نظرة عامة", "البلاغات", "الظروف", "الاقتراحات", "الإعدادات"] as const;
 type Tab = (typeof TABS)[number];

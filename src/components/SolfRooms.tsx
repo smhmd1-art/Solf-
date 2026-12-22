@@ -1,10 +1,10 @@
 import {SolfSheet} from "@/components/SolfSheet";
-import {DuoGamesSheet} from "@/components/DuoGames";
+import {DuoGamesSheet} from "@/components/SolfGames";
 import {SolfPushToggle} from "@/components/SolfPushToggle";
 import {useEffect,useRef,useState} from "react";
 import {ArrowRight,ArrowLeft,ArrowUp,Users,LockKeyhole,Copy,Mail,Gamepad2,Star,Pin,X,Plus,Link2,Settings2,Clock,ChevronLeft,MessageCircle,Trophy,UserRound,Check,Share2,Search} from "lucide-react";
-import {DuoPostalEnvelope} from "@/components/DuoPostalEnvelope";
-import {GAMES,buildRounds} from "@/lib/duo-games";
+import {DuoPostalEnvelope} from "@/components/SolfPostalEnvelope";
+import {GAMES,buildRounds} from "@/lib/solf-games";
 import {roomRpc,inviteCode,inviteLink,inviteText,savedRoomIds,validStars,roomError,type RoomSummary,type RoomSnapshot,type RoomKind} from "@/lib/solf-rooms";
 type Tab="public"|"mine"|"friends";
 const games=GAMES.filter(g=>["cities","dialects","emoji","proverbs","riddles","flags","who","thisthat"].includes(g.id));

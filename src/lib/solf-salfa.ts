@@ -1,0 +1,4 @@
+import { SALFA_PROMPTS, pickUnused } from "@/data/gulfData";
+const NIGHT_SALFAS = ["وش أحلى شي صار لك اليوم؟","وش آخر سالفة ضحكتك من قلب؟","لو بنطلع مشوار الحين وين نروح؟","وش أكثر شي تحبّه في سهرات الشتاء؟","فيه أكلة تذكّرك بالبيت؟","وش مسلسل تقدر تعيده بدون ما تمل؟","لو عندك بكرة فاضي وش خطتك؟","وش أغرب شي صار لك بالليل؟","إذا بتختار مكان تهرب له من الزحمة وين؟","وش أفضل جلسة قهوة بذاكرتك؟","وش الشي اللي يروق مزاجك؟","وش أكثر مدينة ودك تزورها؟","وش آخر لعبة علقت فيها؟","تفضّل سهرة هادية ولا جمعة كبيرة؟","لو عندك تذكرة مجانية وين بتروح؟"];
+export function isGulfNight(now = new Date()) { const hour=Number(new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Riyadh",hour:"2-digit",hourCycle:"h23"}).format(now)); return hour>=20 || hour<5; }
+export function nextSalfa(now = new Date()) { const night=isGulfNight(now); const bank=night?NIGHT_SALFAS:SALFA_PROMPTS;return bank[pickUnused(night?"solf-night-salfa":"salfa",bank.length,1)[0]??0]??""; }
